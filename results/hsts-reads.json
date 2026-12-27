@@ -1,0 +1,92 @@
+{
+  "generated": "2026-12-27T04:47:16Z",
+  "note": "Each read is a fresh HTTPS connection, header only. A single-read scanner reports the value it happened to hit; kavacham reads twice and reports HSTS_INCONSISTENT when they differ.",
+  "hosts": [
+    {
+      "host": "paypal.com",
+      "reads": [
+        {
+          "value": "max-age=300",
+          "status": 301
+        },
+        {
+          "value": "",
+          "status": 301
+        },
+        {
+          "value": "max-age=300",
+          "status": 301
+        },
+        {
+          "value": "max-age=300",
+          "status": 301
+        },
+        {
+          "value": "",
+          "status": 301
+        },
+        {
+          "value": "max-age=300",
+          "status": 301
+        }
+      ],
+      "distinct_values": [
+        "",
+        "max-age=300"
+      ],
+      "consistent": false,
+      "count": 6
+    },
+    {
+      "host": "github.com",
+      "reads": [
+        {
+          "value": "max-age=31536000; includeSubdomains; preload",
+          "status": 200
+        },
+        {
+          "value": "max-age=31536000; includeSubdomains; preload",
+          "status": 200
+        },
+        {
+          "value": "max-age=31536000; includeSubdomains; preload",
+          "status": 200
+        }
+      ],
+      "distinct_values": [
+        "max-age=31536000; includeSubdomains; preload"
+      ],
+      "consistent": true,
+      "count": 3
+    },
+    {
+      "host": "cloudflare.com",
+      "reads": [
+        {
+          "value": "max-age=15780000; includeSubDomains",
+          "status": 301
+        },
+        {
+          "value": "max-age=15780000; includeSubDomains",
+          "status": 301
+        },
+        {
+          "value": "max-age=15780000; includeSubDomains",
+          "status": 301
+        }
+      ],
+      "distinct_values": [
+        "max-age=15780000; includeSubDomains"
+      ],
+      "consistent": true,
+      "count": 3
+    }
+  ],
+  "summary": {
+    "hosts_read": 3,
+    "reads": 12,
+    "inconsistent": [
+      "paypal.com"
+    ]
+  }
+}

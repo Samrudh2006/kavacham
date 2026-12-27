@@ -14,6 +14,75 @@
     return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + esc(label) + "</div></div>";
   }
 
+
+  function mechRubric(m) {
+    var host = null;
+    for (var i = 0; i < m.results.length; i++) {
+      var r = m.results[i];
+      if (r.host === "sbi.co.in") { host = r; break; }
+    }
+    if (!host) { return "<p class='mech-note'>sbi.co.in is not in this run.</p>"; }
+    var parts = host.findings.map(function (f) {
+      return "<span class='ded'>-" + m.rubric[f].points + " " + esc(f) + "</span>";
+    }).join(" ");
+    return "<p class='mech-eq'><code>" + esc(host.host) + "</code> " + esc(host.grade) + " " +
+      host.score + "/100 = 100 " + parts + "</p>" +
+      "<p class='mech-note'>Re-add the deductions from the table below and you get the same " + host.score +
+      ". Source: <code>results/measurement.json</code>.</p>";
+  }
+
+  function mechHsts(h) {
+    var row = null;
+    for (var i = 0; i < h.hosts.length; i++) {
+      if (!h.hosts[i].consistent) { row = h.hosts[i]; break; }
+    }
+    if (!row) {
+      return "<p class='mech-note'>Every host answered the same way on every read in this run.</p>";
+    }
+    var counts = {};
+    row.reads.forEach(function (r) {
+      var key = r.value || "no header";
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    var lines = Object.keys(counts).map(function (k) {
+      return "<span class='read'><b>" + counts[k] + "x</b> " + esc(k) + "</span>";
+    }).join("");
+    return "<p class='mech-eq'><code>" + esc(row.host) + "</code>, " + row.count +
+      " fresh connections</p><p class='reads'>" + lines + "</p>" +
+      "<p class='mech-note'>A single-read scanner reports whichever it hit. kavacham reads twice and reports " +
+      "<code>HSTS_INCONSISTENT</code>. Source: <code>results/hsts-reads.json</code>.</p>";
+  }
+
+  function mechProbe(d) {
+    var rows = d.hosts.map(function (h) {
+      function cell(k) {
+        var r = h[k];
+        if (r.outcome === "negotiated") { return "<span class='ok'>" + esc(r.version) + "</span>"; }
+        if (r.outcome === "refused") { return "<span class='no'>refused</span>"; }
+        return "<span class='no'>unreachable</span>";
+      }
+      return "<tr><td class='id'>" + esc(h.host) + "</td><td>" + cell("tls10") + "</td><td>" + cell("tls11") +
+        "</td><td>" + cell("tls12") + "</td><td>" + (h.finding_fires ? "<span class='tag'>TLS_BELOW_12</span>" : "none") + "</td></tr>";
+    }).join("");
+    return "<table class='mini'><tr><th>Host</th><th>1.0</th><th>1.1</th><th>1.2</th><th>Finding</th></tr>" + rows + "</table>" +
+      "<p class='mech-note'>" + d.summary.tls12_completed + "/" + d.summary.hosts +
+      " completed TLS 1.2, so a refusal below it is the server's answer, not a broken client. Source: " +
+      "<code>results/probe-discrimination.json</code>.</p>";
+  }
+
+  function mechCert(m) {
+    var rows = m.results.filter(function (r) { return r.reachable; }).slice().sort(function (a, b) {
+      return (a.days_left === null ? 9999 : a.days_left) - (b.days_left === null ? 9999 : b.days_left);
+    }).slice(0, 3).map(function (r) {
+      var fired = r.findings.indexOf("CERT_EXPIRING") !== -1;
+      return "<tr><td class='id'>" + esc(r.host) + "</td><td class='num'>" + r.days_left + " days</td><td>" +
+        (fired ? "<span class='tag'>CERT_EXPIRING</span>" : "no finding") + "</td></tr>";
+    }).join("");
+    return "<table class='mini'><tr><th>Host</th><th>Left at probe time</th><th>Finding</th></tr>" + rows + "</table>" +
+      "<p class='mech-note'>The three shortest-lived certificates in the run. The check fires at 14 days or less for -10; days remaining is measured when the probe runs. " +
+      "Source: <code>results/measurement.json</code>.</p>";
+  }
+
   function getJSON(path) {
     return fetch(path, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error(path + " " + r.status);
@@ -103,15 +172,24 @@
     document.getElementById("misp-table").innerHTML = rows;
   }
 
+  var measurement = null;
+
   getJSON("results/measurement.json")
     .then(function (m) {
+      measurement = m;
       renderStats(m);
       renderGrades(m);
       renderHosts(m);
       renderRubric(m);
-      return getJSON("results/misp.json");
+      document.getElementById("mech-rubric").innerHTML = mechRubric(m);
+      document.getElementById("mech-cert").innerHTML = mechCert(m);
+      return Promise.all([getJSON("results/misp.json"), getJSON("results/hsts-reads.json"), getJSON("results/probe-discrimination.json")]);
     })
-    .then(renderMisp)
+    .then(function (loaded) {
+      renderMisp(loaded[0]);
+      document.getElementById("mech-hsts").innerHTML = mechHsts(loaded[1]);
+      document.getElementById("mech-probe").innerHTML = mechProbe(loaded[2]);
+    })
     .catch(function (err) {
       document.getElementById("stats").innerHTML =
         '<div class="stat"><div class="n">!</div><div class="l">could not load results: ' + esc(err.message) + "</div></div>";

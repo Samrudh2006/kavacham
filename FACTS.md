@@ -79,6 +79,38 @@ python3 kavacham.py rubric
 Grades: A+ at 95+, A at 85+, B at 70+, C at 55+, D at 40+, F below. A score is
 `100 - sum(deductions)`, floored at 0.
 
+
+## Probe discrimination
+
+The legacy probe has to tell "the server refused" from "my client could not ask".
+Five hosts, each offered TLS 1.0, 1.1 and 1.2 one version at a time, at
+`SECLEVEL=0`:
+
+```
+python3 discriminate.py
+```
+
+- 3 of 5 completed a handshake at TLS 1.0 and 1.1: `google.com`, `cloudflare.com`, `example.org`
+- 2 of 5 refused both with a protocol_version alert: `wikipedia.org`, `github.com`
+- 5 of 5 completed TLS 1.2, so a refusal below it is the server's answer, not a broken client
+
+Generated `2026-12-27T04:47:06Z`, in `results/probe-discrimination.json`.
+
+## The HSTS read spread
+
+The header is read twice per audit, and this is why. Six fresh connections to
+`paypal.com` on 2026-12-27:
+
+```
+python3 hsts_reads.py
+```
+
+- `paypal.com`: 4 reads with `max-age=300`, 2 reads with no header at all
+- `github.com` and `cloudflare.com`: identical on all 3 reads each
+
+Generated `2026-12-27T04:47:16Z`, in `results/hsts-reads.json`. A single-read
+scanner reports whichever it hit; kavacham reports `HSTS_INCONSISTENT`.
+
 ## Interop
 
 The MISP export carries 30 attributes (15 `hostname`, 15 `text`) covering the 15

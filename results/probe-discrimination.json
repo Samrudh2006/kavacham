@@ -1,0 +1,112 @@
+{
+  "generated": "2026-12-27T04:47:06Z",
+  "note": "Each host is offered one version at a time with minimum_version == maximum_version and OpenSSL SECLEVEL=0, so a refusal is the server's answer and not the client's.",
+  "hosts": [
+    {
+      "host": "google.com",
+      "tls10": {
+        "outcome": "negotiated",
+        "version": "TLSv1",
+        "cipher": "ECDHE-ECDSA-AES128-SHA"
+      },
+      "tls11": {
+        "outcome": "negotiated",
+        "version": "TLSv1.1",
+        "cipher": "ECDHE-ECDSA-AES128-SHA"
+      },
+      "tls12": {
+        "outcome": "negotiated",
+        "version": "TLSv1.2",
+        "cipher": "ECDHE-ECDSA-CHACHA20-POLY1305"
+      },
+      "finding_fires": true
+    },
+    {
+      "host": "cloudflare.com",
+      "tls10": {
+        "outcome": "negotiated",
+        "version": "TLSv1",
+        "cipher": "ECDHE-RSA-AES128-SHA"
+      },
+      "tls11": {
+        "outcome": "negotiated",
+        "version": "TLSv1.1",
+        "cipher": "ECDHE-RSA-AES128-SHA"
+      },
+      "tls12": {
+        "outcome": "negotiated",
+        "version": "TLSv1.2",
+        "cipher": "ECDHE-ECDSA-CHACHA20-POLY1305"
+      },
+      "finding_fires": true
+    },
+    {
+      "host": "example.org",
+      "tls10": {
+        "outcome": "negotiated",
+        "version": "TLSv1",
+        "cipher": "ECDHE-RSA-AES128-SHA"
+      },
+      "tls11": {
+        "outcome": "negotiated",
+        "version": "TLSv1.1",
+        "cipher": "ECDHE-RSA-AES128-SHA"
+      },
+      "tls12": {
+        "outcome": "negotiated",
+        "version": "TLSv1.2",
+        "cipher": "ECDHE-ECDSA-CHACHA20-POLY1305"
+      },
+      "finding_fires": true
+    },
+    {
+      "host": "wikipedia.org",
+      "tls10": {
+        "outcome": "refused",
+        "detail": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1009)"
+      },
+      "tls11": {
+        "outcome": "refused",
+        "detail": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1009)"
+      },
+      "tls12": {
+        "outcome": "negotiated",
+        "version": "TLSv1.2",
+        "cipher": "ECDHE-ECDSA-AES256-GCM-SHA384"
+      },
+      "finding_fires": false
+    },
+    {
+      "host": "github.com",
+      "tls10": {
+        "outcome": "refused",
+        "detail": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1009)"
+      },
+      "tls11": {
+        "outcome": "refused",
+        "detail": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1009)"
+      },
+      "tls12": {
+        "outcome": "negotiated",
+        "version": "TLSv1.2",
+        "cipher": "ECDHE-ECDSA-AES128-GCM-SHA256"
+      },
+      "finding_fires": false
+    }
+  ],
+  "summary": {
+    "hosts": 5,
+    "tls12_completed": 5,
+    "below_12_accepted": 3,
+    "below_12_refused": 2,
+    "accepted": [
+      "google.com",
+      "cloudflare.com",
+      "example.org"
+    ],
+    "refused": [
+      "wikipedia.org",
+      "github.com"
+    ]
+  }
+}

@@ -24,6 +24,11 @@ Standard library only. Python 3.9+. No API key, no account, no paid service.
 - **Every run audits twice and compares**, so a grade that changes between passes is
   visible rather than hidden in a flaky single sample. The published determinism
   number is that comparison.
+- **The legacy probe discriminates.** `discriminate.py` shows the difference on real
+  hosts: three of five complete handshakes at TLS 1.0 and 1.1, two refuse with a
+  protocol_version alert, and all five complete TLS 1.2. A refusal is recorded as a
+  refusal, never as a finding, and a client that cannot ask is never counted as a
+  server that refused.
 
 ## Install
 
@@ -121,7 +126,10 @@ line behind it, so a Sigma rule would be a claim the tool cannot support.
 ```
 kavacham.py    the auditor: probes, rubric, grading, MISP export
 measure.py     the measurement behind the published numbers
-results/       measurement.json, misp-event.json, misp.json (the page reads these)
+discriminate.py  offers TLS 1.0/1.1/1.2 one version at a time, to show refusals are real
+hsts_reads.py  reads one host's HSTS header several times, to show the spread
+results/       measurement.json, misp.json, misp-event.json, hsts-reads.json,
+               probe-discrimination.json (the page reads these)
 index.html     the page
 app.js         renders every figure from results/
 FACTS.md       the numbers with reproducing commands

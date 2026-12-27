@@ -36,6 +36,34 @@
   </p>
 
   <section>
+    <h2>What is different</h2>
+    <p class="stage">Four mechanisms, each doing one thing</p>
+    <div class="mech-grid">
+      <article class="mech">
+        <div class="mech-name">Rubric in the tool</div>
+        <p class="mech-line">the grade is arithmetic you can re-add, so a score cannot hide behind a letter.</p>
+        <div class="mech-proof" id="mech-rubric"></div>
+      </article>
+      <article class="mech">
+        <div class="mech-name">Two-pass HSTS read</div>
+        <p class="mech-line">one connection is not an answer when an edge answers differently on the next one.</p>
+        <div class="mech-proof" id="mech-hsts"></div>
+      </article>
+      <article class="mech">
+        <div class="mech-name">Discriminating probe</div>
+        <p class="mech-line">"the server refused" and "my client could not ask" are different results, and only one is a finding.</p>
+        <div class="mech-proof" id="mech-probe"></div>
+      </article>
+      <article class="mech">
+        <div class="mech-name">Time-boxed certificate check</div>
+        <p class="mech-line">expiry is a date with a deadline attached, not a surprise on the day it lands.</p>
+        <div class="mech-proof" id="mech-cert"></div>
+      </article>
+    </div>
+    <p class="mech-foot">Every figure above is read from a file in <code>results/</code>.</p>
+  </section>
+
+  <section>
     <h2>Measured</h2>
     <p class="sub">
       Twenty-four real public hosts, audited live, each one twice in the same run.
@@ -65,17 +93,6 @@
     <div class="panel" style="padding:6px 6px 2px">
       <table class="findings-table" id="rubric-table"></table>
     </div>
-  </section>
-
-  <section>
-    <h2>What it caught that a single read would not</h2>
-    <p class="sub">
-      <code>paypal.com</code> answered one connection with <code>Strict-Transport-Security: max-age=300</code> and the
-      next with no header at all. The first measurement run recorded that as <code>NO_HSTS</code> on one pass and
-      <code>SHORT_HSTS</code> on the next, which is a defect in the tool, not in the host. The fix was a second read and
-      a finding for the disagreement, <code>HSTS_INCONSISTENT</code>. The same run then reported zero mismatches across
-      all twenty-two reachable hosts audited twice.
-    </p>
   </section>
 
   <section>
