@@ -1,0 +1,409 @@
+{
+  "Event": {
+    "uuid": "49ba5347-3661-4663-a71f-e6b3fccea7bc",
+    "info": "kavacham TLS audit: 15 findings on 11 hosts",
+    "distribution": "0",
+    "threat_level_id": "4",
+    "analysis": "2",
+    "Attribute": [
+      {
+        "uuid": "a7ce1b8d-23f1-4061-a229-69f48f2b140b",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "sbi.co.in",
+        "to_ids": false,
+        "comment": "kavacham grade B (80/100)",
+        "Tag": [
+          {
+            "name": "kavacham:CERT_EXPIRING"
+          }
+        ]
+      },
+      {
+        "uuid": "df8c2c70-55d7-4323-b42a-4f51a6479661",
+        "category": "Network activity",
+        "type": "text",
+        "value": "CERT_EXPIRING: Certificate expires within 14 days",
+        "to_ids": false,
+        "comment": "sbi.co.in -10 Certificate expires within 14 days",
+        "Tag": [
+          {
+            "name": "kavacham:CERT_EXPIRING"
+          }
+        ]
+      },
+      {
+        "uuid": "9ece506b-1fb4-4012-9e31-41b514b12f24",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "sbi.co.in",
+        "to_ids": false,
+        "comment": "kavacham grade B (80/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "ae01a141-0b01-47c9-877c-5098f78e7a3a",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "sbi.co.in -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "4f04bf3a-bf03-4317-9de1-2726ad53f63d",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "india.gov.in",
+        "to_ids": false,
+        "comment": "kavacham grade A (90/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "b6af48b2-46ce-44f8-82cd-1b5496699168",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "india.gov.in -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "9f5345db-eaa8-4a56-83cf-54ed1a353fe2",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "adityauniversity.in",
+        "to_ids": false,
+        "comment": "kavacham grade C (60/100)",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "1d446df4-42a9-4c90-9000-51e21d2e7b65",
+        "category": "Network activity",
+        "type": "text",
+        "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
+        "to_ids": false,
+        "comment": "adityauniversity.in -30 TLS 1.0 or 1.1 accepted",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "c4d7c760-2a91-4daa-8a07-e3fcf6743417",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "adityauniversity.in",
+        "to_ids": false,
+        "comment": "kavacham grade C (60/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "2a05e9d4-12f3-4db3-a604-4c3a578cf37c",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "adityauniversity.in -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "74f30489-d009-40a5-9062-0f71fe0e815e",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "google.com",
+        "to_ids": false,
+        "comment": "kavacham grade C (60/100)",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "74ca14ac-27a3-4e1f-b941-8aeb92111925",
+        "category": "Network activity",
+        "type": "text",
+        "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
+        "to_ids": false,
+        "comment": "google.com -30 TLS 1.0 or 1.1 accepted",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "cd5e6825-7c4b-4ab6-8deb-1517d417250e",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "google.com",
+        "to_ids": false,
+        "comment": "kavacham grade C (60/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "c559cc98-bf16-4185-a3d5-24511eaafc8e",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "google.com -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "1481ee51-3915-4f36-92be-2706f9f84faa",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "cloudflare.com",
+        "to_ids": false,
+        "comment": "kavacham grade B (70/100)",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "3091098f-e144-4fb6-be64-c9bac353dfe1",
+        "category": "Network activity",
+        "type": "text",
+        "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
+        "to_ids": false,
+        "comment": "cloudflare.com -30 TLS 1.0 or 1.1 accepted",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "ff0bec89-009b-46ef-a103-9150487ec3f1",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "mozilla.org",
+        "to_ids": false,
+        "comment": "kavacham grade A+ (95/100)",
+        "Tag": [
+          {
+            "name": "kavacham:SHORT_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "b7db5b85-a3ec-42c8-b750-83873185921a",
+        "category": "Network activity",
+        "type": "text",
+        "value": "SHORT_HSTS: HSTS max-age is under six months",
+        "to_ids": false,
+        "comment": "mozilla.org -5 HSTS max-age is under six months",
+        "Tag": [
+          {
+            "name": "kavacham:SHORT_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "dbd2194f-3b29-4408-8b23-3c9b71df106f",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "nist.gov",
+        "to_ids": false,
+        "comment": "kavacham grade A (90/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "6327b704-56a4-44bd-bb7b-2245b27ed9a4",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "nist.gov -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "ddc43f49-b0f7-4c7d-9a99-523aa9b816d5",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "debian.org",
+        "to_ids": false,
+        "comment": "kavacham grade A (90/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "99fd4d00-a8f3-4b69-a611-cb4c268f2442",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "debian.org -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "93dbdb7d-6a19-4b5e-800a-7f1e07a616a0",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "amazon.in",
+        "to_ids": false,
+        "comment": "kavacham grade A (90/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "6f01a700-5f21-4a5e-be7b-f4cd054e025f",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "amazon.in -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "11246844-0133-4f29-bc58-24d66ac24004",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "paypal.com",
+        "to_ids": false,
+        "comment": "kavacham grade A+ (95/100)",
+        "Tag": [
+          {
+            "name": "kavacham:HSTS_INCONSISTENT"
+          }
+        ]
+      },
+      {
+        "uuid": "f7493d5a-e57e-4f58-8110-8a1f5f80b90f",
+        "category": "Network activity",
+        "type": "text",
+        "value": "HSTS_INCONSISTENT: Two reads of the HSTS header disagreed",
+        "to_ids": false,
+        "comment": "paypal.com -5 Two reads of the HSTS header disagreed",
+        "Tag": [
+          {
+            "name": "kavacham:HSTS_INCONSISTENT"
+          }
+        ]
+      },
+      {
+        "uuid": "935cfae8-8d1b-4521-9ca2-3114383b389d",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "example.org",
+        "to_ids": false,
+        "comment": "kavacham grade C (60/100)",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "52bb6828-37bc-4241-9c21-2d1799510129",
+        "category": "Network activity",
+        "type": "text",
+        "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
+        "to_ids": false,
+        "comment": "example.org -30 TLS 1.0 or 1.1 accepted",
+        "Tag": [
+          {
+            "name": "kavacham:TLS_BELOW_12"
+          }
+        ]
+      },
+      {
+        "uuid": "8e58dab0-2c26-4a5e-997e-fb759278c4a6",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "example.org",
+        "to_ids": false,
+        "comment": "kavacham grade C (60/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "744207c9-89b8-4bce-9244-e763f498d5ca",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "example.org -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      }
+    ],
+    "Tag": [
+      {
+        "name": "tlp:white"
+      },
+      {
+        "name": "kavacham"
+      }
+    ]
+  }
+}

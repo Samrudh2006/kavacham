@@ -1,0 +1,59 @@
+{
+  "generated": "2026-12-27T04:37:16Z",
+  "source": "measurement.json",
+  "event_info": "kavacham TLS audit: 15 findings on 11 hosts",
+  "attributes": 30,
+  "attributes_by_type": {
+    "hostname": 15,
+    "text": 15
+  },
+  "hosts_with_findings": [
+    "adityauniversity.in",
+    "amazon.in",
+    "cloudflare.com",
+    "debian.org",
+    "example.org",
+    "google.com",
+    "india.gov.in",
+    "mozilla.org",
+    "nist.gov",
+    "paypal.com",
+    "sbi.co.in"
+  ],
+  "checks": [
+    {
+      "check": "event has uuid",
+      "ok": true
+    },
+    {
+      "check": "event has info",
+      "ok": true
+    },
+    {
+      "check": "attributes present",
+      "ok": true
+    },
+    {
+      "check": "every attribute has a uuid",
+      "ok": true
+    },
+    {
+      "check": "types are MISP types",
+      "ok": true
+    },
+    {
+      "check": "values are non-empty",
+      "ok": true
+    },
+    {
+      "check": "hosts are hostnames",
+      "ok": true
+    },
+    {
+      "check": "one hostname attribute per finding",
+      "ok": true
+    }
+  ],
+  "checks_passed": 8,
+  "checks_total": 8
+}

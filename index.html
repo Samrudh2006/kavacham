@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kavacham - a TLS configuration auditor with a published rubric</title>
+<meta name="description" content="kavacham audits a host's TLS configuration against a rubric that ships in the tool, so every grade can be recomputed by hand from the findings. It probes for TLS 1.0/1.1 acceptance and weak ciphers from the client side, reads the certificate chain, and reads the HSTS header twice because load-balanced edges disagree.">
+<meta property="og:title" content="kavacham - TLS grading you can recompute">
+<meta property="og:description" content="A grade is a published rule, not an opinion.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0b0d'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%2322d3ee' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%2322d3ee' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="wordmark">kavacham<span>.</span></div>
+    <div class="tagline">TLS configuration auditor with a published rubric</div>
+    <nav class="top-links">
+      <a href="FACTS.md">facts</a>
+      <a href="README.md">readme</a>
+      <a href="https://github.com/Samrudh2006/kavacham">github</a>
+    </nav>
+  </header>
+
+  <h1>A grade is a published rule, not an opinion.</h1>
+
+  <p class="lede">
+    Most TLS scanners hand you a letter and keep the arithmetic to themselves. <strong>kavacham</strong> ships the
+    rubric in the tool: ten checks, each with a point cost and a stated reason, printed by
+    <code>kavacham rubric</code> and applied in the same run that probes the host. You can re-add the deductions
+    from the findings table below and land on the same score. It also reads the HSTS header <em>twice</em>, because a
+    load-balanced edge can answer differently on two connections, and a scanner that reads it once reports whichever
+    node it happened to hit.
+  </p>
+
+  <section>
+    <h2>Measured</h2>
+    <p class="sub">
+      Twenty-four real public hosts, audited live, each one twice in the same run.
+      Every figure below is written by <code>measure.py</code> into <code>results/measurement.json</code> and rendered from it.
+    </p>
+    <div class="stats" id="stats"></div>
+    <div class="method" id="method"></div>
+  </section>
+
+  <section>
+    <h2>Grades</h2>
+    <p class="sub">Unreachable hosts are not graded. Two of the twenty-four did not complete a handshake.</p>
+    <div class="bars" id="grades"></div>
+  </section>
+
+  <section>
+    <h2>Every host, every finding</h2>
+    <p class="sub">The findings column is what the rubric deducted for. Re-add them against 100 and you get the score.</p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <table class="findings-table" id="hosts-table"></table>
+    </div>
+  </section>
+
+  <section>
+    <h2>The rubric</h2>
+    <p class="sub">Printed by the tool, not by this page. <code>python3 kavacham.py rubric</code></p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <table class="findings-table" id="rubric-table"></table>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it caught that a single read would not</h2>
+    <p class="sub">
+      <code>paypal.com</code> answered one connection with <code>Strict-Transport-Security: max-age=300</code> and the
+      next with no header at all. The first measurement run recorded that as <code>NO_HSTS</code> on one pass and
+      <code>SHORT_HSTS</code> on the next, which is a defect in the tool, not in the host. The fix was a second read and
+      a finding for the disagreement, <code>HSTS_INCONSISTENT</code>. The same run then reported zero mismatches across
+      all twenty-two reachable hosts audited twice.
+    </p>
+  </section>
+
+  <section>
+    <h2>Interop</h2>
+    <p class="sub">
+      Findings convert to a MISP event and the export is parsed back before it is counted.
+      Sigma is not claimed here: a point-in-time configuration audit produces no log line for a Sigma rule to match.
+    </p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <table class="findings-table" id="misp-table"></table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Run it</h2>
+<pre class="code">git clone https://github.com/Samrudh2006/kavacham
+cd kavacham
+
+# one host, human output
+python3 kavacham.py audit github.com
+
+# a list, JSON and CSV, and fail the build if anything scores under A
+python3 kavacham.py audit --hosts-file hosts.txt --json --csv out.csv --fail-on A
+
+# the rubric the grades come from
+python3 kavacham.py rubric
+
+# the measurement behind the numbers on this page
+python3 measure.py</pre>
+    <p class="sub">
+      Python 3.9+ and the standard library only. No API key, no account, no service to pay for.
+    </p>
+  </section>
+
+  <footer>
+    <p>
+      kavacham is MIT licensed. Built by <a href="https://github.com/Samrudh2006">Samrudh</a>.
+      The numbers on this page come from <a href="results/measurement.json">results/measurement.json</a>
+      and <a href="results/misp.json">results/misp.json</a>; the same numbers with the commands that reproduce them
+      are in <a href="FACTS.md">FACTS.md</a>.
+    </p>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

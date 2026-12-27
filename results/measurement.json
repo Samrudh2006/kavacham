@@ -1,0 +1,399 @@
+{
+  "generated": "2026-12-27T04:36:49Z",
+  "tool": {
+    "name": "kavacham",
+    "version": "1.0.0"
+  },
+  "rubric": {
+    "TLS_BELOW_12": {
+      "points": 30,
+      "title": "TLS 1.0 or 1.1 accepted"
+    },
+    "WEAK_CIPHER": {
+      "points": 25,
+      "title": "A weak cipher suite was accepted"
+    },
+    "NO_FORWARD_SECRECY": {
+      "points": 15,
+      "title": "No forward secrecy on the negotiated suite"
+    },
+    "CERT_EXPIRED": {
+      "points": 40,
+      "title": "Certificate is expired or not yet valid"
+    },
+    "CERT_EXPIRING": {
+      "points": 10,
+      "title": "Certificate expires within 14 days"
+    },
+    "CHAIN_INVALID": {
+      "points": 50,
+      "title": "Chain does not validate against the trust store"
+    },
+    "WEAK_KEY": {
+      "points": 20,
+      "title": "Certificate key is under 2048 bits or not EC"
+    },
+    "SHA1_SIGNATURE": {
+      "points": 20,
+      "title": "Certificate is signed with SHA-1"
+    },
+    "NO_HSTS": {
+      "points": 10,
+      "title": "No Strict-Transport-Security header"
+    },
+    "SHORT_HSTS": {
+      "points": 5,
+      "title": "HSTS max-age is under six months"
+    },
+    "HSTS_INCONSISTENT": {
+      "points": 5,
+      "title": "Two reads of the HSTS header disagreed"
+    }
+  },
+  "hosts": {
+    "listed": 24,
+    "reachable": 22,
+    "unreachable": [
+      "uidai.gov.in",
+      "nic.in"
+    ]
+  },
+  "grades": {
+    "A+": 13,
+    "B": 2,
+    "A": 4,
+    "C": 3
+  },
+  "by_check": {
+    "CERT_EXPIRING": 1,
+    "NO_HSTS": 8,
+    "TLS_BELOW_12": 4,
+    "SHORT_HSTS": 1,
+    "HSTS_INCONSISTENT": 1
+  },
+  "hosts_with": {
+    "legacy_tls": [
+      "adityauniversity.in",
+      "google.com",
+      "cloudflare.com",
+      "example.org"
+    ],
+    "weak_cipher": [],
+    "no_hsts": [
+      "sbi.co.in",
+      "india.gov.in",
+      "adityauniversity.in",
+      "google.com",
+      "nist.gov",
+      "debian.org",
+      "amazon.in",
+      "example.org"
+    ],
+    "cert_expiring": [
+      "sbi.co.in"
+    ],
+    "chain_invalid": []
+  },
+  "determinism": {
+    "hosts_compared": 24,
+    "mismatches": 0,
+    "details": []
+  },
+  "results": [
+    {
+      "host": "keralapoliceacademy.gov.in",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Let's Encrypt",
+      "days_left": 64,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "uidai.gov.in",
+      "grade": "F",
+      "score": 0,
+      "version": null,
+      "cipher": null,
+      "issuer": null,
+      "days_left": null,
+      "findings": [
+        "UNREACHABLE"
+      ],
+      "reachable": false
+    },
+    {
+      "host": "irctc.co.in",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "GlobalSign nv-sa",
+      "days_left": 172,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "sbi.co.in",
+      "grade": "B",
+      "score": 80,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Entrust Limited",
+      "days_left": 4,
+      "findings": [
+        "CERT_EXPIRING",
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "nic.in",
+      "grade": "F",
+      "score": 0,
+      "version": null,
+      "cipher": null,
+      "issuer": null,
+      "days_left": null,
+      "findings": [
+        "UNREACHABLE"
+      ],
+      "reachable": false
+    },
+    {
+      "host": "india.gov.in",
+      "grade": "A",
+      "score": 90,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Let's Encrypt",
+      "days_left": 75,
+      "findings": [
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "adityauniversity.in",
+      "grade": "C",
+      "score": 60,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Let's Encrypt",
+      "days_left": 76,
+      "findings": [
+        "TLS_BELOW_12",
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "vit.ac.in",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Sectigo Limited",
+      "days_left": 95,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "github.com",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Sectigo Limited",
+      "days_left": 31,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "google.com",
+      "grade": "C",
+      "score": 60,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Google Trust Services",
+      "days_left": 57,
+      "findings": [
+        "TLS_BELOW_12",
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "cloudflare.com",
+      "grade": "B",
+      "score": 70,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Google Trust Services",
+      "days_left": 36,
+      "findings": [
+        "TLS_BELOW_12"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "wikipedia.org",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Let's Encrypt",
+      "days_left": 66,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "mozilla.org",
+      "grade": "A+",
+      "score": 95,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Google Trust Services",
+      "days_left": 38,
+      "findings": [
+        "SHORT_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "nist.gov",
+      "grade": "A",
+      "score": 90,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Let's Encrypt",
+      "days_left": 89,
+      "findings": [
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "cisa.gov",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "DigiCert Inc",
+      "days_left": 66,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "owasp.org",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Let's Encrypt",
+      "days_left": 43,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "kernel.org",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Let's Encrypt",
+      "days_left": 63,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "debian.org",
+      "grade": "A",
+      "score": 90,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Let's Encrypt",
+      "days_left": 70,
+      "findings": [
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "python.org",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "GlobalSign nv-sa",
+      "days_left": 49,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "letsencrypt.org",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "Let's Encrypt",
+      "days_left": 70,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "microsoft.com",
+      "grade": "A+",
+      "score": 100,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Microsoft Corporation",
+      "days_left": 80,
+      "findings": [],
+      "reachable": true
+    },
+    {
+      "host": "amazon.in",
+      "grade": "A",
+      "score": 90,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Amazon",
+      "days_left": 59,
+      "findings": [
+        "NO_HSTS"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "paypal.com",
+      "grade": "A+",
+      "score": 95,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "issuer": "DigiCert Inc",
+      "days_left": 104,
+      "findings": [
+        "HSTS_INCONSISTENT"
+      ],
+      "reachable": true
+    },
+    {
+      "host": "example.org",
+      "grade": "C",
+      "score": 60,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "SSL Corporation",
+      "days_left": 57,
+      "findings": [
+        "TLS_BELOW_12",
+        "NO_HSTS"
+      ],
+      "reachable": true
+    }
+  ],
+  "elapsed_s": 59.2
+}
