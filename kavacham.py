@@ -293,7 +293,7 @@ def audit(host, port=443, timeout=8):
         if age < 15552000:
             add("SHORT_HSTS", f"max-age={age}")
 
-    score = max(0, 100 - sum(f["points"] for f in findings))
+    score = score_from(findings)
     result["score"] = score
     result["grade"] = grade_for(score)
     result["findings"] = findings
@@ -427,6 +427,43 @@ def cmd_misp(args):
     return 0 if passed == len(checks) else 1
 
 
+
+def score_from(findings):
+    """The whole grading rule: 100 minus the deductions, floored at 0."""
+    return max(0, 100 - sum(f["points"] for f in findings))
+
+
+SELFTEST_CASES = [
+    # (checks, expected score, expected grade)
+    ([], 100, "A+"),
+    (["SHORT_HSTS"], 95, "A+"),
+    (["NO_HSTS", "NO_HSTS"], 80, "B"),
+    (["TLS_BELOW_12", "NO_HSTS"], 60, "C"),
+    (["TLS_BELOW_12", "WEAK_CIPHER"], 45, "D"),
+    (["CHAIN_INVALID", "CERT_EXPIRED"], 10, "F"),
+    (["CHAIN_INVALID", "CERT_EXPIRED", "TLS_BELOW_12", "WEAK_CIPHER"], 0, "F"),
+]
+
+
+def cmd_selftest(args):
+    """Grade synthetic finding sets offline, so CI needs no network."""
+    failures = 0
+    for checks, want_score, want_grade in SELFTEST_CASES:
+        findings = [{"check": c, "points": RUBRIC[c]["points"]} for c in checks]
+        score = score_from(findings)
+        grade = grade_for(score)
+        ok = score == want_score and grade == want_grade
+        if not ok:
+            failures += 1
+        print(("ok   " if ok else "FAIL ") + f"{'+'.join(checks) or 'no findings'} -> {score} {grade}" +
+              ("" if ok else f" (wanted {want_score} {want_grade})"))
+    bands_ok = [letter for _, letter in GRADE_BANDS] == ["A+", "A", "B", "C", "D", "F"]
+    if not bands_ok:
+        failures += 1
+    print(("ok   " if bands_ok else "FAIL ") + "grade bands are ordered highest first")
+    print(f"{len(SELFTEST_CASES) + 1 - failures}/{len(SELFTEST_CASES) + 1} cases pass")
+    return 0 if failures == 0 else 1
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="kavacham", description="TLS configuration auditor with a published rubric.")
     ap.add_argument("--version", action="version", version=f"kavacham {VERSION}")
@@ -447,6 +484,9 @@ def main(argv=None) -> int:
     m.add_argument("--out", default="results/misp-event.json")
     m.add_argument("--summary", default=None, help="write a JSON summary of the read-back checks here")
     m.set_defaults(func=cmd_misp)
+
+    st = sub.add_parser("selftest", help="grade synthetic finding sets offline")
+    st.set_defaults(func=cmd_selftest)
 
     r = sub.add_parser("rubric", help="print the grading rubric")
     r.set_defaults(func=cmd_rubric)

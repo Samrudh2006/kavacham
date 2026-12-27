@@ -66,6 +66,10 @@ example.org:443  grade C  score 60/100
 `--fail-on A` exits non-zero when any host grades below A, so the tool drops into CI
 as a gate rather than a report.
 
+CI runs `python3 kavacham.py selftest`, which grades seven synthetic finding sets and
+checks the score and the band for each. It needs no network, so a red build means the
+grading arithmetic broke, not that a host was down.
+
 ## The rubric
 
 | check | cost | meaning |
