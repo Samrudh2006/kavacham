@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Grading arithmetic
+        run: python3 kavacham.py selftest
+      - name: Rubric prints
+        run: python3 kavacham.py rubric | head -3
+      - name: CLI answers
+        run: python3 kavacham.py --version
