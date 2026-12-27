@@ -7,7 +7,8 @@ on:
 
 jobs:
   selftest:
-    runs-on: ubuntu-latest
+    # 3.9 is not in the runner image for ubuntu-latest, so pin the image.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
