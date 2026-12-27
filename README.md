@@ -1,0 +1,128 @@
+# kavacham
+
+A TLS configuration auditor whose grading rubric ships inside the tool, so every
+grade can be recomputed by hand from the findings.
+
+Most TLS scanners give you a letter and keep the arithmetic. kavacham prints its
+rubric (`python3 kavacham.py rubric`), applies it in the same run that probes the
+host, and shows the deduction behind every point lost. Ten checks, fixed costs,
+each with a stated reason.
+
+Standard library only. Python 3.9+. No API key, no account, no paid service.
+
+## What it does not share with the obvious alternatives
+
+- **The rubric is the product.** `sslyze` and `testssl.sh` are excellent probes and
+  both can be scripted, but their grades come from opinionated internal logic; the
+  point arithmetic is not the thing you read first. Here the arithmetic is a dict in
+  the source, printed by a subcommand, and the page's numbers are re-addable by a
+  reader.
+- **The HSTS header is read twice.** A load-balanced edge can answer two connections
+  differently. On 2026-12-27 `paypal.com` did: `max-age=300` on one read, no header on
+  the next. A single-read scanner reports whichever node it hit. kavacham reports
+  `HSTS_INCONSISTENT` and says so.
+- **Every run audits twice and compares**, so a grade that changes between passes is
+  visible rather than hidden in a flaky single sample. The published determinism
+  number is that comparison.
+
+## Install
+
+```
+git clone https://github.com/Samrudh2006/kavacham
+cd kavacham
+python3 kavacham.py --version
+```
+
+## Use
+
+```
+# one host
+python3 kavacham.py audit github.com
+
+# a list, with JSON and CSV output, failing if anything scores below A
+python3 kavacham.py audit --hosts-file hosts.txt --json --csv out.csv --fail-on A
+
+# the rubric
+python3 kavacham.py rubric
+
+# MISP export, with the export read back
+python3 kavacham.py misp --from results/measurement.json --out results/misp-event.json --summary results/misp.json
+
+# the measurement behind the published numbers
+python3 measure.py
+```
+
+Output for one host:
+
+```
+$ python3 kavacham.py audit example.org
+
+example.org:443  grade C  score 60/100
+  TLSv1.3 TLS_AES_256_GCM_SHA384 256 bits, cert example.org from SSL Corporation, 57 days left
+  -30  TLS_BELOW_12       TLS 1.0 or 1.1 accepted (accepted TLSv1.1)
+  -10  NO_HSTS            No Strict-Transport-Security header (header absent)
+```
+
+`--fail-on A` exits non-zero when any host grades below A, so the tool drops into CI
+as a gate rather than a report.
+
+## The rubric
+
+| check | cost | meaning |
+| --- | --- | --- |
+| `CHAIN_INVALID` | -50 | the default trust store rejected the chain |
+| `CERT_EXPIRED` | -40 | certificate expired or not yet valid |
+| `TLS_BELOW_12` | -30 | TLS 1.0 or 1.1 completed a handshake |
+| `WEAK_CIPHER` | -25 | RC4, 3DES, DES, NULL, EXPORT, aNULL, eNULL or MD5 accepted |
+| `WEAK_KEY` | -20 | RSA key under 2048 bits |
+| `SHA1_SIGNATURE` | -20 | certificate signed with SHA-1 |
+| `NO_FORWARD_SECRECY` | -15 | negotiated suite is not ephemeral |
+| `CERT_EXPIRING` | -10 | under 14 days left |
+| `NO_HSTS` | -10 | no Strict-Transport-Security header on either read |
+| `SHORT_HSTS` | -5 | HSTS max-age under six months |
+| `HSTS_INCONSISTENT` | -5 | the two reads of the header disagreed |
+
+Grades: A+ 95+, A 85+, B 70+, C 55+, D 40+, F below. Score is `100 - deductions`,
+floored at 0.
+
+## Measured
+
+From `measure.py` on 2026-12-27T04:36:49Z over 24 real public hosts, each audited
+twice: 22 answered, grades A+ 13 / A 4 / B 2 / C 3, 15 findings across 11 hosts,
+4 hosts still accept TLS 1.1, 0 of 24 differed between the two passes, MISP export
+30 attributes read back 8/8. The same numbers with the commands that reproduce them
+are in [FACTS.md](FACTS.md).
+
+## Caveat worth knowing before you trust a grade
+
+The TLS 1.0/1.1 probe runs at OpenSSL `SECLEVEL=0`, because a default OpenSSL 3
+client will not offer those versions at all. `TLS_BELOW_12` therefore means "this
+server will still complete a handshake at that version with a client that asks",
+not "a modern browser would". That is the condition a downgrade tool exploits, but
+it is a weaker claim than "users are being served TLS 1.1", and the difference
+should be kept in mind when the finding lands in a report.
+
+## Interop
+
+Findings export as a MISP event: one `hostname` attribute per finding for searching
+by host, one `text` attribute carrying the finding and its detail, tagged
+`kavacham:<CHECK>`. The export is parsed back and structurally checked before the
+count is published.
+
+Sigma is not emitted. A configuration audit is a point-in-time probe with no log
+line behind it, so a Sigma rule would be a claim the tool cannot support.
+
+## Layout
+
+```
+kavacham.py    the auditor: probes, rubric, grading, MISP export
+measure.py     the measurement behind the published numbers
+results/       measurement.json, misp-event.json, misp.json (the page reads these)
+index.html     the page
+app.js         renders every figure from results/
+FACTS.md       the numbers with reproducing commands
+```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
