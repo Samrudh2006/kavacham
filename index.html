@@ -152,7 +152,9 @@
         <p class="mech-line">a measurement cannot tell a working check from a dead one; a control can.</p>
         <div class="mech-proof">
           <p class="mech-note">14 controls, 11 of 11 checks proven, most of them local servers built to be wrong on
-          purpose. A check with no control that fires is published as unproven, with the reason.</p>
+          purpose. A check with no control that fires is published as unproven, with the reason. One more control
+          waits for an OpenSSL that still builds 3DES: none that ships does, so it is recorded as skipped with its
+          reason rather than counted as a pass, and the naming half of that check is proven by the selftest.</p>
           <p class="mech-note">Source: <code>results/controls.json</code></p>
         </div>
       </article>
