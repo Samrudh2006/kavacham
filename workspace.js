@@ -14,7 +14,48 @@
   ];
 
   var slots = ["slot-a", "slot-b"];
-  var next = 0;
+  var STORE = "kavacham.audits.v1";
+  var KEEP = 6;
+  var audits = [];
+
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      var saved = raw ? JSON.parse(raw) : [];
+      return Array.isArray(saved) ? saved.slice(0, KEEP) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveAll() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(audits.slice(0, KEEP)));
+    } catch (err) {
+      // a full or blocked store is not a reason to lose the result on screen
+    }
+  }
+
+  function paint() {
+    slots.forEach(function (id, index) {
+      var slot = document.getElementById(id);
+      if (!slot) return;
+      var record = audits[index];
+      if (record) {
+        slot.innerHTML = card(record);
+      } else {
+        slot.innerHTML = index === 0
+          ? "<p class='slot-empty'>Run a host and its chain appears here: handshake, certificate, chain, header, verdict.</p>"
+          : "<p class='slot-empty'>A second host sits beside the first, so two results can be compared without losing either.</p>";
+      }
+    });
+    var note = document.getElementById("now-saved");
+    if (note) {
+      note.textContent = audits.length
+        ? audits.length + " saved in this browser, newest first" + (audits.length > 2 ? " - the two newest are shown" : "")
+        : "nothing saved yet";
+    }
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -52,11 +93,7 @@
     return "HSTS header consistent across two reads";
   }
 
-  function render(result) {
-    var id = slots[next % slots.length];
-    next += 1;
-    var slot = document.getElementById(id);
-    if (!slot) return;
+  function card(result) {
     var fired = findingsFor(result);
     var cert = result.cert || {};
     var verdict = result.reachable === false
@@ -67,8 +104,7 @@
           ? result.findings.map(function (f) { return "- " + f.points; }).join(" ") + " = " + result.score
           : "and nothing deducted") + "</p></div>";
 
-    slot.innerHTML =
-      "<header class='slot-head'><span class='slot-host'>" + esc(result.host) + "</span>" +
+    return "<header class='slot-head'><span class='slot-host'>" + esc(result.host) + "</span>" +
       "<span class='slot-meta'>" + esc(result.version || "-") + " · " + esc(result.cipher || "-") + "</span></header>" +
       "<ol class='chain'>" + STAGES.map(function (s) {
         var certFired = ["CERT_EXPIRED", "CERT_EXPIRING", "WEAK_KEY", "SHA1_SIGNATURE"].some(function (c) { return fired[c]; });
@@ -78,13 +114,20 @@
       "<span class='node-name'>Verdict</span>" + verdict + "</div></li></ol>" +
       "<footer class='slot-foot'>" + esc(cert.subject || "") + (cert.issuer ? " · issued by " + esc(cert.issuer) : "") +
       (cert.days_left != null ? " · " + cert.days_left + " days left" : "") +
-      "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) + "</span></footer>";
+      "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) +
+      (result.savedAt ? " · kept from " + esc(String(result.savedAt).slice(0, 16)) + "Z" : "") + "</span></footer>";
+  }
+
+  function render(result) {
+    result.savedAt = new Date().toISOString();
+    audits.unshift(result);
+    audits = audits.slice(0, KEEP);
+    saveAll();
+    paint();
   }
 
   function fail(message) {
-    var id = slots[next % slots.length];
-    next += 1;
-    var slot = document.getElementById(id);
+    var slot = document.getElementById("slot-a");
     if (slot) slot.innerHTML = "<p class='slot-error'>" + esc(message) + "</p>";
   }
 
@@ -98,6 +141,20 @@
 
   var form = document.getElementById("now-form");
   if (!form) return;
+
+  audits = loadSaved();
+  paint();
+
+  var clear = document.getElementById("now-clear");
+  if (clear) {
+    clear.addEventListener("click", function (event) {
+      event.preventDefault();
+      audits = [];
+      try { localStorage.removeItem(STORE); } catch (err) { /* nothing to clear */ }
+      paint();
+      setHint("cleared what this browser had saved", false);
+    });
+  }
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var input = document.getElementById("now-host");
