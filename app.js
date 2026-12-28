@@ -181,6 +181,27 @@
     document.getElementById("misp-table").innerHTML = rows;
   }
 
+  function renderHistory(hist, ctrl) {
+    var el = document.getElementById("history-table");
+    if (!el) return;
+    var proven = {};
+    (ctrl && ctrl.checks ? Object.keys(ctrl.checks) : []).forEach(function (k) {
+      proven[k] = ctrl.checks[k].proven;
+    });
+    var runs = hist.runs || 1;
+    var keys = Object.keys(hist.per_check || {});
+    var rows = keys.map(function (k) {
+      var h = hist.per_check[k];
+      var stopped = (hist.stopped_firing || []).indexOf(k) !== -1;
+      var control = proven[k] === true ? "<span class='clean'>yes</span>"
+        : proven[k] === false ? "<span class='tag'>unproven</span>" : "-";
+      var fired = h.runs_fired + " of " + h.runs;
+      return "<tr" + (stopped ? " class='unreachable'" : "") + "><td class='id'>" + esc(k) + "</td><td>" + control +
+        "</td><td class='num'>" + fired + "</td><td>" + (h.last_fired ? esc(h.last_fired.slice(0, 10)) : "never") + "</td></tr>";
+    }).join("");
+    el.innerHTML = "<tr><th>Check</th><th>Control proves it</th><th class='num'>Fired on</th><th>Last fired</th></tr>" + rows;
+  }
+
   var measurement = null;
 
   getJSON("results/measurement.json")
@@ -192,10 +213,17 @@
       renderRubric(m);
       document.getElementById("mech-rubric").innerHTML = mechRubric(m);
       document.getElementById("mech-cert").innerHTML = mechCert(m);
-      return Promise.all([getJSON("results/misp.json"), getJSON("results/hsts-reads.json"), getJSON("results/probe-discrimination.json")]);
+      return Promise.all([
+        getJSON("results/misp.json"),
+        getJSON("results/hsts-reads.json"),
+        getJSON("results/probe-discrimination.json"),
+        getJSON("results/controls.json").catch(function () { return null; }),
+        getJSON("results/history.json").catch(function () { return null; })
+      ]);
     })
     .then(function (loaded) {
       renderMisp(loaded[0]);
+      if (loaded[4]) renderHistory(loaded[4], loaded[3]);
       document.getElementById("mech-hsts").innerHTML = mechHsts(loaded[1]);
       document.getElementById("mech-probe").innerHTML = mechProbe(loaded[2]);
     })

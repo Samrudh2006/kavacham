@@ -148,6 +148,15 @@
         </div>
       </article>
     </div>
+    <p class="sub">
+      A check that fires on real hosts and then stops firing is a regression, not a clean internet. This table pairs
+      each check with the control that proves it can fire at all, and with how often it has fired across the
+      measurement runs recorded in <code>results/history.json</code>. A check that fired in an earlier run and fires on
+      nothing in the current one is flagged in the row.
+    </p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <table class="findings-table" id="history-table"></table>
+    </div>
     <div class="method" id="method"></div>
   </section>
 

@@ -23,6 +23,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+HISTORY = os.path.join(HERE, "results", "history.json")
+HISTORY_KEEP = 60
 sys.path.insert(0, HERE)
 import kavacham  # noqa: E402
 
@@ -64,6 +66,47 @@ def comparable(result):
         "score": result.get("score"),
         "findings": sorted(f["check"] for f in result.get("findings", [])),
     }
+
+
+def load_history():
+    try:
+        with open(HISTORY, encoding="utf-8") as fh:
+            return json.load(fh).get("runs", [])
+    except (OSError, ValueError):
+        return []
+
+
+def record_history(record):
+    """Append this run, keep the tail, and say what changed.
+
+    A check that fired in an earlier run and fires in none of this one is the
+    failure this file exists for: the tool keeps reporting what it used to
+    find, and nothing notices that the finding stopped arriving.
+    """
+    runs = load_history()
+    runs.append(record)
+    runs = runs[-HISTORY_KEEP:]
+    os.makedirs(os.path.dirname(HISTORY), exist_ok=True)
+    with open(HISTORY, "w", encoding="utf-8") as fh:
+        json.dump({"runs": runs}, fh, indent=2)
+        fh.write("\n")
+    return runs
+
+
+def history_report(runs, by_check):
+    ever = set()
+    for run in runs[:-1]:
+        ever |= {k for k, v in (run.get("by_check") or {}).items() if v}
+    stopped = sorted(c for c in ever if not by_check.get(c))
+    per_check = {}
+    for check in kavacham.RUBRIC:
+        fired = [r["generated"] for r in runs if (r.get("by_check") or {}).get(check)]
+        per_check[check] = {
+            "runs_fired": len(fired),
+            "runs": len(runs),
+            "last_fired": fired[-1] if fired else None,
+        }
+    return {"runs": len(runs), "per_check": per_check, "stopped_firing": stopped}
 
 
 def main():
@@ -154,6 +197,14 @@ def main():
         ],
         "elapsed_s": round(time.time() - started, 1),
     }
+    runs = record_history({
+        "generated": out["generated"],
+        "listed": out["hosts"]["listed"],
+        "reachable": out["hosts"]["reachable"],
+        "grades": grades,
+        "by_check": by_check,
+    })
+    out["history"] = history_report(runs, by_check)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2)
@@ -166,6 +217,10 @@ def main():
     print(f"cert expiring soon: {len(expiring)} {expiring}")
     print(f"determinism: {len(grade_mismatches)} grade mismatches, "
           f"{len(mismatches) - len(grade_mismatches)} finding-only mismatches across {len(pairs)} hosts audited twice")
+    if out["history"]["stopped_firing"]:
+        print("REGRESSION: these checks fired in an earlier run and fired on nothing here: "
+              + ", ".join(out["history"]["stopped_firing"]))
+    print(f"history: {out['history']['runs']} run(s) recorded in results/history.json")
     print(f"wrote {args.out}")
 
 
