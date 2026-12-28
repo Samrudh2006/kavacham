@@ -223,7 +223,7 @@
     })
     .then(function (loaded) {
       renderMisp(loaded[0]);
-      if (loaded[4]) renderHistory(loaded[4], loaded[3]);
+      if (measurement && measurement.history) renderHistory(measurement.history, loaded[3]);
       document.getElementById("mech-hsts").innerHTML = mechHsts(loaded[1]);
       document.getElementById("mech-probe").innerHTML = mechProbe(loaded[2]);
     })
