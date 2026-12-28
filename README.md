@@ -107,6 +107,10 @@ finding on the second pass because its edge answers the HSTS read differently pe
 connection, which is the reason that check exists. MISP export 30 attributes read back
 8/8. The same numbers with the commands that reproduce them are in [FACTS.md](FACTS.md).
 
+`controls.py` proves the other direction: eight hosts, six of them built to be wrong on
+purpose, and each of those checks has to fire; the two good hosts have to stay clean.
+8 of 8 pass in 0.7 s, and CI runs it.
+
 A check that could not be asked is not a pass. The weak-cipher probe offers only the
 weak suites the local OpenSSL has, and the measurement records how many that was (18
 here, the NULL family). Ubuntu's OpenSSL 3 is built without RC4 and 3DES, so those
@@ -136,6 +140,7 @@ line behind it, so a Sigma rule would be a claim the tool cannot support.
 ```
 kavacham.py    the auditor: probes, rubric, grading, MISP export
 measure.py     the measurement behind the published numbers
+controls.py    every certificate check, on a host built to be wrong
 discriminate.py  offers TLS 1.0/1.1/1.2 one version at a time, to show refusals are real
 hsts_reads.py  reads one host's HSTS header several times, to show the spread
 results/       measurement.json, misp.json, misp-event.json, hsts-reads.json,

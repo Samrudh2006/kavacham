@@ -195,3 +195,36 @@ time python3 kavacham.py audit 10.255.255.1
 
 Targets are also accepted as pasted: `kavacham.py audit https://example.org/path`,
 `example.org:8443` and `[2001:db8::1]:8443` all resolve to a host and a port.
+
+## Each check proved on a host built to be wrong
+
+The 24-host measurement says what real hosts look like. `controls.py` says whether a
+check can fire at all: badssl.com serves hosts with one deliberate defect each, and two
+of the controls are the other direction, where a finding would be a false positive.
+
+```
+python3 controls.py
+```
+
+8 of 8 controls pass in 0.7 s:
+
+| control | what it is | result |
+| --- | --- | --- |
+| `expired.badssl.com` | certificate expired in 2015 | `CERT_EXPIRED` fires |
+| `self-signed.badssl.com` | chain signed by itself | `CHAIN_INVALID` fires |
+| `untrusted-root.badssl.com` | chain to a root no trust store has | `CHAIN_INVALID` fires |
+| `wrong.host.badssl.com` | certificate issued for another name | `CHAIN_INVALID` fires |
+| `incomplete-chain.badssl.com` | server sends no intermediate | `CHAIN_INVALID` fires |
+| `sha1.badssl.com` | leaf signed with SHA-1 | `SHA1_SIGNATURE` fires |
+| `sha256.badssl.com` | a good SHA-256 chain | no certificate finding |
+| `github.com` | a host that grades A+ | nothing fires |
+
+Two limits are stated rather than papered over. `SHA1_SIGNATURE` reads the leaf
+certificate only, so a SHA-1 *intermediate* (`sha1-intermediate.badssl.com`) is reported
+as `CHAIN_INVALID` instead. `WEAK_CIPHER` has no control here, because the OpenSSL this
+runs on cannot offer RC4 or 3DES; that check is unproven on this interpreter, and the
+measurement records it as untested.
+
+```
+jq '.passed, .total, .controls' results/controls.json
+```

@@ -1,0 +1,142 @@
+{
+  "generated": "2026-12-28T17:28:54Z",
+  "tool": {
+    "name": "kavacham",
+    "version": "1.0.0"
+  },
+  "passed": 8,
+  "total": 8,
+  "elapsed_s": 0.7,
+  "controls": [
+    {
+      "host": "expired.badssl.com",
+      "why": "certificate expired in 2015",
+      "reachable": true,
+      "grade": "F",
+      "score": 20,
+      "expected": [
+        "CERT_EXPIRED"
+      ],
+      "fired": [
+        "CERT_EXPIRED",
+        "NO_HSTS",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "fired CERT_EXPIRED"
+    },
+    {
+      "host": "self-signed.badssl.com",
+      "why": "chain signed by itself",
+      "reachable": true,
+      "grade": "F",
+      "score": 10,
+      "expected": [
+        "CHAIN_INVALID"
+      ],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "fired CHAIN_INVALID"
+    },
+    {
+      "host": "untrusted-root.badssl.com",
+      "why": "chain to a root no trust store has",
+      "reachable": true,
+      "grade": "F",
+      "score": 10,
+      "expected": [
+        "CHAIN_INVALID"
+      ],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "fired CHAIN_INVALID"
+    },
+    {
+      "host": "wrong.host.badssl.com",
+      "why": "certificate issued for another name",
+      "reachable": true,
+      "grade": "F",
+      "score": 10,
+      "expected": [
+        "CHAIN_INVALID"
+      ],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "fired CHAIN_INVALID"
+    },
+    {
+      "host": "incomplete-chain.badssl.com",
+      "why": "server sends no intermediate",
+      "reachable": true,
+      "grade": "F",
+      "score": 10,
+      "expected": [
+        "CHAIN_INVALID"
+      ],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "fired CHAIN_INVALID"
+    },
+    {
+      "host": "sha1.badssl.com",
+      "why": "leaf signed with SHA-1",
+      "reachable": true,
+      "grade": "F",
+      "score": 0,
+      "expected": [
+        "SHA1_SIGNATURE"
+      ],
+      "fired": [
+        "CERT_EXPIRED",
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "SHA1_SIGNATURE",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "fired SHA1_SIGNATURE"
+    },
+    {
+      "host": "sha256.badssl.com",
+      "why": "a good SHA-256 chain: no certificate finding may fire",
+      "reachable": true,
+      "grade": "C",
+      "score": 60,
+      "expected": [],
+      "fired": [
+        "NO_HSTS",
+        "TLS_BELOW_12"
+      ],
+      "pass": true,
+      "detail": "nothing fired"
+    },
+    {
+      "host": "github.com",
+      "why": "a host that grades A+: nothing may fire",
+      "reachable": true,
+      "grade": "A+",
+      "score": 100,
+      "expected": [],
+      "fired": [],
+      "pass": true,
+      "detail": "nothing fired"
+    }
+  ],
+  "note": "SHA1_SIGNATURE reads the leaf certificate only. A SHA-1 intermediate is not inspected, which is why sha1-intermediate.badssl.com reports CHAIN_INVALID rather than SHA1_SIGNATURE."
+}
