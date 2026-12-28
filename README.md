@@ -99,7 +99,7 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | findings | 17 across 12 hosts |
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
-| runs recorded | 5, in `results/history.json` |
+| runs recorded | 7, in `results/history.json` |
 | MISP export | 34 attributes, read back 8/8 |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md). `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
