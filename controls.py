@@ -148,11 +148,37 @@ CASES = [
 ]
 
 
+def print_markdown(path):
+    """The README table, generated from the last run so it cannot drift."""
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    rows = doc["controls"]
+    print("| check | input built to fire it | input that must stay quiet |")
+    print("| --- | --- | --- |")
+    for check in kavacham.RUBRIC:
+        fires = [r["control"] for r in rows if check in r["expected_to_fire"] and check in r["fired"]]
+        quiet = [r["control"] for r in rows if check in r["must_stay_quiet"] and check not in r["fired"]]
+        if not fires:
+            print(f"| `{check}` | **unproven** — no control makes it fire | — |")
+            continue
+        print(f"| `{check}` | {fires[0].replace('local: ', '')} | {'; '.join(q.replace('local: ', '') for q in quiet) or '—'} |")
+    print()
+    print(f"{doc['controls_passed']} of {doc['controls_total']} controls pass, "
+          f"{doc['checks_proven']} of {doc['checks_total']} checks proven, {doc['elapsed_s']} s. "
+          f"Generated {doc['generated']}.")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "results", "controls.json"))
     ap.add_argument("--timeout", type=int, default=8)
+    ap.add_argument("--markdown", action="store_true",
+                    help="print the README table from results/controls.json instead of running the controls")
     args = ap.parse_args()
+
+    if args.markdown:
+        return print_markdown(args.out)
 
     started = time.time()
     rows = []

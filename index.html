@@ -80,7 +80,11 @@
     <div class="stage-head"><span class="stage-no">02</span><h2>The handshake it allowed</h2></div>
     <p class="sub">
       A refusal is recorded as a refusal, never as a finding: a client that cannot ask is not a server that said no.
-      Five hosts, each offered TLS 1.0, 1.1 and 1.2 one version at a time.
+      Five hosts, each offered TLS 1.0, 1.1 and 1.2 one version at a time. The three that answer below TLS 1.2 were
+      confirmed with a stock client rather than only with this probe: <code>openssl s_client -tls1 -cipher
+      'DEFAULT@SECLEVEL=0'</code> completes a handshake with <code>Protocol: TLSv1</code> against each of them, and
+      the same command at the default security level fails because OpenSSL 3 will not offer those versions - the
+      client refusing, not the server.
     </p>
     <div class="panel" style="padding:6px 6px 2px">
       <div id="mech-probe"></div>
@@ -188,6 +192,6 @@ python3 controls.py</pre>
 
 </div>
 <script src="app.js"></script>
-<script src="workspace.js"></script>
+<script src="workspace.js?v=20261229b"></script>
 </body>
 </html>

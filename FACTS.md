@@ -41,6 +41,19 @@ jq '.grades' results/measurement.json
 jq '.by_check' results/measurement.json
 ```
 
+Confirmed by hand with a stock client, not only by kavacham's probe, because a probe at
+`SECLEVEL=0` could in principle negotiate something a normal client would not:
+
+```
+openssl s_client -tls1   -cipher 'DEFAULT@SECLEVEL=0' -connect google.com:443 -servername google.com
+openssl s_client -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' -connect google.com:443 -servername google.com
+```
+
+All three of `google.com`, `cloudflare.com` and `example.org` answer with `Protocol : TLSv1`
+or `TLSv1.1` and `Cipher : ECDHE-*-AES128-SHA`. The same command at the default security
+level fails, which is OpenSSL 3 refusing to offer those versions, not the servers refusing
+them.
+
 The four hosts that still completed a TLS 1.1 handshake:
 `adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`.
 
