@@ -303,6 +303,18 @@ recorded as stopped firing rather than silently kept. `CERT_EXPIRED`, `CHAIN_INV
 on a clean internet and is exactly why each of those has a control that makes it fire
 on purpose.
 
+## What the endpoint does with the name you give it
+
+```
+python3 -c "import server; print(server.check_host('127.0.0.1'))"     # refused: not an IP
+python3 -c "import server; print(server.resolve_public('localtest.me'))"  # refused: private address
+python3 -c "import kavacham, socket
+print(kavacham.tls_connect('example.org', 443, 5, addresses=['127.0.0.1'])[2])"  # connection refused, not DNS
+```
+
+The second command proves the address check; the third proves the pin, because the
+name resolves fine and the connection still goes to the address it was given.
+
 ## How the chain read landed, wrong turns included
 
 Three attempts, two of which would have shipped as silent no-ops:

@@ -180,15 +180,16 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 - **`WEAK_CIPHER` depends on the local OpenSSL.** Ubuntu's OpenSSL 3 is built without RC4, 3DES, DES-CBC and EXPORT, and the run names those families as absent rather than folding them into "untested": the probe offered 18 suites, all NULL-family, and the controls prove the check fires against a NULL-only server.
 - **The free instance sleeps.** The first request after a quiet period can take up to a minute while the service wakes. The page says so before you type.
 - **One port.** 443, unless you pass `host:port` on the CLI.
+- **The endpoint resolves a name once and probes the addresses it checked.** It refuses a name that resolves anywhere private, and it refuses an IP literal outright, so a visitor cannot aim the auditor at an address directly. The probes then connect to the checked addresses rather than resolving the name again, which is what stops a name that answers publicly for the check and privately a moment later. `open_socket()` takes those addresses and the offline selftest proves the pin is real: an unresolvable name with a pinned address fails on the address, not on DNS.
 - **The rate limit is politeness, not defence.** It is keyed on the forwarded client address, and a scripted client can set that header itself and get a fresh bucket. Browsers cannot set it, which is why the limit does its job for the audience it has; anything stronger would need a real gateway.
 - **A host whose grade moves is a regression too, and the page shows it.** Each run records every host's grade and reachability; the next run reports any host that dropped a grade, stopped answering, or came back, next to the check fire rates.
 - **A check that stops firing is a regression, and the page shows it.** `measure.py` records which checks fired on each run in `results/history.json`; a check that fired in an earlier run and fires on nothing in the current one is flagged rather than counted as a clean internet.
 
 ## What next
 
-- A control for `CERT_EXPIRED` that runs locally, so the expired case does not depend on badssl being up.
-- A second HSTS read pair on hosts that look inconsistent, to separate "edge disagrees with itself" from "one read failed".
-- Per-check fire rates over time, so a check that stops firing on real hosts is visible as a regression rather than as a clean internet.
+- `WEAK_CIPHER` on a legacy family: the local control proves it on NULL-family suites, and this interpreter's OpenSSL builds no 3DES or RC4, so those families are named as untested rather than proven. Proving them needs an OpenSSL that still offers them, and a control that is skipped for lack of one has to say so in red, not pass quietly.
+- A host that has never answered is counted across runs now; the next step is retiring it from the fixed set, or replacing it with one that answers, so "23 of 24" does not carry a host that has never once been audited.
+- The two-pass determinism check compares a run with itself. Comparing a host's grade with its grade in the previous run is recorded, but only for the hosts that answered both times.
 
 ## Licence
 

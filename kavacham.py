@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import calendar
 import csv
 import json
@@ -92,7 +93,27 @@ def build_cipher_spec(ciphers=None, seclevel=None):
     return f"{base}:@SECLEVEL={seclevel}"
 
 
-def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False):
+def open_socket(host, port, timeout, addresses=None):
+    """Open a TCP connection, optionally to addresses already checked.
+
+    A caller that has resolved a name and decided the addresses are safe needs
+    the connection to go to those addresses, not to whatever the name resolves
+    to a second time: a name whose answer changes between the check and the
+    connect is how a public endpoint gets talked into probing a private one.
+    """
+    if not addresses:
+        return socket.create_connection((host, port), timeout=timeout)
+    last = None
+    for address in addresses:
+        try:
+            return socket.create_connection((address, port), timeout=timeout)
+        except OSError as exc:
+            last = exc
+    raise last if last else OSError("no address to connect to")
+
+
+def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False,
+                addresses=None):
     """Return (ok, info, error). One connection, nothing kept open."""
     ctx = ssl.create_default_context()
     if insecure or minimum is not None:
@@ -109,7 +130,7 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
         except ssl.SSLError as exc:
             return False, {}, f"cipher list rejected: {exc}"
     try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
+        with open_socket(host, port, timeout, addresses) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ss:
                 der = ss.getpeercert(binary_form=True) or b""
                 info = {
@@ -131,7 +152,23 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
         return False, {}, f"connection error: {exc}"
 
 
-def fetch_headers(host, port, timeout, insecure=False):
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPSConnection that connects to a checked address and still sends the name.
+
+    The name goes in SNI and in certificate verification; only the TCP connect
+    uses the pinned address.
+    """
+
+    def __init__(self, host, port, timeout, context, addresses):
+        super().__init__(host, port, timeout=timeout, context=context)
+        self._addresses = addresses
+
+    def connect(self):
+        sock = open_socket(self.host, self.port, self.timeout, self._addresses)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+def fetch_headers(host, port, timeout, insecure=False, addresses=None):
     """One HTTPS GET, headers only, to see what the server sends.
 
     The header read does not verify the chain on purpose: the chain verdict is
@@ -140,14 +177,13 @@ def fetch_headers(host, port, timeout, insecure=False):
     verifying context would turn "this certificate is bad" into a false
     NO_HSTS.
     """
-    import http.client
-
     ctx = ssl.create_default_context()
     if insecure:
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
     try:
-        conn = http.client.HTTPSConnection(host, port, timeout=timeout, context=ctx)
+        conn = (http.client.HTTPSConnection(host, port, timeout=timeout, context=ctx)
+                if not addresses else _PinnedHTTPSConnection(host, port, timeout, ctx, addresses))
         conn.request("GET", "/", headers={"User-Agent": "kavacham/1.0"})
         resp = conn.getresponse()
         headers = {k.lower(): v for k, v in resp.getheaders()}
@@ -431,7 +467,7 @@ def normalize_target(target):
     return host.lower(), port
 
 
-def audit(host, port=443, timeout=8):
+def audit(host, port=443, timeout=8, addresses=None):
     findings = []
     result = {
         "host": host,
@@ -442,14 +478,14 @@ def audit(host, port=443, timeout=8):
     # the three handshakes are independent, so a host that blackholes the port
     # costs one timeout, not three
     with ThreadPoolExecutor(max_workers=4) as pool:
-        first = pool.submit(tls_connect, host, port, timeout)
+        first = pool.submit(tls_connect, host, port, timeout, None, None, None, None, False, addresses)
         weak_f = pool.submit(tls_connect, host, port, timeout,
-                             ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0)
+                             ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0, False, addresses)
         legacy_f = pool.submit(tls_connect, host, port, timeout,
-                               ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0)
+                               ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0, False, addresses)
         static_f = pool.submit(tls_connect, host, port, timeout,
                                ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_2,
-                               "AES128-SHA:AES256-SHA", 0)
+                               "AES128-SHA:AES256-SHA", 0, False, addresses)
         # 1. the handshake a normal client makes, with the trust store switched on
         ok, info, error = first.result()
         weak_ok, weak_info, weak_err = weak_f.result()
@@ -466,7 +502,7 @@ def audit(host, port=443, timeout=8):
             result["chain_valid"] = False
             result["verify_error"] = error
             result["verify_class"] = verify_class
-            ok2, info2, _ = tls_connect(host, port, timeout, insecure=True)
+            ok2, info2, _ = tls_connect(host, port, timeout, insecure=True, addresses=addresses)
             if ok2:
                 ok, info = True, info2
 
@@ -524,8 +560,8 @@ def audit(host, port=443, timeout=8):
     # which is why this check exists. They run at the same time but on separate
     # connections, so neither read sees the other's socket.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        h1 = pool.submit(fetch_headers, host, port, timeout, True)
-        h2 = pool.submit(fetch_headers, host, port, timeout, True)
+        h1 = pool.submit(fetch_headers, host, port, timeout, True, addresses)
+        h2 = pool.submit(fetch_headers, host, port, timeout, True, addresses)
         headers, header_error = h1.result()
         headers2, header_error2 = h2.result()
     both_reads_ok = header_error is None and header_error2 is None
@@ -790,6 +826,23 @@ def cmd_selftest(args):
           [c for c, _ in hsts_findings("", "max-age=31536000", False)], ["NO_HSTS"])
     check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
     check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
+
+    # a name is resolved once by the caller and the probe must use that answer:
+    # an unresolvable name with a pinned address must fail on the address, not
+    # on DNS, or the pin is decorative
+    def socket_error(**kwargs):
+        try:
+            open_socket("name-that-does-not-resolve.invalid", 9, 2, **kwargs).close()
+            return "connected"
+        except socket.gaierror:
+            return "dns"
+        except OSError:
+            return "address"
+
+    check("pinned address: the probe connects to it, not to the name",
+          socket_error(addresses=["127.0.0.1"]), "address")
+    check("no pinned address: the name is resolved as usual",
+          socket_error(), "dns")
 
     # the count is printed on the page and in the README, so adding a check has
     # to be a deliberate act in three places, not a silent drift
