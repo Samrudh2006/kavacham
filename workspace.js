@@ -28,7 +28,7 @@
     return out;
   }
 
-  function stageMarkup(stage, fired) {
+  function stageMarkup(stage, fired, certFired) {
     var hits = stage.checks.filter(function (c) { return fired[c]; });
     var state = hits.length ? "fires" : "clear";
     var detail = hits.length
@@ -36,15 +36,19 @@
           var f = fired[c];
           return "<span class='hit'>-" + f.points + " " + esc(c) + "</span> <span class='hit-why'>" + esc(f.detail || f.title) + "</span>";
         }).join("")
-      : "<span class='quiet'>" + esc(quietLine(stage.id)) + "</span>";
+      : "<span class='quiet'>" + esc(quietLine(stage.id, certFired)) + "</span>";
     return "<li class='node " + state + "'><span class='dot'></span><div class='node-body'>" +
       "<span class='node-name'>" + esc(stage.name) + "</span>" + detail + "</div></li>";
   }
 
-  function quietLine(id) {
+  function quietLine(id, certFired) {
     if (id === "handshake") return "modern version, ephemeral suite";
     if (id === "certificate") return "valid, not expiring, sound key and signature";
-    if (id === "chain") return "no chain fault of its own; a certificate problem is counted above";
+    if (id === "chain") {
+      return certFired
+        ? "no chain fault of its own; the certificate problem above is counted once, where it belongs"
+        : "validates against the system trust store";
+    }
     return "HSTS header consistent across two reads";
   }
 
@@ -66,7 +70,10 @@
     slot.innerHTML =
       "<header class='slot-head'><span class='slot-host'>" + esc(result.host) + "</span>" +
       "<span class='slot-meta'>" + esc(result.version || "-") + " · " + esc(result.cipher || "-") + "</span></header>" +
-      "<ol class='chain'>" + STAGES.map(function (s) { return stageMarkup(s, fired); }).join("") +
+      "<ol class='chain'>" + STAGES.map(function (s) {
+        var certFired = ["CERT_EXPIRED", "CERT_EXPIRING", "WEAK_KEY", "SHA1_SIGNATURE"].some(function (c) { return fired[c]; });
+        return stageMarkup(s, fired, certFired);
+      }).join("") +
       "<li class='node verdict-node'><span class='dot'></span><div class='node-body'>" +
       "<span class='node-name'>Verdict</span>" + verdict + "</div></li></ol>" +
       "<footer class='slot-foot'>" + esc(cert.subject || "") + (cert.issuer ? " · issued by " + esc(cert.issuer) : "") +
