@@ -71,8 +71,9 @@
     <div class="stage-head"><span class="stage-no">01</span><h2>The host</h2></div>
     <p class="sub">
       Twenty-four real public hosts, audited live, each one twice in the same run, <strong>as of
-      2026-12-28T17:33Z</strong>. A reachability count is true on the day it was measured and no longer, which is why
-      every host below carries its own status and the run's timestamp sits in the caption.
+      <span id="run-stamp">the last recorded run</span></strong>. A reachability count is true on the day it was
+      measured and no longer, which is why every host below carries its own status and every figure here is read from
+      the file that run wrote.
       <code>uidai.gov.in</code> is the case worth reading: it is <em>not</em> that the server changed. It still refuses
       a modern client today - <code>openssl s_client -connect uidai.gov.in:443</code> ends in
       <code>sslv3 alert handshake failure</code> - because it offers no ephemeral suite and no TLS 1.3. What changed is
@@ -230,7 +231,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
-<script src="app.js?v=20261229e"></script>
+<script src="app.js?v=20261229f"></script>
 <script src="workspace.js?v=20261229c"></script>
 </body>
 </html>

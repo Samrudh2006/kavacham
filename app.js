@@ -229,6 +229,8 @@
   getJSON("results/measurement.json")
     .then(function (m) {
       measurement = m;
+      var stamp = document.getElementById("run-stamp");
+      if (stamp) stamp.textContent = String(m.generated || "").slice(0, 16) + "Z";
       renderStats(m);
       renderGrades(m);
       renderHosts(m);
