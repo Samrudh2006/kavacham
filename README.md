@@ -99,7 +99,7 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | findings | 17 across 12 hosts |
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
-| runs recorded | 3, in `results/history.json` |
+| runs recorded | 5, in `results/history.json` |
 | MISP export | 34 attributes, read back 8/8 |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md). `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
@@ -177,6 +177,7 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 - **The free instance sleeps.** The first request after a quiet period can take up to a minute while the service wakes. The page says so before you type.
 - **One port.** 443, unless you pass `host:port` on the CLI.
 - **The rate limit is politeness, not defence.** It is keyed on the forwarded client address, and a scripted client can set that header itself and get a fresh bucket. Browsers cannot set it, which is why the limit does its job for the audience it has; anything stronger would need a real gateway.
+- **A host whose grade moves is a regression too, and the page shows it.** Each run records every host's grade and reachability; the next run reports any host that dropped a grade, stopped answering, or came back, next to the check fire rates.
 - **A check that stops firing is a regression, and the page shows it.** `measure.py` records which checks fired on each run in `results/history.json`; a check that fired in an earlier run and fires on nothing in the current one is flagged rather than counted as a clean internet.
 
 ## What next

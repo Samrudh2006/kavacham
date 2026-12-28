@@ -1,8 +1,8 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-28; the measurement below was generated at `2026-12-28T19:03:13Z` and took
-4.4 s, with eight hosts in flight and one host's probes run in parallel.
+2026-12-28; the measurement below was generated at `2026-12-28T21:13:59Z` and took
+4.2 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
@@ -46,7 +46,8 @@ jq '.grades' results/measurement.json
 | --- | --- | --- |
 | `TLS_BELOW_12` | 4 hosts | -30 |
 | `NO_HSTS` | 9 hosts | -10 |
-| `SHORT_HSTS` | 2 hosts | -5 |
+| `SHORT_HSTS` | 1 host | -5 |
+| `HSTS_INCONSISTENT` | 1 host | -5 |
 | `CERT_EXPIRING` | 1 host | -10 |
 | `NO_FORWARD_SECRECY` | 1 host (`uidai.gov.in`) | -15 |
 
@@ -284,7 +285,7 @@ jq '.history' results/measurement.json
 jq '.runs | length' results/history.json
 ```
 
-Three runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
+Five runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
 `NO_HSTS` and `SHORT_HSTS` fired on all three. `CERT_EXPIRED`, `CHAIN_INVALID`,
 `WEAK_KEY`, `SHA1_SIGNATURE`, `WEAK_CIPHER` and `HSTS_INCONSISTENT` fired on none of
 them, which is expected on a clean internet and is exactly why each of those has a
@@ -311,3 +312,24 @@ The regression test is `chaincheck.py`, run by CI on 3.13+ in both directions: a
 intermediate is named as `chain link 1`, and `github.com` reads its chain and stays quiet.
 Where the runtime cannot do it, the script exits 2 and the job raises a warning saying
 why - a skip that says why, not a skip that looks like a pass.
+
+## A host that moves between runs
+
+Fire rates catch a check that stops working. They do not catch a host whose grade
+drops while every check still fires somewhere. Each run therefore records every host's
+grade and reachability, and the next run reports what moved:
+
+```
+jq '.history.host_changes' results/measurement.json
+```
+
+The detector has its own control, because a regression detector that cannot detect is
+the same disease one level up:
+
+```
+python3 measure.py --selfcheck
+```
+
+It feeds a synthetic previous run with a dropped grade, a host that stopped answering
+and a host that came back, and checks that each is reported and that an unchanged run
+reports nothing. Five cases, no network, and CI runs it with the offline job.
