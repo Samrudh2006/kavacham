@@ -117,6 +117,13 @@
             ? "; " + probe.absent.join(", ") + " are not built into this OpenSSL, so those families are untested here rather than clean."
             : ".")
         : "The weak-cipher probe could not offer a weak suite on this interpreter, so that check is untested, not clean.") +
+      (function () {
+        var s = m.silent || {};
+        if (!s.hosts || !s.hosts.length) return "";
+        return " " + s.hosts.map(esc).join(", ") + (s.hosts.length > 1 ? " have" : " has") +
+          " not answered in any of the " + s.runs + " runs that recorded which host was silent, so this is not a" +
+          " one-run outage.";
+      })() +
       (m.determinism.finding_mismatches
         ? " " + m.determinism.finding_mismatches + " host named a different finding on the second pass; " +
           "the grade was the same on both."

@@ -1,12 +1,12 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-28; the measurement below was generated at `2026-12-28T22:36:03Z` and took
+2026-12-28; the measurement below was generated at `2026-12-28T22:40:04Z` and took
 4.4 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live on 2026-12-28T22:36Z. 23 completed a
+24 public hosts, fixed in `measure.py`, audited live on 2026-12-28T22:40Z. 23 completed a
 handshake; `nic.in` did not. The reachability count is true as of that run, not as a
 property of the set.
 
@@ -43,6 +43,7 @@ The A+ count with its denominator, and the one host checked by hand:
 ```
 jq '.grades["A+"] , .hosts.reachable' results/measurement.json   # 13, 23
 jq '.spot_check' results/measurement.json                        # github.com, A+, 100, no findings, TLSv1.3
+jq '.silent' results/measurement.json                            # nic.in, silent in all 7 runs that recorded it
 ```
 
 ## Findings
@@ -293,10 +294,10 @@ jq '.history' results/measurement.json
 jq '.runs | length' results/history.json
 ```
 
-Nine runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
-`NO_HSTS` and `SHORT_HSTS` fired in all nine. `HSTS_INCONSISTENT` fired in two of the
-nine (`paypal.com`, whose edge answers the header read differently per connection) and
-in none of the last seven, which is the case the per-check flag exists for: it is
+Ten runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
+`NO_HSTS` and `SHORT_HSTS` fired in all ten. `HSTS_INCONSISTENT` fired in two of the
+ten (`paypal.com`, whose edge answers the header read differently per connection) and
+in none of the five runs since, which is the case the per-check flag exists for: it is
 recorded as stopped firing rather than silently kept. `CERT_EXPIRED`, `CHAIN_INVALID`,
 `WEAK_KEY`, `SHA1_SIGNATURE` and `WEAK_CIPHER` fired in none of them, which is expected
 on a clean internet and is exactly why each of those has a control that makes it fire

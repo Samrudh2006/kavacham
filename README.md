@@ -90,7 +90,7 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 
 ## Measured on real hosts
 
-`measure.py`, 2026-12-28T22:36:03Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
+`measure.py`, 2026-12-28T22:40:04Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
 
 | | |
 | --- | --- |
@@ -100,7 +100,8 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
 | spot check on `github.com` | A+ 100/100, no findings, TLSv1.3 (this run's `spot_check`) |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
-| runs recorded | 9, in `results/history.json` |
+| `nic.in` | has not answered in any of the 7 runs that recorded which host was silent |
+| runs recorded | 10, in `results/history.json` |
 | MISP export | 34 attributes, read back 8/8 |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md), and every figure published here is an entry in

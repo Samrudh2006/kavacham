@@ -320,6 +320,17 @@ def main():
         "unreachable": out["hosts"]["unreachable"],
     })
     out["history"] = history_report(runs, by_check, per_host)
+    # A host that has never answered is not a one-run fact. Count the runs that
+    # recorded which host was silent, so "23 of 24" is not read as a set whose
+    # members are all alive and one is merely having a bad day.
+    recorded = [r for r in runs if r.get("unreachable") is not None]
+    silent = [h for h in HOSTS
+              if recorded and all(h in (r.get("unreachable") or []) for r in recorded)]
+    out["silent"] = {
+        "hosts": silent,
+        "runs": len(recorded),
+        "note": "hosts in the fixed set that did not answer in any run that recorded which host was silent",
+    }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2)
@@ -345,6 +356,8 @@ def main():
     if out["history"]["stopped_firing"]:
         print("not seen in this run (fired in an earlier one, may be an intermittent host): "
               + ", ".join(out["history"]["stopped_firing"]))
+    if silent:
+        print(f"silent in all {len(recorded)} run(s) that recorded which host it was: " + ", ".join(silent))
     print(f"history: {out['history']['runs']} run(s) recorded in results/history.json")
     print(f"wrote {args.out}")
 
