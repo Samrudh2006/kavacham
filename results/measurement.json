@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T04:36:49Z",
+  "generated": "2026-12-28T17:23:52Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -94,10 +94,39 @@
     ],
     "chain_invalid": []
   },
+  "weak_probe": {
+    "suites_offered": 18,
+    "tested": true,
+    "note": "the probe offers the weak suites this interpreter's OpenSSL has; RC4 and 3DES are absent from OpenSSL 3 on Ubuntu, so they are untested rather than clean"
+  },
   "determinism": {
     "hosts_compared": 24,
-    "mismatches": 0,
-    "details": []
+    "mismatches": 1,
+    "grade_mismatches": 0,
+    "finding_mismatches": 1,
+    "details": [
+      {
+        "host": "paypal.com",
+        "first": {
+          "host": "paypal.com",
+          "reachable": true,
+          "grade": "A+",
+          "score": 95,
+          "findings": [
+            "HSTS_INCONSISTENT"
+          ]
+        },
+        "second": {
+          "host": "paypal.com",
+          "reachable": true,
+          "grade": "A+",
+          "score": 95,
+          "findings": [
+            "SHORT_HSTS"
+          ]
+        }
+      }
+    ]
   },
   "results": [
     {
@@ -107,7 +136,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 64,
+      "days_left": 62,
       "findings": [],
       "reachable": true
     },
@@ -131,7 +160,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "GlobalSign nv-sa",
-      "days_left": 172,
+      "days_left": 170,
       "findings": [],
       "reachable": true
     },
@@ -142,7 +171,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Entrust Limited",
-      "days_left": 4,
+      "days_left": 3,
       "findings": [
         "CERT_EXPIRING",
         "NO_HSTS"
@@ -169,7 +198,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 75,
+      "days_left": 73,
       "findings": [
         "NO_HSTS"
       ],
@@ -182,7 +211,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 76,
+      "days_left": 75,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -196,7 +225,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Sectigo Limited",
-      "days_left": 95,
+      "days_left": 94,
       "findings": [],
       "reachable": true
     },
@@ -206,8 +235,8 @@
       "score": 100,
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
-      "issuer": "Sectigo Limited",
-      "days_left": 31,
+      "issuer": "Let's Encrypt",
+      "days_left": 87,
       "findings": [],
       "reachable": true
     },
@@ -218,7 +247,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 57,
+      "days_left": 55,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -232,7 +261,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 36,
+      "days_left": 35,
       "findings": [
         "TLS_BELOW_12"
       ],
@@ -245,7 +274,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 66,
+      "days_left": 65,
       "findings": [],
       "reachable": true
     },
@@ -256,7 +285,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 38,
+      "days_left": 36,
       "findings": [
         "SHORT_HSTS"
       ],
@@ -269,7 +298,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 89,
+      "days_left": 87,
       "findings": [
         "NO_HSTS"
       ],
@@ -282,7 +311,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "DigiCert Inc",
-      "days_left": 66,
+      "days_left": 65,
       "findings": [],
       "reachable": true
     },
@@ -293,7 +322,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 43,
+      "days_left": 42,
       "findings": [],
       "reachable": true
     },
@@ -304,7 +333,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 63,
+      "days_left": 61,
       "findings": [],
       "reachable": true
     },
@@ -315,7 +344,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 70,
+      "days_left": 69,
       "findings": [
         "NO_HSTS"
       ],
@@ -328,7 +357,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "GlobalSign nv-sa",
-      "days_left": 49,
+      "days_left": 47,
       "findings": [],
       "reachable": true
     },
@@ -339,7 +368,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 70,
+      "days_left": 69,
       "findings": [],
       "reachable": true
     },
@@ -350,7 +379,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Microsoft Corporation",
-      "days_left": 80,
+      "days_left": 78,
       "findings": [],
       "reachable": true
     },
@@ -361,7 +390,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Amazon",
-      "days_left": 59,
+      "days_left": 196,
       "findings": [
         "NO_HSTS"
       ],
@@ -374,7 +403,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "DigiCert Inc",
-      "days_left": 104,
+      "days_left": 103,
       "findings": [
         "HSTS_INCONSISTENT"
       ],
@@ -387,7 +416,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "SSL Corporation",
-      "days_left": 57,
+      "days_left": 56,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -395,5 +424,5 @@
       "reachable": true
     }
   ],
-  "elapsed_s": 59.2
+  "elapsed_s": 7.5
 }

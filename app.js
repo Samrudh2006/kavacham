@@ -101,15 +101,24 @@
       stat(m.hosts.reachable + "/" + m.hosts.listed, "hosts that completed a handshake"),
       stat(graded, "graded hosts, each audited twice in the same run"),
       stat(findings, "findings across " + hostsWithFindings + " hosts"),
-      stat(m.determinism.mismatches + "/" + m.determinism.hosts_compared, "grade mismatches between the two passes"),
+      stat(m.determinism.grade_mismatches + "/" + m.determinism.hosts_compared, "hosts whose grade moved between the two passes"),
     ].join("");
 
+    var probe = m.weak_probe || {};
     document.getElementById("method").innerHTML =
       "Run " + esc(m.generated) + ", kavacham " + esc(m.tool.version) + ", " + m.elapsed_s + " s. " +
       "Every host is probed for TLS 1.0/1.1 acceptance and for weak cipher suites from the client side, its " +
       "certificate chain is read against the system trust store, and its HSTS header is read twice. " +
       "Unreachable: " + (m.hosts.unreachable.length ? m.hosts.unreachable.map(esc).join(", ") : "none") +
-      ". Grades are counted only over hosts that answered.";
+      ". Grades are counted only over hosts that answered. " +
+      (probe.suites_offered
+        ? "The weak-cipher probe offered " + probe.suites_offered + " weak suites; RC4 and 3DES are not " +
+          "compiled into this OpenSSL build, so those suites are untested here rather than clean."
+        : "The weak-cipher probe could not offer a weak suite on this interpreter, so that check is untested, not clean.") +
+      (m.determinism.finding_mismatches
+        ? " " + m.determinism.finding_mismatches + " host named a different finding on the second pass; " +
+          "the grade was the same on both."
+        : "");
   }
 
   function renderGrades(m) {

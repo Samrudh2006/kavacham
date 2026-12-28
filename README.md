@@ -71,9 +71,12 @@ example.org:443  grade C  score 60/100
 `--fail-on A` exits non-zero when any host grades below A, so the tool drops into CI
 as a gate rather than a report.
 
-CI runs `python3 kavacham.py selftest`, which grades seven synthetic finding sets and
-checks the score and the band for each. It needs no network, so a red build means the
-grading arithmetic broke, not that a host was down.
+CI runs `python3 kavacham.py selftest`, which grades seven synthetic finding sets,
+checks the score and the band for each, and exercises the offline logic that decides a
+finding: a verification failure classified as a chain verdict, the two HSTS reads only
+compared when both succeeded, the cipher string keeping its weak list, and the
+certificate parser on real DER whose validity window has closed. It needs no network,
+so a red build means the arithmetic or a parser broke, not that a host was down.
 
 ## The rubric
 
@@ -82,7 +85,7 @@ grading arithmetic broke, not that a host was down.
 | `CHAIN_INVALID` | -50 | the default trust store rejected the chain |
 | `CERT_EXPIRED` | -40 | certificate expired or not yet valid |
 | `TLS_BELOW_12` | -30 | TLS 1.0 or 1.1 completed a handshake |
-| `WEAK_CIPHER` | -25 | RC4, 3DES, DES, NULL, EXPORT, aNULL, eNULL or MD5 accepted |
+| `WEAK_CIPHER` | -25 | RC4, 3DES, DES, NULL, EXPORT, aNULL, eNULL or MD5 accepted (only when the local OpenSSL can offer one) |
 | `WEAK_KEY` | -20 | RSA key under 2048 bits |
 | `SHA1_SIGNATURE` | -20 | certificate signed with SHA-1 |
 | `NO_FORWARD_SECRECY` | -15 | negotiated suite is not ephemeral |
@@ -96,11 +99,18 @@ floored at 0.
 
 ## Measured
 
-From `measure.py` on 2026-12-27T04:36:49Z over 24 real public hosts, each audited
-twice: 22 answered, grades A+ 13 / A 4 / B 2 / C 3, 15 findings across 11 hosts,
-4 hosts still accept TLS 1.1, 0 of 24 differed between the two passes, MISP export
-30 attributes read back 8/8. The same numbers with the commands that reproduce them
-are in [FACTS.md](FACTS.md).
+From `measure.py` on 2026-12-28T17:23:52Z over 24 real public hosts, each audited
+twice with eight hosts in flight (7.5 s wall clock): 22 answered, grades A+ 13 / A 4 /
+B 2 / C 3, 15 findings across 11 hosts, 4 hosts still accept TLS 1.1. Grade and score
+matched on all 24 between the two passes; one host, `paypal.com`, named a different
+finding on the second pass because its edge answers the HSTS read differently per
+connection, which is the reason that check exists. MISP export 30 attributes read back
+8/8. The same numbers with the commands that reproduce them are in [FACTS.md](FACTS.md).
+
+A check that could not be asked is not a pass. The weak-cipher probe offers only the
+weak suites the local OpenSSL has, and the measurement records how many that was (18
+here, the NULL family). Ubuntu's OpenSSL 3 is built without RC4 and 3DES, so those
+suites are reported as untested rather than as clean.
 
 ## Caveat worth knowing before you trust a grade
 

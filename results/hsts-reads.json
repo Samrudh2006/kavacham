@@ -1,15 +1,11 @@
 {
-  "generated": "2026-12-27T04:47:16Z",
+  "generated": "2026-12-28T17:23:56Z",
   "note": "Each read is a fresh HTTPS connection, header only. A single-read scanner reports the value it happened to hit; kavacham reads twice and reports HSTS_INCONSISTENT when they differ.",
   "hosts": [
     {
       "host": "paypal.com",
       "reads": [
         {
-          "value": "max-age=300",
-          "status": 301
-        },
-        {
           "value": "",
           "status": 301
         },
@@ -23,6 +19,10 @@
         },
         {
           "value": "",
+          "status": 301
+        },
+        {
+          "value": "max-age=300",
           "status": 301
         },
         {

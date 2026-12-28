@@ -1,7 +1,8 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-27; the measurement below was generated at `2026-12-27T04:36:49Z`.
+2026-12-28; the measurement below was generated at `2026-12-28T17:23:52Z` and took
+7.5 s with eight hosts in flight.
 
 ## The host list
 
@@ -44,25 +45,34 @@ The four hosts that still completed a TLS 1.1 handshake:
 jq '.hosts_with.legacy_tls' results/measurement.json
 ```
 
-No host accepted a weak cipher suite (RC4, 3DES, DES, NULL, EXPORT, aNULL, eNULL, MD5).
+No host accepted a weak cipher suite, and the probe that asked was capable of asking:
+it offered 18 weak suites (the NULL family, which is what this OpenSSL build has).
 
 ```
-jq '.hosts_with.weak_cipher' results/measurement.json
+jq '.hosts_with.weak_cipher, .weak_probe' results/measurement.json
 ```
+
+Ubuntu's OpenSSL 3 is compiled without RC4 and 3DES, so a probe here cannot offer
+them. Those suites are recorded as **untested**, not as clean, and `WEAK_CIPHER` can
+only fire when `.weak_probe.suites_offered` is greater than zero. To exercise them,
+run the tool on an interpreter whose OpenSSL still ships the legacy provider.
 
 ## Determinism
 
-Every host is audited twice in the same run. 0 of 24 differed between the two passes.
+Every host is audited twice in the same run. Grade and score matched on 24 of 24.
+One host differed in the name of its finding: `paypal.com` recorded `SHORT_HSTS` on one
+pass and `HSTS_INCONSISTENT` on the other, because that edge answers some connections
+with `Strict-Transport-Security: max-age=300` and some with no header at all. That is
+the server being unstable, not the tool: the check exists to make that visible instead
+of reporting whichever node it happened to hit.
 
 ```
 jq '.determinism' results/measurement.json
 ```
 
-This number was 1 before the tool was fixed. The first run recorded `paypal.com` as
-`NO_HSTS` on the first pass and `SHORT_HSTS` on the second, because that edge answers
-some connections with `Strict-Transport-Security: max-age=300` and some with no header.
-The tool now reads the header twice and reports `HSTS_INCONSISTENT` when the two reads
-disagree, instead of reporting whichever node it hit.
+The two counts are published apart, because a grade that moves is worse than a finding
+that is named differently: `.determinism.grade_mismatches` and
+`.determinism.finding_mismatches`.
 
 ```
 python3 kavacham.py audit paypal.com
@@ -137,3 +147,33 @@ an attacker with a downgrade tool asks for.
 ```
 python3 kavacham.py audit --json example.org | jq '.results[0] | {tls10_11_accepted, legacy_version}'
 ```
+
+## Checks that used to be unreachable, and the proof they now fire
+
+Three defects were found on 2026-12-28 by reading the probe code and then testing it.
+All three were silent: the tool kept printing grades.
+
+1. **`CHAIN_INVALID` and `CERT_EXPIRED` could never fire.** A certificate that failed
+   verification made the audit return early as `unreachable`, score 0, grade F, so the
+   two heaviest deductions in the rubric were dead code. A verification failure is now
+   a graded finding, and the certificate is read from its DER bytes (which is also the
+   only way to get its dates when verification is off).
+2. **`WEAK_CIPHER` could never fire.** The weak cipher list was set and then
+   overwritten by a second `set_ciphers()` call carrying `SECLEVEL=0`, so the probe
+   offered no weak suite at all. The level now rides inside the same cipher string, and
+   the run records how many weak suites the interpreter could offer.
+3. **`HSTS_INCONSISTENT` could be invented.** When the second header read errored, the
+   empty result was compared against the first and the disagreement was reported as an
+   edge behaving inconsistently. The two reads are now compared only when both
+   succeeded.
+
+Reproduce the first two against hosts built to be wrong:
+
+```
+python3 kavacham.py audit expired.badssl.com
+python3 kavacham.py audit self-signed.badssl.com
+```
+
+`expired.badssl.com` grades F 20/100 with `CERT_EXPIRED -40` (certificate expired
+4278 days ago). `self-signed.badssl.com` grades F 10/100 with `CHAIN_INVALID -50`.
+Before the fix both printed `unreachable`, score 0.

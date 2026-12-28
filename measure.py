@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -69,16 +70,28 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "results", "measurement.json"))
     ap.add_argument("--timeout", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=8, help="hosts audited at the same time")
     args = ap.parse_args()
 
     started = time.time()
-    first, second = [], []
-    for host in HOSTS:
-        first.append(kavacham.audit(host, 443, args.timeout))
-        second.append(kavacham.audit(host, 443, args.timeout))
+
+    def audit_twice(host):
+        # the two passes stay independent: a cached first pass would make the
+        # determinism number meaningless
+        return kavacham.audit(host, 443, args.timeout), kavacham.audit(host, 443, args.timeout)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        runs = list(pool.map(audit_twice, HOSTS))
+    first = [a for a, _ in runs]
+    second = [b for _, b in runs]
 
     pairs = [(comparable(a), comparable(b)) for a, b in zip(first, second)]
     mismatches = [{"host": a["host"], "first": a, "second": b} for a, b in pairs if a != b]
+    # a grade that moves is worse than a finding that is named differently, so
+    # the two are counted apart
+    grade_mismatches = [m for m in mismatches
+                        if (m["first"]["reachable"], m["first"]["grade"], m["first"]["score"])
+                        != (m["second"]["reachable"], m["second"]["grade"], m["second"]["score"])]
 
     reachable = [r for r in first if r.get("reachable")]
     grades = {}
@@ -113,9 +126,16 @@ def main():
             "cert_expiring": expiring,
             "chain_invalid": invalid,
         },
+        "weak_probe": {
+            "suites_offered": next((r.get("weak_suites_offered") for r in reachable if r.get("weak_suites_offered") is not None), None),
+            "tested": any(r.get("weak_cipher_tested") for r in reachable),
+            "note": "the probe offers the weak suites this interpreter's OpenSSL has; RC4 and 3DES are absent from OpenSSL 3 on Ubuntu, so they are untested rather than clean",
+        },
         "determinism": {
             "hosts_compared": len(pairs),
             "mismatches": len(mismatches),
+            "grade_mismatches": len(grade_mismatches),
+            "finding_mismatches": len(mismatches) - len(grade_mismatches),
             "details": mismatches[:5],
         },
         "results": [
@@ -144,7 +164,8 @@ def main():
     print(f"weak cipher accepted: {len(weak)} {weak}")
     print(f"no HSTS: {len(no_hsts)}")
     print(f"cert expiring soon: {len(expiring)} {expiring}")
-    print(f"determinism: {len(mismatches)} mismatches across {len(pairs)} hosts audited twice")
+    print(f"determinism: {len(grade_mismatches)} grade mismatches, "
+          f"{len(mismatches) - len(grade_mismatches)} finding-only mismatches across {len(pairs)} hosts audited twice")
     print(f"wrote {args.out}")
 
 

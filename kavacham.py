@@ -17,6 +17,8 @@ Standard library only; Windows, Linux and Termux.
 from __future__ import annotations
 
 import argparse
+import base64
+import calendar
 import csv
 import json
 import os
@@ -72,34 +74,50 @@ def grade_for(score: int) -> str:
 # ---------------------------------------------------------------------------
 
 
-def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None):
+def build_cipher_spec(ciphers=None, seclevel=None):
+    """One OpenSSL cipher string, with the security level riding inside it.
+
+    A second ctx.set_ciphers() call replaces the first one outright, which is
+    how the weak-cipher probe once ended up offering no weak cipher at all:
+    the list was set, then overwritten by DEFAULT@SECLEVEL=0. Everything has
+    to go into a single string.
+    """
+    base = (ciphers or "").strip()
+    if seclevel is None:
+        return base or None
+    base = ":".join(p for p in base.split(":") if p and not p.upper().startswith("@SECLEVEL"))
+    if not base:
+        base = "DEFAULT"
+    return f"{base}:@SECLEVEL={seclevel}"
+
+
+def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False):
     """Return (ok, info, error). One connection, nothing kept open."""
     ctx = ssl.create_default_context()
-    if minimum is not None:
-        ctx.minimum_version = minimum
+    if insecure or minimum is not None:
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
+    if minimum is not None:
+        ctx.minimum_version = minimum
     if maximum is not None:
         ctx.maximum_version = maximum
-    if ciphers:
+    spec = build_cipher_spec(ciphers, seclevel)
+    if spec:
         try:
-            ctx.set_ciphers(ciphers)
+            ctx.set_ciphers(spec)
         except ssl.SSLError as exc:
             return False, {}, f"cipher list rejected: {exc}"
-    if seclevel is not None:
-        try:
-            ctx.set_ciphers(f"DEFAULT@SECLEVEL={seclevel}")
-        except ssl.SSLError:
-            pass
     try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ss:
+                der = ss.getpeercert(binary_form=True) or b""
                 info = {
                     "version": ss.version(),
                     "cipher": (ss.cipher() or [None])[0],
                     "bits": (ss.cipher() or [None, None, None])[2],
                     "cert": ss.getpeercert(),
-                    "der_len": len(ss.getpeercert(binary_form=True) or b""),
+                    "der": der,
+                    "der_len": len(der),
                 }
                 return True, info, None
     except ssl.SSLCertVerificationError as exc:
@@ -127,55 +145,200 @@ def fetch_headers(host, port, timeout):
         return {}, str(exc)
 
 
-def cert_facts(cert):
-    if not cert:
-        return {}
-    not_after = cert.get("notAfter")
-    expires_days = None
-    if not_after:
-        try:
-            expiry = ssl.cert_time_to_seconds(not_after)
-            expires_days = int((expiry - time.time()) // 86400)
-        except ValueError:
-            expires_days = None
-    sans = [v for k, v in cert.get("subjectAltName", ()) if k == "DNS"]
-    subject = {k: v for tup in cert.get("subject", ()) for k, v in tup}
-    issuer = {k: v for tup in cert.get("issuer", ()) for k, v in tup}
-    return {
-        "subject": subject.get("commonName", ""),
-        "issuer": issuer.get("organizationName", issuer.get("commonName", "")),
-        "not_before": cert.get("notBefore"),
-        "not_after": not_after,
-        "days_left": expires_days,
-        "sans": sans[:10],
-        "san_count": len(sans),
+def classify_verify(error):
+    """Which rubric check a failed verification is, or None when the failure
+    was not a verification verdict at all (a refused handshake, a timeout)."""
+    text = (error or "").lower()
+    if "certificate verify failed" not in text and "certificate_verify_failed" not in text:
+        return None
+    if "expired" in text or "not yet valid" in text:
+        return "expired"
+    if "hostname" in text or "doesn't match" in text or "does not match" in text:
+        return "hostname"
+    return "untrusted"
+
+
+def hsts_findings(hsts, hsts2, both_reads_ok):
+    """The HSTS verdict from the two reads.
+
+    HSTS_INCONSISTENT needs two reads that both succeeded and disagreed. A read
+    that errored is not a second opinion, and treating it as one invents a
+    finding out of a dropped connection.
+    """
+    if both_reads_ok and hsts != hsts2:
+        return [("HSTS_INCONSISTENT", f"first read {hsts or 'absent'!r}, second read {hsts2 or 'absent'!r}")]
+    if not hsts:
+        return [("NO_HSTS", "header absent")]
+    age = 0
+    for part in hsts.split(";"):
+        part = part.strip().lower()
+        if part.startswith("max-age="):
+            try:
+                age = int(part.split("=", 1)[1])
+            except ValueError:
+                age = 0
+    if age < 15552000:
+        return [("SHORT_HSTS", f"max-age={age}")]
+    return []
+
+
+SIG_ALGS = {
+    "1.2.840.113549.1.1.4": "md5WithRSAEncryption",
+    "1.2.840.113549.1.1.5": "sha1WithRSAEncryption",
+    "1.2.840.113549.1.1.10": "RSASSA-PSS",
+    "1.2.840.113549.1.1.11": "sha256WithRSAEncryption",
+    "1.2.840.113549.1.1.12": "sha384WithRSAEncryption",
+    "1.2.840.113549.1.1.13": "sha512WithRSAEncryption",
+    "1.2.840.10045.4.1": "ecdsa-with-SHA1",
+    "1.2.840.10045.4.3.2": "ecdsa-with-SHA256",
+    "1.2.840.10045.4.3.3": "ecdsa-with-SHA384",
+    "1.2.840.10045.4.3.4": "ecdsa-with-SHA512",
+    "1.3.101.112": "Ed25519",
+}
+KEY_ALGS = {
+    "1.2.840.113549.1.1.1": "RSA",
+    "1.2.840.10045.2.1": "EC",
+    "1.3.101.112": "Ed25519",
+}
+OID_CN = "2.5.4.3"
+OID_O = "2.5.4.10"
+OID_SAN = "2.5.29.17"
+WEAK_MARKERS = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
+
+
+def _tlv(data, pos):
+    tag = data[pos]
+    pos += 1
+    length = data[pos]
+    pos += 1
+    if length & 0x80:
+        n = length & 0x7F
+        if n == 0 or pos + n > len(data):
+            raise ValueError("bad length")
+        length = int.from_bytes(data[pos:pos + n], "big")
+        pos += n
+    end = pos + length
+    if end > len(data):
+        raise ValueError("truncated value")
+    return tag, data[pos:end], end
+
+
+def _children(data):
+    out = []
+    pos = 0
+    while pos < len(data):
+        tag, val, pos = _tlv(data, pos)
+        out.append((tag, val))
+    return out
+
+
+def _oid(val):
+    if not val:
+        return ""
+    first = val[0]
+    parts = [first // 40, first % 40]
+    n = 0
+    for byte in val[1:]:
+        n = (n << 7) | (byte & 0x7F)
+        if not byte & 0x80:
+            parts.append(n)
+            n = 0
+    return ".".join(str(p) for p in parts)
+
+
+def _name_attrs(val):
+    attrs = {}
+    for _tag, rdn in _children(val):
+        for _t, atv in _children(rdn):
+            parts = _children(atv)
+            if len(parts) >= 2:
+                attrs[_oid(parts[0][1])] = parts[1][1].decode("utf-8", "replace")
+    return attrs
+
+
+def _time_to_epoch(tag, val):
+    text = val.decode("ascii", "replace")
+    if tag == 0x17:  # UTCTime, two-digit year
+        year = int(text[0:2])
+        year += 2000 if year < 50 else 1900
+        text = str(year) + text[2:]
+    elif tag != 0x18:  # GeneralizedTime
+        raise ValueError("not a time")
+    if text.endswith("Z"):
+        text = text[:-1]
+    year, month, day = int(text[0:4]), int(text[4:6]), int(text[6:8])
+    hour, minute = int(text[8:10]), int(text[10:12])
+    second = int(text[12:14]) if len(text) >= 14 else 0
+    return calendar.timegm((year, month, day, hour, minute, second, 0, 0, 0))
+
+
+def parse_certificate(der):
+    """Read the certificate fields the rubric grades, straight from the DER.
+
+    getpeercert() hands back an empty dict whenever verification is switched
+    off, and verification is off exactly when the certificate is the thing
+    under suspicion. So the bytes get read here instead.
+    """
+    facts = {
+        "subject": "", "issuer": "", "not_before": None, "not_after": None,
+        "days_left": None, "sans": [], "san_count": 0,
+        "key_type": None, "key_bits": None, "sig_alg": None,
     }
-
-
-def key_bits(der):
-    """Cheap structural read of the DER for RSA modulus size and signature algorithm."""
-    facts = {"rsa_bits": None, "sig_alg": None}
-    if not der:
-        return facts
-    # RSA public key: SEQUENCE, then INTEGER modulus; find 02 82 xx xx 00/… length
-    marker = b"\x02\x82"
-    idx = der.find(marker, 0, 400)
-    if idx > 0 and idx + 4 < len(der):
-        length = int.from_bytes(der[idx + 2:idx + 4], "big")
-        bits = (length - 1) * 8 if der[idx + 4] == 0 else length * 8
-        if 512 <= bits <= 16384:
-            facts["rsa_bits"] = bits
-    for name, oid in (
-        ("sha1WithRSAEncryption", bytes.fromhex("2a864886f70d010105")),
-        ("ecdsa-with-SHA1", bytes.fromhex("2a8648ce3d0401")),
-        ("sha256WithRSAEncryption", bytes.fromhex("2a864886f70d01010b")),
-        ("sha384WithRSAEncryption", bytes.fromhex("2a864886f70d01010c")),
-        ("ecdsa-with-SHA256", bytes.fromhex("2a8648ce3d040302")),
-    ):
-        if oid in der:
-            facts["sig_alg"] = name
-            break
+    try:
+        _tag, cert, _ = _tlv(der, 0)
+        tbs = _children(cert)[0][1]
+        items = _children(tbs)
+        idx = 1 if items and items[0][0] == 0xA0 else 0
+        sig_alg_id = _children(items[idx + 1][1])
+        facts["sig_alg"] = SIG_ALGS.get(_oid(sig_alg_id[0][1]))
+        issuer = _name_attrs(items[idx + 2][1])
+        validity = _children(items[idx + 3][1])
+        subject = _name_attrs(items[idx + 4][1])
+        spki = _children(items[idx + 5][1])
+        facts["issuer"] = issuer.get(OID_O) or issuer.get(OID_CN) or ""
+        facts["subject"] = subject.get(OID_CN) or ""
+        facts["not_before"] = _time_to_epoch(*validity[0])
+        facts["not_after"] = _time_to_epoch(*validity[1])
+        facts["days_left"] = int((facts["not_after"] - time.time()) // 86400)
+        facts["not_before_iso"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(facts["not_before"]))
+        facts["not_after_iso"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(facts["not_after"]))
+        alg = _children(spki[0][1])
+        facts["key_type"] = KEY_ALGS.get(_oid(alg[0][1]))
+        bits = spki[1][1]
+        inner = bits[1:] if bits[:1] == b"\x00" else bits
+        if facts["key_type"] == "RSA":
+            _t, key_seq, _ = _tlv(inner, 0)
+            modulus = _children(key_seq)[0][1]
+            facts["key_bits"] = int.from_bytes(modulus, "big").bit_length()
+        elif facts["key_type"] == "EC" and len(inner) > 1:
+            facts["key_bits"] = (len(inner) - 1) * 4  # uncompressed point: 04 || X || Y
+        for tag, val in items[idx + 6:]:
+            if tag == 0xA3:
+                for _t, ext in _children(_children(val)[0][1]):
+                    parts = _children(ext)
+                    if _oid(parts[0][1]) == OID_SAN:
+                        names = [v.decode("ascii", "replace") for t, v in _children(parts[-1][1]) if t == 0x82]
+                        facts["sans"] = names[:10]
+                        facts["san_count"] = len(names)
+    except Exception:  # noqa: BLE001 - a certificate this cannot read is data, not a crash
+        pass
     return facts
+
+
+def weak_suites_offered():
+    """How many weak suites this interpreter's OpenSSL can even offer.
+
+    Ubuntu's OpenSSL 3 build ships without RC4 and 3DES, so a probe there can
+    ask for them and get nothing. A check that could not be asked is reported
+    as untested rather than as clean.
+    """
+    ctx = ssl.create_default_context()
+    spec = build_cipher_spec(WEAK_CIPHERS, 0)
+    try:
+        ctx.set_ciphers(spec)
+    except ssl.SSLError:
+        return 0
+    return sum(1 for c in ctx.get_ciphers() if any(m in c["name"].upper() for m in WEAK_MARKERS))
 
 
 def audit(host, port=443, timeout=8):
@@ -186,46 +349,25 @@ def audit(host, port=443, timeout=8):
         "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
+    # 1. the handshake a normal client makes, with the trust store switched on
     ok, info, error = tls_connect(host, port, timeout)
-    result["reachable"] = ok
-    result["error"] = error
-    if not ok:
-        result["score"] = 0
-        result["grade"] = "F"
-        result["findings"] = [{"check": "UNREACHABLE", "title": "Could not complete a TLS handshake", "points": 100, "detail": error or ""}]
-        return result
+    verify_class = None
+    if ok:
+        result["chain_valid"] = True
+    else:
+        verify_class = classify_verify(error)
+        if verify_class:
+            # the certificate is the evidence: read it without the trust store
+            # rather than calling a badly-signed host unreachable
+            result["chain_valid"] = False
+            result["verify_error"] = error
+            result["verify_class"] = verify_class
+            ok2, info2, _ = tls_connect(host, port, timeout, insecure=True)
+            if ok2:
+                ok, info = True, info2
 
-    result["version"] = info["version"]
-    result["cipher"] = info["cipher"]
-    result["bits"] = info["bits"]
-    facts = cert_facts(info["cert"])
-    # key facts come from a second connection so the DER bytes are in hand
-    try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
-            ctx = ssl.create_default_context()
-            with ctx.wrap_socket(sock, server_hostname=host) as ss:
-                der = ss.getpeercert(binary_form=True)
-        key = key_bits(der)
-    except Exception:  # noqa: BLE001
-        key = {"rsa_bits": None, "sig_alg": None}
-    result["cert"] = facts
-    result["key"] = key
-
-    # chain validation is the default context's verdict, recorded separately
-    result["chain_valid"] = True
-    if error and "certificate verify failed" in (error or ""):
-        result["chain_valid"] = False
-
-    headers, header_error = fetch_headers(host, port, timeout)
-    # A second read, because a load-balanced host can answer with different
-    # headers on consecutive connections. paypal.com did exactly that on
-    # 2026-12-27, which is why this check exists.
-    headers2, _ = fetch_headers(host, port, timeout)
-    result["headers"] = {k: headers.get(k, "") for k in STANDARD_HEADERS}
-    result["header_error"] = header_error
-
-    # probes
-    # a weak cipher only counts if the server actually negotiated one of them
+    # 2. a weak cipher only counts if the server actually negotiated one, so
+    # the probe offers the weak list and nothing else
     weak_ok, weak_info, weak_err = tls_connect(
         host, port, timeout,
         minimum=ssl.TLSVersion.TLSv1,
@@ -235,22 +377,58 @@ def audit(host, port=443, timeout=8):
     )
     weak_cipher = (weak_info.get("cipher") or "")
     weak_markers = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
-    result["weak_cipher_accepted"] = bool(weak_ok) and any(m in weak_cipher.upper() for m in weak_markers)
-    result["weak_cipher"] = weak_cipher if result["weak_cipher_accepted"] else None
-    result["weak_cipher_probe"] = weak_err if not weak_ok else weak_cipher
+    weak_accepted = bool(weak_ok) and any(m in weak_cipher.upper() for m in weak_markers)
 
     # TLS 1.0 and 1.1 are probed as a ceiling, not as a minimum
     legacy_ok, legacy_info, legacy_err = tls_connect(
         host, port, timeout,
         minimum=ssl.TLSVersion.TLSv1,
         maximum=ssl.TLSVersion.TLSv1_1,
-        ciphers="ALL:@SECLEVEL=0",
+        ciphers="ALL",
         seclevel=0,
     )
     legacy_version = (legacy_info.get("version") or "")
+
+    # 3. a host that only speaks a weak or legacy configuration is not
+    # unreachable; it is the worst case, and it has to be graded as such
+    if not ok and weak_ok:
+        ok, info = True, weak_info
+        result["reached_only_by_weak_probe"] = True
+
+    result["reachable"] = ok
+    result["error"] = error if not ok else None
+    if not ok:
+        result["score"] = 0
+        result["grade"] = "F"
+        result["findings"] = [{"check": "UNREACHABLE", "title": "Could not complete a TLS handshake", "points": 100, "detail": error or weak_err or legacy_err or ""}]
+        return result
+
+    result["version"] = info["version"]
+    result["cipher"] = info["cipher"]
+    result["bits"] = info["bits"]
+    facts = parse_certificate(info.get("der") or b"")
+    result["cert"] = facts
+    result["key"] = {"key_type": facts["key_type"], "key_bits": facts["key_bits"], "sig_alg": facts["sig_alg"]}
+    result["weak_suites_offered"] = weak_suites_offered()
+    result["weak_cipher_tested"] = result["weak_suites_offered"] > 0
+
+    result["weak_cipher_accepted"] = weak_accepted
+    result["weak_cipher"] = weak_cipher if weak_accepted else None
+    result["weak_cipher_probe"] = weak_err if not weak_ok else weak_cipher
     result["tls10_11_accepted"] = bool(legacy_ok) and legacy_version in ("TLSv1", "TLSv1.1")
     result["legacy_version"] = legacy_version if result["tls10_11_accepted"] else None
     result["legacy_probe"] = legacy_err if not legacy_ok else legacy_version
+
+    headers, header_error = fetch_headers(host, port, timeout)
+    # A second read, because a load-balanced host can answer with different
+    # headers on consecutive connections. paypal.com did exactly that on
+    # 2026-12-27, which is why this check exists.
+    headers2, header_error2 = fetch_headers(host, port, timeout)
+    both_reads_ok = header_error is None and header_error2 is None
+    result["headers"] = {k: headers.get(k, "") for k in STANDARD_HEADERS}
+    result["header_error"] = header_error
+    result["header_error2"] = header_error2
+    result["hsts_reads"] = 2 if both_reads_ok else 1
 
     def add(check, detail):
         spec = RUBRIC[check]
@@ -268,30 +446,18 @@ def audit(host, port=443, timeout=8):
         add("CERT_EXPIRED", f"expired {abs(days)} days ago")
     elif days is not None and days <= 14:
         add("CERT_EXPIRING", f"{days} days left")
-    if not result["chain_valid"]:
-        add("CHAIN_INVALID", "the default trust store rejected the chain")
-    bits = key.get("rsa_bits")
-    if bits is not None and bits < 2048:
-        add("WEAK_KEY", f"{bits}-bit RSA")
-    if key.get("sig_alg") in ("sha1WithRSAEncryption", "ecdsa-with-SHA1"):
-        add("SHA1_SIGNATURE", key["sig_alg"])
+    if result.get("chain_valid") is False and verify_class in ("untrusted", "hostname"):
+        add("CHAIN_INVALID", "the default trust store rejected the chain: " + str(result.get("verify_error", "")).split(":", 1)[-1].strip())
+    bits = facts.get("key_bits")
+    key_type = facts.get("key_type")
+    if bits is not None and ((key_type == "RSA" and bits < 2048) or (key_type == "EC" and bits < 224)):
+        add("WEAK_KEY", f"{bits}-bit {key_type}")
+    if "sha1" in (facts.get("sig_alg") or "").lower():
+        add("SHA1_SIGNATURE", facts["sig_alg"])
     hsts = headers.get("strict-transport-security", "")
-    hsts2 = headers2.get("strict-transport-security", "") if headers2 is not None else hsts
-    if hsts != hsts2:
-        add("HSTS_INCONSISTENT", f"first read {hsts or 'absent'!r}, second read {hsts2 or 'absent'!r}")
-    elif not hsts:
-        add("NO_HSTS", "header absent")
-    else:
-        age = 0
-        for part in hsts.split(";"):
-            part = part.strip().lower()
-            if part.startswith("max-age="):
-                try:
-                    age = int(part.split("=", 1)[1])
-                except ValueError:
-                    age = 0
-        if age < 15552000:
-            add("SHORT_HSTS", f"max-age={age}")
+    hsts2 = headers2.get("strict-transport-security", "")
+    for check, detail in hsts_findings(hsts, hsts2, both_reads_ok):
+        add(check, detail)
 
     score = score_from(findings)
     result["score"] = score
@@ -445,23 +611,89 @@ SELFTEST_CASES = [
 ]
 
 
+# A public certificate that expired in 2015 (expired.badssl.com, read
+# 2026-12-28). Fixtured so the parser that has to work when the trust store is
+# off is tested offline, without a network.
+EXPIRED_CERT_DER_B64 = (
+    "MIIFSzCCBDOgAwIBAgIQSueVSfqavj8QDxekeOFpCTANBgkqhkiG9w0BAQsFADCBkDELMAkGA1UE"
+    "BhMCR0IxGzAZBgNVBAgTEkdyZWF0ZXIgTWFuY2hlc3RlcjEQMA4GA1UEBxMHU2FsZm9yZDEaMBgG"
+    "A1UEChMRQ09NT0RPIENBIExpbWl0ZWQxNjA0BgNVBAMTLUNPTU9ETyBSU0EgRG9tYWluIFZhbGlk"
+    "YXRpb24gU2VjdXJlIFNlcnZlciBDQTAeFw0xNTA0MDkwMDAwMDBaFw0xNTA0MTIyMzU5NTlaMFkx"
+    "ITAfBgNVBAsTGERvbWFpbiBDb250cm9sIFZhbGlkYXRlZDEdMBsGA1UECxMUUG9zaXRpdmVTU0wg"
+    "V2lsZGNhcmQxFTATBgNVBAMUDCouYmFkc3NsLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCC"
+    "AQoCggEBAMIE7PiM7gTCs9hQ1XBYzJMY61yoaEmwIrX5lZ6xKyx2PmzAS2BMTOqytMAPgLaw+XLJ"
+    "hgL5XEFdEyt/ccRLvOmULlA3pmccYYz2QULFRtMWhyefdOsKnRFSJiFzbIRMeVXk0WvoBj1IFVKt"
+    "syjbqv9u/2CVSndrOfEk0TG23U3AxPxTuW1CrbV8/q71FdIzSOciccfCFHpsKOo3St/qbLVytH5a"
+    "ohbcabFXRNsKEqveww9HdFxBIuGa+RuT5q0iBikusbpJHAwnnqP7i/dAcgCskgjZjFeEU4EFy+b+"
+    "a1SYQCeFxxC7c3DvaRhBB0VVfPlkPz0sw6l865MaTIbRyoUCAwEAAaOCAdUwggHRMB8GA1UdIwQY"
+    "MBaAFJCvajqUWgvYkOoSVnPfQ7Q6KNrnMB0GA1UdDgQWBBSd7sF7gQs6R2lxGH0RN5O8pRs/+zAO"
+    "BgNVHQ8BAf8EBAMCBaAwDAYDVR0TAQH/BAIwADAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUH"
+    "AwIwTwYDVR0gBEgwRjA6BgsrBgEEAbIxAQICBzArMCkGCCsGAQUFBwIBFh1odHRwczovL3NlY3Vy"
+    "ZS5jb21vZG8uY29tL0NQUzAIBgZngQwBAgEwVAYDVR0fBE0wSzBJoEegRYZDaHR0cDovL2NybC5j"
+    "b21vZG9jYS5jb20vQ09NT0RPUlNBRG9tYWluVmFsaWRhdGlvblNlY3VyZVNlcnZlckNBLmNybDCB"
+    "hQYIKwYBBQUHAQEEeTB3ME8GCCsGAQUFBzAChkNodHRwOi8vY3J0LmNvbW9kb2NhLmNvbS9DT01P"
+    "RE9SU0FEb21haW5WYWxpZGF0aW9uU2VjdXJlU2VydmVyQ0EuY3J0MCQGCCsGAQUFBzABhhhodHRw"
+    "Oi8vb2NzcC5jb21vZG9jYS5jb20wIwYDVR0RBBwwGoIMKi5iYWRzc2wuY29tggpiYWRzc2wuY29t"
+    "MA0GCSqGSIb3DQEBCwUAA4IBAQBqevHa/wMHcnjFZqFPRkMOXxQhjHUa6zbgH6QQFezaMyV8O7UK"
+    "xwE4PSf9WNnM6i1pOXy+l+8L1gtY54x/v7NMHfO3kICmNnwUW+wHLQI+G1tjWxWrAPofOxkt3+Ij"
+    "EBEHfnJ/4r+3ABuYLyw/zoWaJ4wQIghBK4o+gk783SHGVnRwpDTysUCeK1iiWQ8dSO/rET7BSp68"
+    "ZVVtxqPv1dSWzfGuJ/ekVxQ8lEEFeouhN0fX9X3c+s5vMaKwjOrMEpsi8TRwz311SotoKQwe6Zao"
+    "z7ASH1wq7mcvf71z81oBIgxw+s1F73hczg36TuHvzmWfRwxPuzZEaFZcVlmtqoq8"
+)
+
+
 def cmd_selftest(args):
-    """Grade synthetic finding sets offline, so CI needs no network."""
+    """Grade synthetic finding sets and check the offline logic, so CI needs
+    no network. A red build means the arithmetic or the parsers broke."""
     failures = 0
+    total = 0
+
+    def check(name, got, want):
+        nonlocal failures, total
+        total += 1
+        ok = got == want
+        if not ok:
+            failures += 1
+        print(("ok   " if ok else "FAIL ") + name + ("" if ok else f" (got {got!r}, wanted {want!r})"))
+
     for checks, want_score, want_grade in SELFTEST_CASES:
         findings = [{"check": c, "points": RUBRIC[c]["points"]} for c in checks]
         score = score_from(findings)
         grade = grade_for(score)
-        ok = score == want_score and grade == want_grade
-        if not ok:
-            failures += 1
-        print(("ok   " if ok else "FAIL ") + f"{'+'.join(checks) or 'no findings'} -> {score} {grade}" +
-              ("" if ok else f" (wanted {want_score} {want_grade})"))
-    bands_ok = [letter for _, letter in GRADE_BANDS] == ["A+", "A", "B", "C", "D", "F"]
-    if not bands_ok:
-        failures += 1
-    print(("ok   " if bands_ok else "FAIL ") + "grade bands are ordered highest first")
-    print(f"{len(SELFTEST_CASES) + 1 - failures}/{len(SELFTEST_CASES) + 1} cases pass")
+        check(f"grade {'+'.join(checks) or 'no findings'} -> {score} {grade}", (score, grade), (want_score, want_grade))
+
+    check("grade bands are ordered highest first",
+          [letter for _, letter in GRADE_BANDS], ["A+", "A", "B", "C", "D", "F"])
+
+    # a verification failure is a rubric check, not an unreachable host
+    check("verify: expired certificate", classify_verify("certificate verify failed: certificate has expired"), "expired")
+    check("verify: self-signed", classify_verify("certificate verify failed: self-signed certificate"), "untrusted")
+    check("verify: refused handshake is not a chain verdict",
+          classify_verify("tls error: SSLV3_ALERT_HANDSHAKE_FAILURE"), None)
+
+    # the HSTS verdict needs two reads that both worked
+    check("hsts: absent", [c for c, _ in hsts_findings("", "", True)], ["NO_HSTS"])
+    check("hsts: two reads disagree", [c for c, _ in hsts_findings("", "max-age=31536000", True)], ["HSTS_INCONSISTENT"])
+    check("hsts: a failed second read is not a disagreement",
+          [c for c, _ in hsts_findings("", "max-age=31536000", False)], ["NO_HSTS"])
+    check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
+    check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
+
+    # the cipher string has to keep the weak list and the security level in one
+    check("cipher spec keeps the weak list", build_cipher_spec("RC4:3DES", 0), "RC4:3DES:@SECLEVEL=0")
+    check("cipher spec does not double the security level", build_cipher_spec("ALL:@SECLEVEL=0", 0), "ALL:@SECLEVEL=0")
+    check("cipher spec without a level", build_cipher_spec("HIGH", None), "HIGH")
+
+    # the certificate parser, on bytes whose validity window has already closed
+    cert = parse_certificate(base64.b64decode("".join(EXPIRED_CERT_DER_B64)))
+    check("cert: subject", cert["subject"], "*.badssl.com")
+    check("cert: issuer", cert["issuer"], "COMODO CA Limited")
+    check("cert: expiry is in the past", cert["days_left"] < 0, True)
+    check("cert: signature algorithm", cert["sig_alg"], "sha256WithRSAEncryption")
+    check("cert: key type", cert["key_type"], "RSA")
+    check("cert: key size", cert["key_bits"] >= 2048, True)
+
+    print(f"{total - failures}/{total} cases pass")
     return 0 if failures == 0 else 1
 
 def main(argv=None) -> int:

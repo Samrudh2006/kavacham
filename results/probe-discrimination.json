@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T04:47:06Z",
+  "generated": "2026-12-28T17:23:56Z",
   "note": "Each host is offered one version at a time with minimum_version == maximum_version and OpenSSL SECLEVEL=0, so a refusal is the server's answer and not the client's.",
   "hosts": [
     {
