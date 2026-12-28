@@ -35,6 +35,27 @@
     node it happened to hit.
   </p>
 
+  <section class="now" id="now">
+    <div class="now-head">
+      <h2>Audit a host now</h2>
+      <p class="now-sub">
+        Type a hostname and the real engine probes it: the same <code>kavacham.py</code> the CLI runs, on a small
+        public service, so the grade you see was computed after you asked. A browser cannot open a TLS 1.0 handshake
+        or read its own negotiated cipher, which is why this one check cannot run in the page. The first request after
+        a quiet period can take up to a minute while the service wakes.
+      </p>
+    </div>
+    <form class="now-form" id="now-form" autocomplete="off">
+      <input id="now-host" name="host" type="text" placeholder="example.org" spellcheck="false" aria-label="Host to audit">
+      <button type="submit">Audit</button>
+      <span class="now-hint" id="now-hint">port 443 only · 6 audits a minute · the host is not logged</span>
+    </form>
+    <div class="now-panels">
+      <article class="slot" id="slot-a"><p class="slot-empty">Run a host and its chain appears here: handshake, certificate, chain, header, verdict.</p></article>
+      <article class="slot" id="slot-b"><p class="slot-empty">A second host sits beside the first, so two results can be compared without losing either.</p></article>
+    </div>
+  </section>
+
   <section>
     <h2>What is different</h2>
     <p class="stage">Four mechanisms, each doing one thing</p>
@@ -139,5 +160,6 @@ python3 measure.py</pre>
 
 </div>
 <script src="app.js"></script>
+<script src="workspace.js"></script>
 </body>
 </html>
