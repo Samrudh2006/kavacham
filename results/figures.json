@@ -352,6 +352,76 @@
    "computed": null,
    "note": "the results[] entry whose host is uidai.gov.in: NO_FORWARD_SECRECY -15 and NO_HSTS -10; reached only by the static-RSA probe",
    "derivable": false
+  },
+  {
+   "name": "Checks in the published rubric",
+   "hub_name": "Checks in the published rubric",
+   "value": "11",
+   "file": "results/measurement.json",
+   "keys": [
+    "rubric"
+   ],
+   "computed": "11",
+   "readback": "11",
+   "components": {
+    "checks": 11
+   },
+   "note": "the rubric dict the tool prints, one entry per check",
+   "derivable": true
+  },
+  {
+   "name": "Hosts reachable in the measured set",
+   "hub_name": "Hosts reachable in the measured set",
+   "value": "23 of 24",
+   "file": "results/measurement.json",
+   "keys": [
+    "hosts.reachable",
+    "hosts.listed"
+   ],
+   "computed": "23 of 24",
+   "readback": "23 of 24",
+   "components": {
+    "reachable": 23,
+    "listed": 24
+   },
+   "note": "true as of measurement_generated; a reachability count ages with someone else's uptime",
+   "derivable": true
+  },
+  {
+   "name": "Hosts graded A+",
+   "hub_name": "Hosts graded A+",
+   "value": "13 of 23",
+   "file": "results/measurement.json",
+   "keys": [
+    "grades.A+",
+    "hosts.reachable"
+   ],
+   "computed": "13 of 23",
+   "readback": "13 of 23",
+   "components": {
+    "a_plus": 13,
+    "graded": 23
+   },
+   "note": "grades are counted only over hosts that answered, so the denominator is the reachable set",
+   "derivable": true
+  },
+  {
+   "name": "Spot check on github.com",
+   "hub_name": "Spot check on github.com",
+   "value": "A+ 100/100",
+   "file": "results/measurement.json",
+   "keys": [
+    "results"
+   ],
+   "computed": "A+ 100/100",
+   "readback": "A+ 100/100",
+   "components": {
+    "host": "github.com",
+    "grade": "A+",
+    "score": 100
+   },
+   "note": "the results[] entry whose host is github.com: no findings, TLSv1.3",
+   "derivable": true
   }
  ]
 }
