@@ -289,3 +289,25 @@ Three runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPI
 `WEAK_KEY`, `SHA1_SIGNATURE`, `WEAK_CIPHER` and `HSTS_INCONSISTENT` fired on none of
 them, which is expected on a clean internet and is exactly why each of those has a
 control that makes it fire on purpose.
+
+## How the chain read landed, wrong turns included
+
+Three attempts, two of which would have shipped as silent no-ops:
+
+1. The first version assumed `get_unverified_chain()` returns certificate objects with
+   `public_bytes()`. On the deployed runtime it returned nothing usable, and the result
+   was an empty chain - which reads exactly like "this server sends no chain".
+2. The second version stopped guessing and put the reason in the response. It came back
+   `public_bytes raised AttributeError: 'bytes' object has no attribute 'public_bytes'`:
+   the runtime hands back DER bytes.
+3. The third accepts either shape, and the chain appeared.
+
+The lesson is the middle step. A behaviour that fails silently and a behaviour that works
+look identical in the output; a behaviour that fails and says why is a one-line fix.
+`chain_visible: false` plus `chain_note` exists so a leaf-only run can never be read as a
+clean chain.
+
+The regression test is `chaincheck.py`, run by CI on 3.13+ in both directions: a SHA-1
+intermediate is named as `chain link 1`, and `github.com` reads its chain and stays quiet.
+Where the runtime cannot do it, the script exits 2 and the job raises a warning saying
+why - a skip that says why, not a skip that looks like a pass.

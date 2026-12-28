@@ -145,7 +145,7 @@ pass  local: static-RSA suite only                         NO_FORWARD_SECRECY
 | every check fires on an input built to fire it | `python3 controls.py` | 14 controls, 11 checks |
 | determinism and distribution | `python3 measure.py` | 24 hosts × 2 passes |
 
-CI runs the first two: the offline job on Python 3.9 and 3.12, and the controls job on 3.12 with network.
+CI runs the first two: the offline job on Python 3.9 and 3.12, and the controls job on 3.12 with network. A third job runs `chaincheck.py` on 3.13, the oldest interpreter that can read the served chain, and proves it both ways: a SHA-1 intermediate is named, and a clean chain is read and stays quiet. If that job cannot do it - no chain support, no network, badssl unreachable - it exits 2 and the job raises a warning that says why rather than passing quietly.
 
 ## Interop
 

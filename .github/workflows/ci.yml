@@ -37,3 +37,24 @@ jobs:
           python-version: "3.12"
       - name: Every certificate check fires on a host built to be wrong
         run: python3 controls.py
+
+  chain:
+    # The chain read only exists on 3.13+, so this job runs there. A skip has to
+    # be loud: it prints why and raises a warning, and it never reads as a pass.
+    runs-on: ubuntu-24.04
+    needs: selftest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The chain read, both directions
+        run: |
+          set +e
+          python3 chaincheck.py
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::warning title=chain check skipped::chaincheck.py skipped - the message above says why (no 3.13+ chain support, or no network, or badssl unreachable)"
+            exit 0
+          fi
+          exit $code
