@@ -76,7 +76,9 @@ jq '.hosts_with.legacy_tls' results/measurement.json
 ```
 
 No host accepted a weak cipher suite, and the probe that asked was capable of asking:
-it offered 18 weak suites (the NULL family, which is what this OpenSSL build has).
+it offered 18 weak suites, all from the NULL family. The families it could not offer are
+named in the result rather than folded into "untested" - `RC4`, `3DES`, `DES-CBC` and
+`EXPORT` are not built into this OpenSSL at all.
 
 ```
 jq '.hosts_with.weak_cipher, .weak_probe' results/measurement.json
@@ -332,4 +334,9 @@ python3 measure.py --selfcheck
 
 It feeds a synthetic previous run with a dropped grade, a host that stopped answering
 and a host that came back, and checks that each is reported and that an unchanged run
-reports nothing. Five cases, no network, and CI runs it with the offline job.
+reports nothing. It also separates an intermittent check from a regression: a check that
+fired on one run and not the next is reported as intermittent, and only a check that
+fired on every one of the last three runs and then fired on nothing is called a
+regression. That distinction came from watching the detector cry wolf on
+`HSTS_INCONSISTENT`, which comes and goes with paypal.com's edge. Seven cases, no
+network, and CI runs it with the offline job.

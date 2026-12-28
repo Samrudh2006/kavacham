@@ -126,6 +126,18 @@ def history_report(runs, by_check, current_hosts=None):
     for run in runs[:-1]:
         ever |= {k for k, v in (run.get("by_check") or {}).items() if v}
     stopped = sorted(c for c in ever if not by_check.get(c))
+
+    # A check that fires on one flaky host and not on the next run is not a
+    # regression: paypal.com alternates its HSTS header, so HSTS_INCONSISTENT
+    # comes and goes. A regression is a check that fired on every one of the
+    # last few runs and fires on nothing now.
+    recent = runs[-4:-1]
+    regression = []
+    for check in kavacham.RUBRIC:
+        if by_check.get(check):
+            continue
+        if len(recent) >= 2 and all((r.get("by_check") or {}).get(check) for r in recent):
+            regression.append(check)
     per_check = {}
     for check in kavacham.RUBRIC:
         fired = [r["generated"] for r in runs if (r.get("by_check") or {}).get(check)]
@@ -134,7 +146,8 @@ def history_report(runs, by_check, current_hosts=None):
             "runs": len(runs),
             "last_fired": fired[-1] if fired else None,
         }
-    report = {"runs": len(runs), "per_check": per_check, "stopped_firing": stopped}
+    report = {"runs": len(runs), "per_check": per_check,
+              "stopped_firing": stopped, "regression": regression}
     if current_hosts is not None:
         report["host_changes"] = host_changes(runs[-2] if len(runs) > 1 else None, current_hosts)
     return report
@@ -165,7 +178,28 @@ def selfcheck():
           host_changes(previous, {"a.example": "A+", "b.example": "B", "_unreachable": ["x.example"]})["changed"] == [])
     check("the first run has nothing to compare with",
           host_changes(None, current)["compared_with"] is None)
-    print(f"{5 - failures}/5 detector cases pass")
+
+    # a check that fired once and not again is intermittent; one that fired on
+    # every recent run and stopped is a regression
+    intermittent = [
+        {"generated": "r1", "by_check": {"HSTS_INCONSISTENT": 1}},
+        {"generated": "r2", "by_check": {}},
+        {"generated": "r3", "by_check": {}},
+        {"generated": "r4", "by_check": {}},
+    ]
+    check("a check that fired once and stopped is not a regression",
+          history_report(intermittent, {})["regression"] == [],
+          str(history_report(intermittent, {})["regression"]))
+    steady = [
+        {"generated": "r1", "by_check": {"NO_HSTS": 3}},
+        {"generated": "r2", "by_check": {"NO_HSTS": 4}},
+        {"generated": "r3", "by_check": {"NO_HSTS": 5}},
+        {"generated": "r4", "by_check": {}},
+    ]
+    check("a check that fired on every recent run and stopped is a regression",
+          history_report(steady, {})["regression"] == ["NO_HSTS"],
+          str(history_report(steady, {})["regression"]))
+    print(f"{7 - failures}/7 detector cases pass")
     return 0 if failures == 0 else 1
 
 
@@ -237,7 +271,9 @@ def main():
         "weak_probe": {
             "suites_offered": next((r.get("weak_suites_offered") for r in reachable if r.get("weak_suites_offered") is not None), None),
             "tested": any(r.get("weak_cipher_tested") for r in reachable),
-            "note": "the probe offers the weak suites this interpreter's OpenSSL has; RC4 and 3DES are absent from OpenSSL 3 on Ubuntu, so they are untested rather than clean",
+            "absent": next(((r.get("weak_probe") or {}).get("absent") for r in reachable if r.get("weak_probe")), []),
+            "suites": next(((r.get("weak_probe") or {}).get("suites") for r in reachable if r.get("weak_probe")), []),
+            "note": "the probe offers the weak suites this interpreter's OpenSSL has; families listed in absent are not built into it, so they are untested rather than clean",
         },
         "determinism": {
             "hosts_compared": len(pairs),
@@ -293,8 +329,11 @@ def main():
     if changes.get("newly_unreachable"):
         print("REGRESSION: hosts that answered in the previous run and did not here: "
               + ", ".join(changes["newly_unreachable"]))
+    if out["history"].get("regression"):
+        print("REGRESSION: these checks fired on every one of the last runs and fired on nothing here: "
+              + ", ".join(out["history"]["regression"]))
     if out["history"]["stopped_firing"]:
-        print("REGRESSION: these checks fired in an earlier run and fired on nothing here: "
+        print("not seen in this run (fired in an earlier one, may be an intermittent host): "
               + ", ".join(out["history"]["stopped_firing"]))
     print(f"history: {out['history']['runs']} run(s) recorded in results/history.json")
     print(f"wrote {args.out}")

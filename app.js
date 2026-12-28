@@ -112,8 +112,10 @@
       "Unreachable: " + (m.hosts.unreachable.length ? m.hosts.unreachable.map(esc).join(", ") : "none") +
       ". Grades are counted only over hosts that answered. " +
       (probe.suites_offered
-        ? "The weak-cipher probe offered " + probe.suites_offered + " weak suites; RC4 and 3DES are not " +
-          "compiled into this OpenSSL build, so those suites are untested here rather than clean."
+        ? "The weak-cipher probe offered " + probe.suites_offered + " weak suites" +
+          (probe.absent && probe.absent.length
+            ? "; " + probe.absent.join(", ") + " are not built into this OpenSSL, so those families are untested here rather than clean."
+            : ".")
         : "The weak-cipher probe could not offer a weak suite on this interpreter, so that check is untested, not clean.") +
       (m.determinism.finding_mismatches
         ? " " + m.determinism.finding_mismatches + " host named a different finding on the second pass; " +
@@ -192,12 +194,15 @@
     var keys = Object.keys(hist.per_check || {});
     var rows = keys.map(function (k) {
       var h = hist.per_check[k];
-      var stopped = (hist.stopped_firing || []).indexOf(k) !== -1;
+      var stopped = (hist.regression || []).indexOf(k) !== -1;
+      var missed = (hist.stopped_firing || []).indexOf(k) !== -1;
       var control = proven[k] === true ? "<span class='clean'>yes</span>"
         : proven[k] === false ? "<span class='tag'>unproven</span>" : "-";
       var fired = h.runs_fired + " of " + h.runs;
+      var lastCell = h.last_fired ? esc(h.last_fired.slice(0, 10)) : "never";
+      if (missed && !stopped) lastCell += " <span class='quiet'>(intermittent)</span>";
       return "<tr" + (stopped ? " class='unreachable'" : "") + "><td class='id'>" + esc(k) + "</td><td>" + control +
-        "</td><td class='num'>" + fired + "</td><td>" + (h.last_fired ? esc(h.last_fired.slice(0, 10)) : "never") + "</td></tr>";
+        "</td><td class='num'>" + fired + "</td><td>" + lastCell + "</td></tr>";
     }).join("");
     el.innerHTML = "<tr><th>Check</th><th>Control proves it</th><th class='num'>Fired on</th><th>Last fired</th></tr>" + rows;
     var box = document.getElementById("history-changes");

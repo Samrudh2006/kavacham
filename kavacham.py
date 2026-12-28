@@ -371,6 +371,27 @@ def parse_certificate(der):
     return facts
 
 
+WEAK_FAMILIES = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
+
+
+def weak_probe_detail():
+    """What the weak-cipher probe can actually ask, and what it cannot.
+
+    "Untested" is not good enough: the reader should see which families this
+    interpreter can offer and which are simply not built into it.
+    """
+    ctx = ssl.create_default_context()
+    spec = build_cipher_spec(WEAK_CIPHERS, 0)
+    try:
+        ctx.set_ciphers(spec)
+    except ssl.SSLError:
+        return {"offered": 0, "suites": [], "absent": list(WEAK_FAMILIES), "error": "cipher list rejected"}
+    names = [c["name"] for c in ctx.get_ciphers()]
+    offered = sorted({name for name in names if any(m in name.upper() for m in WEAK_FAMILIES)})
+    absent = [f for f in WEAK_FAMILIES if not any(f in name.upper() for name in names)]
+    return {"offered": len(offered), "suites": offered[:12], "absent": absent}
+
+
 def weak_suites_offered():
     """How many weak suites this interpreter's OpenSSL can even offer.
 
@@ -485,8 +506,10 @@ def audit(host, port=443, timeout=8):
     result["chain_links"] = max(0, len(info.get("chain") or []) - 1)
     result["chain_visible"] = bool(info.get("chain"))
     result["chain_note"] = info.get("chain_note")
-    result["weak_suites_offered"] = weak_suites_offered()
-    result["weak_cipher_tested"] = result["weak_suites_offered"] > 0
+    probe = weak_probe_detail()
+    result["weak_suites_offered"] = probe["offered"]
+    result["weak_cipher_tested"] = probe["offered"] > 0
+    result["weak_probe"] = probe
 
     result["weak_cipher_accepted"] = weak_accepted
     result["weak_cipher"] = weak_cipher if weak_accepted else None

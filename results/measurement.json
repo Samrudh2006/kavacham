@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T21:13:59Z",
+  "generated": "2026-12-28T21:59:52Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -68,8 +68,7 @@
     "NO_HSTS": 9,
     "CERT_EXPIRING": 1,
     "TLS_BELOW_12": 4,
-    "SHORT_HSTS": 1,
-    "HSTS_INCONSISTENT": 1
+    "SHORT_HSTS": 2
   },
   "hosts_with": {
     "legacy_tls": [
@@ -98,7 +97,27 @@
   "weak_probe": {
     "suites_offered": 18,
     "tested": true,
-    "note": "the probe offers the weak suites this interpreter's OpenSSL has; RC4 and 3DES are absent from OpenSSL 3 on Ubuntu, so they are untested rather than clean"
+    "absent": [
+      "RC4",
+      "3DES",
+      "DES-CBC",
+      "EXPORT"
+    ],
+    "suites": [
+      "AECDH-NULL-SHA",
+      "DHE-PSK-NULL-SHA",
+      "DHE-PSK-NULL-SHA256",
+      "DHE-PSK-NULL-SHA384",
+      "ECDHE-ECDSA-NULL-SHA",
+      "ECDHE-PSK-NULL-SHA",
+      "ECDHE-PSK-NULL-SHA256",
+      "ECDHE-PSK-NULL-SHA384",
+      "ECDHE-RSA-NULL-SHA",
+      "NULL-MD5",
+      "NULL-SHA",
+      "NULL-SHA256"
+    ],
+    "note": "the probe offers the weak suites this interpreter's OpenSSL has; families listed in absent are not built into it, so they are untested rather than clean"
   },
   "determinism": {
     "hosts_compared": 24,
@@ -385,7 +404,7 @@
       "issuer": "DigiCert Inc",
       "days_left": 103,
       "findings": [
-        "HSTS_INCONSISTENT"
+        "SHORT_HSTS"
       ],
       "reachable": true
     },
@@ -404,69 +423,72 @@
       "reachable": true
     }
   ],
-  "elapsed_s": 4.2,
+  "elapsed_s": 4.3,
   "history": {
-    "runs": 5,
+    "runs": 7,
     "per_check": {
       "TLS_BELOW_12": {
-        "runs_fired": 5,
-        "runs": 5,
-        "last_fired": "2026-12-28T21:13:59Z"
+        "runs_fired": 7,
+        "runs": 7,
+        "last_fired": "2026-12-28T21:59:52Z"
       },
       "WEAK_CIPHER": {
         "runs_fired": 0,
-        "runs": 5,
+        "runs": 7,
         "last_fired": null
       },
       "NO_FORWARD_SECRECY": {
-        "runs_fired": 5,
-        "runs": 5,
-        "last_fired": "2026-12-28T21:13:59Z"
+        "runs_fired": 7,
+        "runs": 7,
+        "last_fired": "2026-12-28T21:59:52Z"
       },
       "CERT_EXPIRED": {
         "runs_fired": 0,
-        "runs": 5,
+        "runs": 7,
         "last_fired": null
       },
       "CERT_EXPIRING": {
-        "runs_fired": 5,
-        "runs": 5,
-        "last_fired": "2026-12-28T21:13:59Z"
+        "runs_fired": 7,
+        "runs": 7,
+        "last_fired": "2026-12-28T21:59:52Z"
       },
       "CHAIN_INVALID": {
         "runs_fired": 0,
-        "runs": 5,
+        "runs": 7,
         "last_fired": null
       },
       "WEAK_KEY": {
         "runs_fired": 0,
-        "runs": 5,
+        "runs": 7,
         "last_fired": null
       },
       "SHA1_SIGNATURE": {
         "runs_fired": 0,
-        "runs": 5,
+        "runs": 7,
         "last_fired": null
       },
       "NO_HSTS": {
-        "runs_fired": 5,
-        "runs": 5,
-        "last_fired": "2026-12-28T21:13:59Z"
+        "runs_fired": 7,
+        "runs": 7,
+        "last_fired": "2026-12-28T21:59:52Z"
       },
       "SHORT_HSTS": {
-        "runs_fired": 5,
-        "runs": 5,
-        "last_fired": "2026-12-28T21:13:59Z"
+        "runs_fired": 7,
+        "runs": 7,
+        "last_fired": "2026-12-28T21:59:52Z"
       },
       "HSTS_INCONSISTENT": {
         "runs_fired": 2,
-        "runs": 5,
+        "runs": 7,
         "last_fired": "2026-12-28T21:13:59Z"
       }
     },
-    "stopped_firing": [],
+    "stopped_firing": [
+      "HSTS_INCONSISTENT"
+    ],
+    "regression": [],
     "host_changes": {
-      "compared_with": "2026-12-28T21:13:51Z",
+      "compared_with": "2026-12-28T21:59:32Z",
       "changed": [],
       "newly_unreachable": [],
       "newly_reachable": []
