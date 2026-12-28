@@ -125,6 +125,18 @@
 
   function renderGrades(m) {
     var order = ["A+", "A", "B", "C", "D", "F"];
+    // the two numbers the hub publishes as sentences, printed from the same file
+    // the bars come from, so they cannot drift from the run
+    var graded = order.reduce(function (sum, g) { return sum + (m.grades[g] || 0); }, 0);
+    var top = m.grades["A+"] || 0;
+    var spot = m.spot_check;
+    var line = top + " of the " + graded + " hosts that answered graded A+.";
+    if (spot) {
+      line += " Spot check: " + spot.host + " graded " + spot.grade + " " + spot.score + "/100, " +
+        (spot.findings && spot.findings.length ? spot.findings.join(", ") : "no findings") +
+        (spot.version ? ", " + spot.version : "") + ".";
+    }
+    document.getElementById("grades-line").textContent = line;
     var max = Math.max.apply(null, order.map(function (g) { return m.grades[g] || 0; }).concat([1]));
     document.getElementById("grades").innerHTML = order.filter(function (g) {
       return m.grades[g];

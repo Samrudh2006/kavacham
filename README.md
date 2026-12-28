@@ -95,9 +95,10 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | | |
 | --- | --- |
 | hosts that completed a handshake | 23 of 24 (`nic.in` did not) |
-| grades | A+ 13, A 4, B 3, C 3 |
+| grades | A+ 13 of 23 graded, A 4, B 3, C 3 |
 | findings | 17 across 12 hosts |
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
+| spot check on `github.com` | A+ 100/100, no findings, TLSv1.3 (this run's `spot_check`) |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
 | runs recorded | 9, in `results/history.json` |
 | MISP export | 34 attributes, read back 8/8 |

@@ -38,6 +38,13 @@ A+ 13, A 4, B 3, C 3 over the 23 hosts that answered. Unreachable hosts are not 
 jq '.grades' results/measurement.json
 ```
 
+The A+ count with its denominator, and the one host checked by hand:
+
+```
+jq '.grades["A+"] , .hosts.reachable' results/measurement.json   # 13, 23
+jq '.spot_check' results/measurement.json                        # github.com, A+, 100, no findings, TLSv1.3
+```
+
 ## Findings
 
 17 findings across 12 hosts.
