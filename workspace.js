@@ -44,7 +44,7 @@
   function quietLine(id) {
     if (id === "handshake") return "modern version, ephemeral suite";
     if (id === "certificate") return "valid, not expiring, sound key and signature";
-    if (id === "chain") return "validates against the system trust store";
+    if (id === "chain") return "no chain fault of its own; a certificate problem is counted above";
     return "HSTS header consistent across two reads";
   }
 
