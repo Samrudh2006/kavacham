@@ -254,12 +254,22 @@ def main():
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tool": {"name": "kavacham", "version": kavacham.VERSION},
         "rubric": {k: {"points": v["points"], "title": v["title"]} for k, v in kavacham.RUBRIC.items()},
+        # the count as a number, so a figure that says "11 checks" has a key to
+        # point at instead of a dict a citation reader cannot sum
+        "rubric_checks": len(kavacham.RUBRIC),
         "hosts": {
             "listed": len(HOSTS),
             "reachable": len(reachable),
             "unreachable": [r["host"] for r in first if not r.get("reachable")],
         },
         "grades": grades,
+        # the one host a reader is most likely to check by hand, kept as its own
+        # block so a figure can name spot_check.grade and spot_check.score rather
+        # than an index into results[] that moves when the host list is reordered
+        "spot_check": next(({"host": r["host"], "grade": r["grade"], "score": r["score"],
+                             "findings": [f["check"] for f in r["findings"]],
+                             "version": r.get("version")}
+                            for r in reachable if r["host"] == "github.com"), None),
         "by_check": by_check,
         "hosts_with": {
             "legacy_tls": legacy,

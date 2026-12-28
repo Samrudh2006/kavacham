@@ -189,7 +189,7 @@ def main():
     github = next((r for r in m["results"] if r["host"] == "github.com"), None)
     figures.extend([
         hub_entry("Checks in the published rubric", str(rubric_checks), "results/measurement.json",
-                  ["rubric"], str(rubric_checks),
+                  ["rubric_checks"], str(rubric_checks),
                   "the rubric dict the tool prints, one entry per check", {"checks": rubric_checks}),
         hub_entry("Hosts reachable in the measured set", f"{reachable} of {listed}", "results/measurement.json",
                   ["hosts.reachable", "hosts.listed"], f"{reachable} of {listed}",
@@ -201,7 +201,7 @@ def main():
                   {"a_plus": a_plus, "graded": reachable}),
         hub_entry("Spot check on github.com",
                   f"{github['grade']} {github['score']}/100" if github else "not in this run",
-                  "results/measurement.json", ["results"],
+                  "results/measurement.json", ["spot_check.grade", "spot_check.score"],
                   f"{github['grade']} {github['score']}/100" if github else "not in this run",
                   "the results[] entry whose host is github.com: no findings, TLSv1.3",
                   {"host": "github.com", "grade": github and github["grade"], "score": github and github["score"]}),
