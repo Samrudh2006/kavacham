@@ -62,7 +62,7 @@
     </p>
   </section>
 
-  <section class="stage-block">
+  <section class="stage-block" id="stage-host">
     <div class="stage-head"><span class="stage-no">01</span><h2>The host</h2></div>
     <p class="sub">
       Twenty-four real public hosts, audited live, each one twice in the same run, <strong>as of
@@ -81,7 +81,7 @@
     </div>
   </section>
 
-  <section class="stage-block">
+  <section class="stage-block" id="stage-handshake">
     <div class="stage-head"><span class="stage-no">02</span><h2>The handshake it allowed</h2></div>
     <p class="sub">
       A refusal is recorded as a refusal, never as a finding: a client that cannot ask is not a server that said no.
@@ -100,7 +100,7 @@
     </p>
   </section>
 
-  <section class="stage-block">
+  <section class="stage-block" id="stage-certificate">
     <div class="stage-head"><span class="stage-no">03</span><h2>The certificate it presented</h2></div>
     <p class="sub">
       Expiry is a date with a deadline attached. The three shortest-lived certificates in the run, measured when the
@@ -111,7 +111,7 @@
     </div>
   </section>
 
-  <section class="stage-block">
+  <section class="stage-block" id="stage-header">
     <div class="stage-head"><span class="stage-no">04</span><h2>The header it sent</h2></div>
     <p class="sub">
       One connection is not an answer when an edge answers differently on the next one. This is why the header is
@@ -122,7 +122,7 @@
     </div>
   </section>
 
-  <section class="stage-block">
+  <section class="stage-block" id="stage-verdict">
     <div class="stage-head"><span class="stage-no">05</span><h2>The verdict</h2></div>
     <p class="sub">
       Grades over the hosts that answered, and the rubric the grades come from. Printed by the tool, not by this page:
@@ -196,6 +196,23 @@ python3 controls.py</pre>
   </footer>
 
 </div>
+<script>
+/* The page was reordered into the chain, so an old anchor should land on the
+   section that replaced it rather than at the top of the page. */
+(function () {
+  var moved = {
+    "rubric": "stage-verdict", "grades": "stage-verdict", "score": "stage-verdict",
+    "hosts": "stage-host", "host": "stage-host", "measured": "stage-host",
+    "probe": "stage-handshake", "tls": "stage-handshake", "cipher": "stage-handshake",
+    "cert": "stage-certificate", "certificate": "stage-certificate", "expiry": "stage-certificate",
+    "hsts": "stage-header", "header": "stage-header", "controls": "stage-verdict",
+    "use": "now", "demo": "now", "workspace": "now"
+  };
+  var target = moved[(location.hash || "").replace("#", "").toLowerCase()];
+  var el = target && document.getElementById(target);
+  if (el) el.scrollIntoView({ block: "start" });
+})();
+</script>
 <script src="app.js"></script>
 <script src="workspace.js?v=20261229b"></script>
 </body>
