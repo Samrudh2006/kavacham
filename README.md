@@ -172,7 +172,7 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 ## Limits, stated rather than hidden
 
 - **TLS 1.0/1.1 is probed at `SECLEVEL=0`, and that is a claim about the server, confirmed by hand.** On 2026-12-28, `openssl s_client -tls1 -cipher 'DEFAULT@SECLEVEL=0'` completed a handshake with `Protocol: TLSv1` against `google.com`, `cloudflare.com` and `example.org`; the same command at the default security level fails, because OpenSSL 3 refuses to offer those versions, not because the servers refuse them. `TLS_BELOW_12` means "this server will still complete a handshake at that version with a client that asks", not "a modern browser would be served TLS 1.1". That is the condition a downgrade tool exploits, and it is a weaker claim than the headline suggests.
-- **`SHA1_SIGNATURE` reads the leaf only.** A SHA-1 *intermediate* (`sha1-intermediate.badssl.com`) lands as `CHAIN_INVALID`.
+- **`SHA1_SIGNATURE` reads the leaf, and the chain when the runtime exposes it.** `get_unverified_chain()` arrived in Python 3.13; on an older interpreter the tool reports `chain_visible: false` and says so, rather than implying the chain was clean. On the deployed service (Python 3.14) `sha1-intermediate.badssl.com` now reports `SHA1_SIGNATURE` with the detail `chain link 1 (COMODO SSL CA) sha1WithRSAEncryption`; on 3.10 the same host reports only `CHAIN_INVALID`.
 - **`WEAK_CIPHER` depends on the local OpenSSL.** Ubuntu's OpenSSL 3 is built without RC4 and 3DES, so on that interpreter those suites are untested, not clean; the controls prove the check fires against a NULL-only server.
 - **The free instance sleeps.** The first request after a quiet period can take up to a minute while the service wakes. The page says so before you type.
 - **One port.** 443, unless you pass `host:port` on the CLI.
@@ -182,7 +182,6 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 ## What next
 
 - A control for `CERT_EXPIRED` that runs locally, so the expired case does not depend on badssl being up.
-- Inspect the intermediate chain, so `SHA1_SIGNATURE` can name a SHA-1 intermediate instead of falling back to `CHAIN_INVALID`.
 - A second HSTS read pair on hosts that look inconsistent, to separate "edge disagrees with itself" from "one read failed".
 - Per-check fire rates over time, so a check that stops firing on real hosts is visible as a regression rather than as a clean internet.
 

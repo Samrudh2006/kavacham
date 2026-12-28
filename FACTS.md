@@ -250,9 +250,23 @@ cipher list and the HSTS header chosen on purpose; two are real hosts.
 | `SHORT_HSTS` | local server sending `max-age=100` | local server sending one year |
 | `HSTS_INCONSISTENT` | local server sending the header on one connection and not the next | local server sending one year |
 
-One limit is stated rather than papered over: `SHA1_SIGNATURE` reads the leaf
-certificate only, so a SHA-1 *intermediate* (`sha1-intermediate.badssl.com`) is reported
-as `CHAIN_INVALID` instead.
+`SHA1_SIGNATURE` reads the leaf, and the chain the server actually sent when the
+interpreter exposes it (`SSLSocket.get_unverified_chain()`, Python 3.13+). Where it does
+not, the result carries `chain_visible: false` and the reason, so a leaf-only run cannot
+be mistaken for a clean chain.
+
+The difference is visible on one host:
+
+```
+# on Python 3.14 (the deployed service)
+GET /audit?host=sha1-intermediate.badssl.com
+  "chain_visible": true, "chain_links": 1
+  SHA1_SIGNATURE: chain link 1 (COMODO SSL CA) sha1WithRSAEncryption
+
+# on Python 3.10
+  "chain_visible": false, "chain_note": "this interpreter has no get_unverified_chain"
+  no SHA1_SIGNATURE; CHAIN_INVALID only
+```
 
 ```
 jq '.passed, .total, .controls' results/controls.json

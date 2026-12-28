@@ -106,7 +106,9 @@
     <div class="stage-head"><span class="stage-no">03</span><h2>The certificate it presented</h2></div>
     <p class="sub">
       Expiry is a date with a deadline attached. The three shortest-lived certificates in the run, measured when the
-      probe ran, not when this page was written.
+      probe ran, not when this page was written. The chain the server actually sends is read too where the runtime
+      exposes it, which is how a SHA-1 <em>intermediate</em> gets named instead of landing as an unreadable chain - and
+      where it cannot be read, the result says so rather than implying the chain was clean.
     </p>
     <div class="panel" style="padding:6px 6px 2px">
       <div id="mech-cert"></div>
