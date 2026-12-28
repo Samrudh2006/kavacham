@@ -39,7 +39,9 @@
         Type a hostname and the real engine probes it: the same <code>kavacham.py</code> the CLI runs, on a small
         public service, so the grade you see was computed after you asked. A browser cannot open a TLS 1.0 handshake
         or read its own negotiated cipher, which is why this one check cannot run in the page. The first request after
-        a quiet period can take up to a minute while the service wakes.
+        a quiet period can take up to a minute while the service wakes. The rate limit is politeness rather than
+        defence: it is keyed on the forwarded client address, and a scripted client can set that header itself. Browsers
+        cannot, which is the audience it is for.
       </p>
     </div>
     <form class="now-form" id="now-form" autocomplete="off">
