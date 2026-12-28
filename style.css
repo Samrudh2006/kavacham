@@ -440,3 +440,14 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
 .verdict-line { margin: 2px 0 0; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); flex-basis: 100%; }
 .slot-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
 .slot-src { font-family: var(--mono); font-size: 0.74rem; color: var(--muted-2); }
+
+/* ---- the chain, as the page's spine ------------------------------------ */
+.chain-intro { margin: 30px 0 8px; }
+.chain-intro h2 { font-size: 1.3rem; margin: 0 0 8px; }
+.stage-block { position: relative; padding-left: 58px; margin: 34px 0; }
+.stage-block:before { content: ""; position: absolute; left: 20px; top: 6px; bottom: -34px; width: 1px; background: var(--line); }
+.stage-block:last-of-type:before { bottom: 12px; }
+.stage-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.stage-no { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--accent); border: 1px solid var(--line); padding: 3px 7px; border-radius: 2px; background: var(--panel); }
+.stage-head h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+.stage-block .panel { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--text); }

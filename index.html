@@ -9,7 +9,7 @@
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0b0d'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%2322d3ee' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%2322d3ee' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="wrap">
@@ -27,12 +27,9 @@
   <h1>A grade is a published rule, not an opinion.</h1>
 
   <p class="lede">
-    Most TLS scanners hand you a letter and keep the arithmetic to themselves. <strong>kavacham</strong> ships the
-    rubric in the tool: ten checks, each with a point cost and a stated reason, printed by
-    <code>kavacham rubric</code> and applied in the same run that probes the host. You can re-add the deductions
-    from the findings table below and land on the same score. It also reads the HSTS header <em>twice</em>, because a
-    load-balanced edge can answer differently on two connections, and a scanner that reads it once reports whichever
-    node it happened to hit.
+    Ten checks, fixed point costs, each with a stated reason. The arithmetic is a dict in the tool, printed by
+    <code>kavacham rubric</code> and applied in the same run that probes the host, so you can re-add the deductions
+    from any report and land on the same score. Standard library only, no account, no key.
   </p>
 
   <section class="now" id="now">
@@ -56,9 +53,76 @@
     </div>
   </section>
 
-  <section>
-    <h2>What is different</h2>
-    <p class="stage">Four mechanisms, each doing one thing</p>
+  <section class="chain-intro">
+    <h2>The chain, in the order the audit walks it</h2>
+    <p class="sub">
+      A TLS grade is not a score out of nowhere. It is what happened at five points, in order: the host, the
+      handshake it allowed, the certificate it presented, the chain behind that certificate, the header it sent,
+      and the verdict those four add up to. Everything below is one of those points, drawn from a run you can repeat.
+    </p>
+  </section>
+
+  <section class="stage-block">
+    <div class="stage-head"><span class="stage-no">01</span><h2>The host</h2></div>
+    <p class="sub">
+      Twenty-four real public hosts, audited live, each one twice in the same run. One did not complete a handshake
+      and is not graded. `uidai.gov.in` used to be that kind of host too: it offers no ephemeral suite and no TLS 1.3,
+      so a modern client could not reach it and it was dropped from the measurement rather than judged. The audit now
+      falls through to a static-RSA probe and grades it B with <code>NO_FORWARD_SECRECY</code>.
+    </p>
+    <div class="stats" id="stats"></div>
+    <div class="panel" style="padding:6px 6px 2px">
+      <table class="findings-table" id="hosts-table"></table>
+    </div>
+  </section>
+
+  <section class="stage-block">
+    <div class="stage-head"><span class="stage-no">02</span><h2>The handshake it allowed</h2></div>
+    <p class="sub">
+      A refusal is recorded as a refusal, never as a finding: a client that cannot ask is not a server that said no.
+      Five hosts, each offered TLS 1.0, 1.1 and 1.2 one version at a time.
+    </p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <div id="mech-probe"></div>
+    </div>
+    <p class="sub">
+      The weak-cipher probe offers the weak suites this OpenSSL build can offer and records how many that was. Where
+      it cannot offer a suite, the check is published as untested rather than clean.
+    </p>
+  </section>
+
+  <section class="stage-block">
+    <div class="stage-head"><span class="stage-no">03</span><h2>The certificate it presented</h2></div>
+    <p class="sub">
+      Expiry is a date with a deadline attached. The three shortest-lived certificates in the run, measured when the
+      probe ran, not when this page was written.
+    </p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <div id="mech-cert"></div>
+    </div>
+  </section>
+
+  <section class="stage-block">
+    <div class="stage-head"><span class="stage-no">04</span><h2>The header it sent</h2></div>
+    <p class="sub">
+      One connection is not an answer when an edge answers differently on the next one. This is why the header is
+      read twice, and what a single read would have missed.
+    </p>
+    <div class="panel" style="padding:6px 6px 2px">
+      <div id="mech-hsts"></div>
+    </div>
+  </section>
+
+  <section class="stage-block">
+    <div class="stage-head"><span class="stage-no">05</span><h2>The verdict</h2></div>
+    <p class="sub">
+      Grades over the hosts that answered, and the rubric the grades come from. Printed by the tool, not by this page:
+      <code>python3 kavacham.py rubric</code>.
+    </p>
+    <div class="bars" id="grades"></div>
+    <div class="panel" style="padding:6px 6px 2px">
+      <table class="findings-table" id="rubric-table"></table>
+    </div>
     <div class="mech-grid">
       <article class="mech">
         <div class="mech-name">Rubric in the tool</div>
@@ -66,55 +130,16 @@
         <div class="mech-proof" id="mech-rubric"></div>
       </article>
       <article class="mech">
-        <div class="mech-name">Two-pass HSTS read</div>
-        <p class="mech-line">one connection is not an answer when an edge answers differently on the next one.</p>
-        <div class="mech-proof" id="mech-hsts"></div>
-      </article>
-      <article class="mech">
-        <div class="mech-name">Discriminating probe</div>
-        <p class="mech-line">"the server refused" and "my client could not ask" are different results, and only one is a finding.</p>
-        <div class="mech-proof" id="mech-probe"></div>
-      </article>
-      <article class="mech">
-        <div class="mech-name">Time-boxed certificate check</div>
-        <p class="mech-line">expiry is a date with a deadline attached, not a surprise on the day it lands.</p>
-        <div class="mech-proof" id="mech-cert"></div>
+        <div class="mech-name">Every check, proved</div>
+        <p class="mech-line">a measurement cannot tell a working check from a dead one; a control can.</p>
+        <div class="mech-proof">
+          <p class="mech-note">14 controls, 11 of 11 checks proven, most of them local servers built to be wrong on
+          purpose. A check with no control that fires is published as unproven, with the reason.</p>
+          <p class="mech-note">Source: <code>results/controls.json</code></p>
+        </div>
       </article>
     </div>
-    <p class="mech-foot">Every figure above is read from a file in <code>results/</code>.</p>
-  </section>
-
-  <section>
-    <h2>Measured</h2>
-    <p class="sub">
-      Twenty-four real public hosts, audited live, each one twice in the same run. Every check
-      in the rubric is also proved on an input built to fire it, in <code>results/controls.json</code>.
-      Every figure below is written by <code>measure.py</code> into <code>results/measurement.json</code> and rendered from it.
-    </p>
-    <div class="stats" id="stats"></div>
     <div class="method" id="method"></div>
-  </section>
-
-  <section>
-    <h2>Grades</h2>
-    <p class="sub">Unreachable hosts are not graded. One of the twenty-four did not complete a handshake.</p>
-    <div class="bars" id="grades"></div>
-  </section>
-
-  <section>
-    <h2>Every host, every finding</h2>
-    <p class="sub">The findings column is what the rubric deducted for. Re-add them against 100 and you get the score.</p>
-    <div class="panel" style="padding:6px 6px 2px">
-      <table class="findings-table" id="hosts-table"></table>
-    </div>
-  </section>
-
-  <section>
-    <h2>The rubric</h2>
-    <p class="sub">Printed by the tool, not by this page. <code>python3 kavacham.py rubric</code></p>
-    <div class="panel" style="padding:6px 6px 2px">
-      <table class="findings-table" id="rubric-table"></table>
-    </div>
   </section>
 
   <section>
@@ -143,7 +168,10 @@ python3 kavacham.py audit --hosts-file hosts.txt --json --csv out.csv --fail-on 
 python3 kavacham.py rubric
 
 # the measurement behind the numbers on this page
-python3 measure.py</pre>
+python3 measure.py
+
+# every check, on an input built to fire it
+python3 controls.py</pre>
     <p class="sub">
       Python 3.9+ and the standard library only. No API key, no account, no service to pay for.
     </p>
@@ -152,9 +180,9 @@ python3 measure.py</pre>
   <footer>
     <p>
       kavacham is MIT licensed. Built by <a href="https://github.com/Samrudh2006">Samrudh</a>.
-      The numbers on this page come from <a href="results/measurement.json">results/measurement.json</a>
-      and <a href="results/misp.json">results/misp.json</a>; the same numbers with the commands that reproduce them
-      are in <a href="FACTS.md">FACTS.md</a>.
+      The numbers on this page come from <a href="results/measurement.json">results/measurement.json</a>,
+      <a href="results/controls.json">results/controls.json</a> and <a href="results/misp.json">results/misp.json</a>;
+      the same numbers with the commands that reproduce them are in <a href="FACTS.md">FACTS.md</a>.
     </p>
   </footer>
 
