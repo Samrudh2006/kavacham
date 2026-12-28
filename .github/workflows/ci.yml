@@ -49,12 +49,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: The chain read, both directions
-        run: |
-          set +e
-          python3 chaincheck.py
-          code=$?
-          if [ "$code" -eq 2 ]; then
-            echo "::warning title=chain check skipped::chaincheck.py skipped - the message above says why (no 3.13+ chain support, or no network, or badssl unreachable)"
-            exit 0
-          fi
-          exit $code
+        # A skip is red here on purpose: a green run has to mean the checks ran.
+        # If a runner genuinely cannot reach the internet, the job says why and
+        # fails; that is a decision for a human, not a silent pass.
+        run: python3 chaincheck.py

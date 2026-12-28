@@ -72,4 +72,14 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code == SKIP:
+        # A skip that exits 0 is indistinguishable from a pass in the run list.
+        # So a skip is red by default, with the reason above it, and only the
+        # workflow that means to allow it sets CHAINCHECK_ALLOW_SKIP=1.
+        if os.environ.get("CHAINCHECK_ALLOW_SKIP") == "1":
+            print("skip allowed: CHAINCHECK_ALLOW_SKIP=1")
+            sys.exit(0)
+        print("FAIL: the chain read was not checked here. Set CHAINCHECK_ALLOW_SKIP=1 to allow this skip.")
+        sys.exit(1)
+    sys.exit(code)
