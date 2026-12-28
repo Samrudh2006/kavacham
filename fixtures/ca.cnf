@@ -1,0 +1,22 @@
+[ca]
+default_ca = CA_default
+
+[CA_default]
+dir = ca
+database = $dir/index.txt
+new_certs_dir = $dir/newcerts
+serial = $dir/serial
+certificate = ca.pem
+private_key = ca.key
+default_md = sha256
+policy = policy_any
+email_in_dn = no
+rand_serial = no
+unique_subject = no
+
+[policy_any]
+commonName = supplied
+
+[v3]
+basicConstraints = critical,CA:FALSE
+subjectAltName = IP:127.0.0.1,DNS:localhost
