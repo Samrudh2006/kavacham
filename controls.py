@@ -101,6 +101,9 @@ TLSv1 = ssl.TLSVersion.TLSv1
 TLSv1_1 = ssl.TLSVersion.TLSv1_1
 TLSv1_2 = ssl.TLSVersion.TLSv1_2
 
+LEGACY_CIPHER = "DES-CBC3-SHA"
+
+
 def legacy_cipher_reason():
     """None when this OpenSSL can offer 3DES, else why the control cannot run.
 
@@ -110,11 +113,19 @@ def legacy_cipher_reason():
     that still builds 3DES: it runs where one exists, and where one does not the
     skip is recorded with its reason rather than counted as a pass.
     """
+    global LEGACY_CIPHER
     try:
         probe = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        probe.set_ciphers("3DES:@SECLEVEL=0")
-    except ssl.SSLError:
-        return "this OpenSSL builds no 3DES suite, so the legacy family cannot be offered here"
+        probe.set_ciphers("ALL:@SECLEVEL=0")
+        suites = [c["name"] for c in probe.get_ciphers() if "3DES" in c["name"]]
+    except ssl.SSLError as exc:
+        return f"this OpenSSL ({ssl.OPENSSL_VERSION}) refused the cipher list: {exc}"
+    if not suites:
+        return (f"this OpenSSL ({ssl.OPENSSL_VERSION}) builds no 3DES suite, so the legacy "
+                f"family cannot be offered here")
+    # name the suite rather than the keyword: the keyword table differs between
+    # OpenSSL versions, the suite name does not
+    LEGACY_CIPHER = suites[0]
     return None
 
 
@@ -169,7 +180,7 @@ CASES = [
 # the CI job that promises this proof cannot pass without it.
 OPTIONAL_CASES = [
     ("local: a server that only speaks 3DES",
-     ("local", dict(ciphers="3DES", seclevel=0, maximum=TLSv1_2)),
+     ("local", dict(ciphers=LEGACY_CIPHER, seclevel=0, maximum=TLSv1_2)),
      ["WEAK_CIPHER"], [], legacy_cipher_reason),
 ]
 

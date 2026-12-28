@@ -56,8 +56,10 @@ jobs:
     container: python:3.9-bullseye
     steps:
       - uses: actions/checkout@v4
-      - name: Which OpenSSL this is
-        run: python3 -c "import ssl;print(ssl.OPENSSL_VERSION)"
+      - name: Which OpenSSL this is, and whether it carries 3DES
+        run: |
+          python3 -c "import ssl;print(ssl.OPENSSL_VERSION)"
+          python3 -c "import ssl;c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);c.set_ciphers('ALL:@SECLEVEL=0');print('DES suites:',[x['name'] for x in c.get_ciphers() if 'DES' in x['name']][:6])"
       - name: Every check fires, including the legacy cipher family
         run: python3 controls.py --require-legacy-ciphers --out /tmp/controls-legacy.json
       - name: What it proved
