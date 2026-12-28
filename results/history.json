@@ -53,6 +53,100 @@
         "TLS_BELOW_12": 4,
         "SHORT_HSTS": 2
       }
+    },
+    {
+      "generated": "2026-12-28T21:13:51Z",
+      "listed": 24,
+      "reachable": 23,
+      "grades": {
+        "A+": 13,
+        "B": 3,
+        "A": 4,
+        "C": 3
+      },
+      "by_check": {
+        "NO_FORWARD_SECRECY": 1,
+        "NO_HSTS": 9,
+        "CERT_EXPIRING": 1,
+        "TLS_BELOW_12": 4,
+        "SHORT_HSTS": 1,
+        "HSTS_INCONSISTENT": 1
+      },
+      "hosts": {
+        "keralapoliceacademy.gov.in": "A+",
+        "uidai.gov.in": "B",
+        "irctc.co.in": "A+",
+        "sbi.co.in": "B",
+        "india.gov.in": "A",
+        "adityauniversity.in": "C",
+        "vit.ac.in": "A+",
+        "github.com": "A+",
+        "google.com": "C",
+        "cloudflare.com": "B",
+        "wikipedia.org": "A+",
+        "mozilla.org": "A+",
+        "nist.gov": "A",
+        "cisa.gov": "A+",
+        "owasp.org": "A+",
+        "kernel.org": "A+",
+        "debian.org": "A",
+        "python.org": "A+",
+        "letsencrypt.org": "A+",
+        "microsoft.com": "A+",
+        "amazon.in": "A",
+        "paypal.com": "A+",
+        "example.org": "C"
+      },
+      "unreachable": [
+        "nic.in"
+      ]
+    },
+    {
+      "generated": "2026-12-28T21:13:59Z",
+      "listed": 24,
+      "reachable": 23,
+      "grades": {
+        "A+": 13,
+        "B": 3,
+        "A": 4,
+        "C": 3
+      },
+      "by_check": {
+        "NO_FORWARD_SECRECY": 1,
+        "NO_HSTS": 9,
+        "CERT_EXPIRING": 1,
+        "TLS_BELOW_12": 4,
+        "SHORT_HSTS": 1,
+        "HSTS_INCONSISTENT": 1
+      },
+      "hosts": {
+        "keralapoliceacademy.gov.in": "A+",
+        "uidai.gov.in": "B",
+        "irctc.co.in": "A+",
+        "sbi.co.in": "B",
+        "india.gov.in": "A",
+        "adityauniversity.in": "C",
+        "vit.ac.in": "A+",
+        "github.com": "A+",
+        "google.com": "C",
+        "cloudflare.com": "B",
+        "wikipedia.org": "A+",
+        "mozilla.org": "A+",
+        "nist.gov": "A",
+        "cisa.gov": "A+",
+        "owasp.org": "A+",
+        "kernel.org": "A+",
+        "debian.org": "A",
+        "python.org": "A+",
+        "letsencrypt.org": "A+",
+        "microsoft.com": "A+",
+        "amazon.in": "A",
+        "paypal.com": "A+",
+        "example.org": "C"
+      },
+      "unreachable": [
+        "nic.in"
+      ]
     }
   ]
 }

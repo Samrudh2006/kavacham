@@ -200,6 +200,28 @@
         "</td><td class='num'>" + fired + "</td><td>" + (h.last_fired ? esc(h.last_fired.slice(0, 10)) : "never") + "</td></tr>";
     }).join("");
     el.innerHTML = "<tr><th>Check</th><th>Control proves it</th><th class='num'>Fired on</th><th>Last fired</th></tr>" + rows;
+    var box = document.getElementById("history-changes");
+    if (box) {
+      var ch = hist.host_changes || {};
+      var parts = [];
+      if (!ch.compared_with) {
+        parts.push("This is the first recorded run, so there is nothing to compare it with yet.");
+      } else {
+        var moves = (ch.changed || []).map(function (c) {
+          return "<code>" + esc(c.host) + "</code> " + esc(c.before) + " &rarr; " + esc(c.after) + (c.worse ? " (worse)" : "");
+        });
+        (ch.newly_unreachable || []).forEach(function (h) {
+          moves.push("<code>" + esc(h) + "</code> answered last run, did not this run");
+        });
+        (ch.newly_reachable || []).forEach(function (h) {
+          moves.push("<code>" + esc(h) + "</code> did not answer last run, answered this run");
+        });
+        parts.push(moves.length
+          ? "Since the previous run (" + esc(String(ch.compared_with).slice(0, 16)) + "Z): " + moves.join("; ") + "."
+          : "No host changed grade or reachability since the previous run (" + esc(String(ch.compared_with).slice(0, 16)) + "Z).");
+      }
+      box.innerHTML = parts.join(" ");
+    }
   }
 
   var measurement = null;

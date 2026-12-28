@@ -93,7 +93,35 @@ def record_history(record):
     return runs
 
 
-def history_report(runs, by_check):
+GRADE_ORDER = ["F", "D", "C", "B", "A", "A+"]
+
+
+def host_changes(previous, current):
+    """What moved since the previous run, per host.
+
+    A check that stops firing is one signal; a host whose grade drops is the
+    other. Both mean the same thing - something changed and nobody said so.
+    """
+    if not previous or not previous.get("hosts"):
+        return {"compared_with": None, "changed": [], "newly_unreachable": [], "newly_reachable": []}
+    before = previous.get("hosts") or {}
+    changed = []
+    for host, grade in current.items():
+        old = before.get(host)
+        if old and old != grade:
+            worse = GRADE_ORDER.index(grade) < GRADE_ORDER.index(old) if grade in GRADE_ORDER and old in GRADE_ORDER else None
+            changed.append({"host": host, "before": old, "after": grade, "worse": worse})
+    was_unreachable = set(previous.get("unreachable") or [])
+    now_unreachable = set(current.get("_unreachable") or [])
+    return {
+        "compared_with": previous.get("generated"),
+        "changed": changed,
+        "newly_unreachable": sorted(now_unreachable - was_unreachable),
+        "newly_reachable": sorted(was_unreachable - now_unreachable - set(current.keys())),
+    }
+
+
+def history_report(runs, by_check, current_hosts=None):
     ever = set()
     for run in runs[:-1]:
         ever |= {k for k, v in (run.get("by_check") or {}).items() if v}
@@ -106,7 +134,39 @@ def history_report(runs, by_check):
             "runs": len(runs),
             "last_fired": fired[-1] if fired else None,
         }
-    return {"runs": len(runs), "per_check": per_check, "stopped_firing": stopped}
+    report = {"runs": len(runs), "per_check": per_check, "stopped_firing": stopped}
+    if current_hosts is not None:
+        report["host_changes"] = host_changes(runs[-2] if len(runs) > 1 else None, current_hosts)
+    return report
+
+
+def selfcheck():
+    """The regression detector is a check too, so it gets a control of its own."""
+    previous = {"generated": "run-1", "hosts": {"a.example": "A+", "b.example": "B"}, "unreachable": ["x.example"]}
+    current = {"a.example": "B", "b.example": "B", "_unreachable": ["y.example"]}
+    got = host_changes(previous, current)
+    failures = 0
+
+    def check(name, condition, detail=""):
+        nonlocal failures
+        if condition:
+            print("ok   " + name)
+        else:
+            failures += 1
+            print("FAIL " + name + (f" ({detail})" if detail else ""))
+
+    check("a dropped grade is reported as a change",
+          got["changed"] == [{"host": "a.example", "before": "A+", "after": "B", "worse": True}], str(got["changed"]))
+    check("a host that stopped answering is reported",
+          got["newly_unreachable"] == ["y.example"], str(got["newly_unreachable"]))
+    check("a host that came back is reported",
+          got["newly_reachable"] == ["x.example"], str(got["newly_reachable"]))
+    check("nothing changed means nothing reported",
+          host_changes(previous, {"a.example": "A+", "b.example": "B", "_unreachable": ["x.example"]})["changed"] == [])
+    check("the first run has nothing to compare with",
+          host_changes(None, current)["compared_with"] is None)
+    print(f"{5 - failures}/5 detector cases pass")
+    return 0 if failures == 0 else 1
 
 
 def main():
@@ -114,7 +174,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "results", "measurement.json"))
     ap.add_argument("--timeout", type=int, default=8)
     ap.add_argument("--workers", type=int, default=8, help="hosts audited at the same time")
+    ap.add_argument("--selfcheck", action="store_true",
+                    help="check the regression detector itself on synthetic history, no network")
     args = ap.parse_args()
+
+    if args.selfcheck:
+        return selfcheck()
 
     started = time.time()
 
@@ -197,14 +262,18 @@ def main():
         ],
         "elapsed_s": round(time.time() - started, 1),
     }
+    per_host = {r["host"]: r["grade"] for r in reachable}
+    per_host["_unreachable"] = out["hosts"]["unreachable"]
     runs = record_history({
         "generated": out["generated"],
         "listed": out["hosts"]["listed"],
         "reachable": out["hosts"]["reachable"],
         "grades": grades,
         "by_check": by_check,
+        "hosts": {k: v for k, v in per_host.items() if k != "_unreachable"},
+        "unreachable": out["hosts"]["unreachable"],
     })
-    out["history"] = history_report(runs, by_check)
+    out["history"] = history_report(runs, by_check, per_host)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2)
@@ -217,6 +286,13 @@ def main():
     print(f"cert expiring soon: {len(expiring)} {expiring}")
     print(f"determinism: {len(grade_mismatches)} grade mismatches, "
           f"{len(mismatches) - len(grade_mismatches)} finding-only mismatches across {len(pairs)} hosts audited twice")
+    changes = (out["history"].get("host_changes") or {})
+    if changes.get("changed"):
+        for c in changes["changed"]:
+            print(f"host grade moved: {c['host']} {c['before']} -> {c['after']}" + (" (worse)" if c.get("worse") else ""))
+    if changes.get("newly_unreachable"):
+        print("REGRESSION: hosts that answered in the previous run and did not here: "
+              + ", ".join(changes["newly_unreachable"]))
     if out["history"]["stopped_firing"]:
         print("REGRESSION: these checks fired in an earlier run and fired on nothing here: "
               + ", ".join(out["history"]["stopped_firing"]))
