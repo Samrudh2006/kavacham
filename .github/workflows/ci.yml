@@ -26,6 +26,8 @@ jobs:
         run: python3 kavacham.py --version
       - name: The regression detector itself
         run: python3 measure.py --selfcheck
+      - name: Every published figure still matches the file it cites
+        run: python3 scripts/render_figures.py --check
 
   controls:
     # Network job: badssl.com serves hosts with a known defect, so this proves

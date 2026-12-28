@@ -102,7 +102,9 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | runs recorded | 7, in `results/history.json` |
 | MISP export | 34 attributes, read back 8/8 |
 
-Every figure has its reproducing command in [FACTS.md](FACTS.md). `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
+Every figure has its reproducing command in [FACTS.md](FACTS.md), and every figure published here is an entry in
+[`results/figures.json`](results/figures.json) - the file, the key inside it, and the value read back from that file.
+CI runs `scripts/render_figures.py --check`, so a number that stops matching its own source fails the build. `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
 
 ## Every check proved on an input built to fire it
 
