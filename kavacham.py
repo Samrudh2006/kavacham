@@ -178,6 +178,10 @@ def peer_chain(ss):
         return [], "the runtime returned no chain"
     out, note = [], None
     for cert in certs:
+        # some builds hand back DER bytes, others hand back certificate objects
+        if isinstance(cert, (bytes, bytearray)):
+            out.append(bytes(cert))
+            continue
         try:
             encoding = getattr(getattr(ssl, "_ssl", ssl), "ENCODING_DER", 2)
             out.append(cert.public_bytes(encoding))
