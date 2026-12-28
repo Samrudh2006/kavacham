@@ -101,6 +101,23 @@ TLSv1 = ssl.TLSVersion.TLSv1
 TLSv1_1 = ssl.TLSVersion.TLSv1_1
 TLSv1_2 = ssl.TLSVersion.TLSv1_2
 
+def legacy_cipher_reason():
+    """None when this OpenSSL can offer 3DES, else why the control cannot run.
+
+    The check claims to catch RC4, 3DES, DES, NULL and EXPORT. Ubuntu's OpenSSL 3
+    builds only the NULL family, so on that interpreter the check is proven on
+    NULL alone. This control offers a 3DES-only server, which needs an OpenSSL
+    that still builds 3DES: it runs where one exists, and where one does not the
+    skip is recorded with its reason rather than counted as a pass.
+    """
+    try:
+        probe = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        probe.set_ciphers("3DES:@SECLEVEL=0")
+    except ssl.SSLError:
+        return "this OpenSSL builds no 3DES suite, so the legacy family cannot be offered here"
+    return None
+
+
 # label, how to make the target, checks that must fire, checks that must stay quiet
 CASES = [
     ("local: server pinned below TLS 1.2",
@@ -147,6 +164,15 @@ CASES = [
      [], CERT_CHECKS + ["TLS_BELOW_12"] + HSTS_CHECKS),
 ]
 
+# Cases that need something the interpreter may not have. A skip is recorded with
+# its reason and printed; --require-legacy-ciphers turns a skip into a failure, so
+# the CI job that promises this proof cannot pass without it.
+OPTIONAL_CASES = [
+    ("local: a server that only speaks 3DES",
+     ("local", dict(ciphers="3DES", seclevel=0, maximum=TLSv1_2)),
+     ["WEAK_CIPHER"], [], legacy_cipher_reason),
+]
+
 
 def print_markdown(path):
     """The README table, generated from the last run so it cannot drift."""
@@ -163,8 +189,10 @@ def print_markdown(path):
             continue
         print(f"| `{check}` | {fires[0].replace('local: ', '')} | {'; '.join(q.replace('local: ', '') for q in quiet) or '—'} |")
     print()
-    print(f"{doc['controls_passed']} of {doc['controls_total']} controls pass, "
-          f"{doc['checks_proven']} of {doc['checks_total']} checks proven, {doc['elapsed_s']} s. "
+    skipped = [r for r in rows if r.get("pass") is None]
+    print(f"{doc['controls_passed']} of {doc['controls_total']} controls pass"
+          + (f", {len(skipped)} skipped for lack of a cipher this OpenSSL builds" if skipped else "")
+          + f", {doc['checks_proven']} of {doc['checks_total']} checks proven, {doc['elapsed_s']} s. "
           f"Generated {doc['generated']}.")
     return 0
 
@@ -173,6 +201,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "results", "controls.json"))
     ap.add_argument("--timeout", type=int, default=8)
+    ap.add_argument("--require-legacy-ciphers", action="store_true",
+                    help="fail if the 3DES control cannot run here, instead of recording a skip")
     ap.add_argument("--markdown", action="store_true",
                     help="print the README table from results/controls.json instead of running the controls")
     args = ap.parse_args()
@@ -184,7 +214,27 @@ def main():
     rows = []
     servers = []
     try:
-        for label, how, must_fire, must_not in CASES:
+        planned = [(label, how, must_fire, must_not, None) for label, how, must_fire, must_not in CASES]
+        planned += [(label, how, must_fire, must_not, requires)
+                    for label, how, must_fire, must_not, requires in OPTIONAL_CASES]
+        for label, how, must_fire, must_not, requires in planned:
+            if requires:
+                reason = requires()
+                if reason:
+                    rows.append({
+                        "control": label,
+                        "target": "",
+                        "expected_to_fire": must_fire,
+                        "must_stay_quiet": must_not,
+                        "fired": [],
+                        "grade": None,
+                        "score": None,
+                        "pass": None,
+                        "skipped": reason,
+                        "missing": [],
+                        "false_positives": [],
+                    })
+                    continue
             if how[0] == "local":
                 server = serve(**how[1])
                 servers.append(server)
@@ -230,12 +280,15 @@ def main():
             }
 
     proven = sum(1 for c in checks.values() if c["proven"])
-    passed = sum(1 for r in rows if r["pass"])
+    ran = [r for r in rows if r.get("pass") is not None]
+    skipped = [r for r in rows if r.get("pass") is None]
+    passed = sum(1 for r in ran if r["pass"])
     out = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tool": {"name": "kavacham", "version": kavacham.VERSION},
         "controls_passed": passed,
-        "controls_total": len(rows),
+        "controls_total": len(ran),
+        "controls_skipped": len(skipped),
         "checks_proven": proven,
         "checks_total": len(checks),
         "elapsed_s": round(time.time() - started, 1),
@@ -249,13 +302,23 @@ def main():
         fh.write("\n")
 
     for r in rows:
+        if r.get("pass") is None:
+            print(f"SKIP  {r['control']:<52} {r.get('skipped') or 'not run'}")
+            continue
         state = "pass  " if r["pass"] else "FAIL  "
         detail = ", ".join(r["fired"]) or "nothing fired"
         print(f"{state}{r['control']:<52} {detail}")
     for check, info in checks.items():
         print(("proven    " if info["proven"] else "UNPROVEN  ") + f"{check:<20} {info['reason']}")
-    print(f"{passed}/{len(rows)} controls pass, {proven}/{len(checks)} checks proven, {out['elapsed_s']} s")
-    return 0 if passed == len(rows) else 1
+    print(f"{passed}/{len(ran)} controls pass"
+          + (f", {len(skipped)} skipped" if skipped else "")
+          + f", {proven}/{len(checks)} checks proven, {out['elapsed_s']} s")
+    if skipped and args.require_legacy_ciphers:
+        print("FAILED: --require-legacy-ciphers was given and these controls could not run:")
+        for r in skipped:
+            print(f"  {r['control']}: {r.get('skipped')}")
+        return 1
+    return 0 if passed == len(ran) else 1
 
 
 if __name__ == "__main__":

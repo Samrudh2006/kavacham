@@ -138,7 +138,7 @@ pass  local: server pinned below TLS 1.2                   TLS_BELOW_12
 pass  local: a server that only speaks a NULL cipher       WEAK_CIPHER
 pass  local: static-RSA suite only                         NO_FORWARD_SECRECY
 ...
-14/14 controls pass, 11/11 checks proven, 1.5 s
+14/14 controls pass, 1 skipped (no 3DES in this OpenSSL), 11/11 checks proven, 2.6 s
 ```
 
 ## Tests
@@ -177,7 +177,7 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 
 - **TLS 1.0/1.1 is probed at `SECLEVEL=0`, and that is a claim about the server, confirmed by hand.** On 2026-12-28, `openssl s_client -tls1 -cipher 'DEFAULT@SECLEVEL=0'` completed a handshake with `Protocol: TLSv1` against `google.com`, `cloudflare.com` and `example.org`; the same command at the default security level fails, because OpenSSL 3 refuses to offer those versions, not because the servers refuse them. `TLS_BELOW_12` means "this server will still complete a handshake at that version with a client that asks", not "a modern browser would be served TLS 1.1". That is the condition a downgrade tool exploits, and it is a weaker claim than the headline suggests.
 - **`SHA1_SIGNATURE` reads the leaf, and the chain when the runtime exposes it.** `get_unverified_chain()` arrived in Python 3.13; on an older interpreter the tool reports `chain_visible: false` and says so, rather than implying the chain was clean. On the deployed service (Python 3.14) `sha1-intermediate.badssl.com` now reports `SHA1_SIGNATURE` with the detail `chain link 1 (COMODO SSL CA) sha1WithRSAEncryption`; on 3.10 the same host reports only `CHAIN_INVALID`.
-- **`WEAK_CIPHER` depends on the local OpenSSL.** Ubuntu's OpenSSL 3 is built without RC4, 3DES, DES-CBC and EXPORT, and the run names those families as absent rather than folding them into "untested": the probe offered 18 suites, all NULL-family, and the controls prove the check fires against a NULL-only server.
+- **`WEAK_CIPHER` depends on the local OpenSSL.** Ubuntu's OpenSSL 3 is built without RC4, 3DES, DES-CBC and EXPORT, and the run names those families as absent rather than folding them into "untested": the probe offered 18 suites, all NULL-family, and the controls prove the check fires against a NULL-only server. The 3DES control needs an OpenSSL that still builds 3DES, so it runs in a CI job on Debian bullseye (OpenSSL 1.1.1) with `--require-legacy-ciphers`, which fails rather than skips; on this interpreter it prints `SKIP` with the reason and is counted separately from the controls that ran.
 - **The free instance sleeps.** The first request after a quiet period can take up to a minute while the service wakes. The page says so before you type.
 - **One port.** 443, unless you pass `host:port` on the CLI.
 - **The endpoint resolves a name once and probes the addresses it checked.** It refuses a name that resolves anywhere private, and it refuses an IP literal outright, so a visitor cannot aim the auditor at an address directly. The probes then connect to the checked addresses rather than resolving the name again, which is what stops a name that answers publicly for the check and privately a moment later. `open_socket()` takes those addresses and the offline selftest proves the pin is real: an unresolvable name with a pinned address fails on the address, not on DNS.
