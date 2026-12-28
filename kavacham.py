@@ -119,6 +119,7 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
                     "cert": ss.getpeercert(),
                     "der": der,
                     "der_len": len(der),
+                    "chain": peer_chain(ss),
                 }
                 return True, info, None
     except ssl.SSLCertVerificationError as exc:
@@ -154,6 +155,30 @@ def fetch_headers(host, port, timeout, insecure=False):
         return headers, None
     except Exception as exc:  # noqa: BLE001 - one network call, any failure is data
         return {}, str(exc)
+
+
+def peer_chain(ss):
+    """The certificates the server sent, leaf first, as DER.
+
+    Empty on an interpreter that does not expose them (get_unverified_chain
+    arrived in Python 3.13). An empty list means "this runtime cannot see the
+    chain", which is reported as such rather than read as "there is no chain".
+    """
+    getter = getattr(ss, "get_unverified_chain", None)
+    if getter is None:
+        return []
+    try:
+        certs = getter() or []
+    except Exception:  # noqa: BLE001 - a runtime that will not answer is not a crash
+        return []
+    out = []
+    for cert in certs:
+        try:
+            encoding = getattr(getattr(ssl, "_ssl", ssl), "ENCODING_DER", 2)
+            out.append(cert.public_bytes(encoding))
+        except Exception:  # noqa: BLE001
+            continue
+    return out
 
 
 def classify_verify(error):
@@ -447,6 +472,8 @@ def audit(host, port=443, timeout=8):
     facts = parse_certificate(info.get("der") or b"")
     result["cert"] = facts
     result["key"] = {"key_type": facts["key_type"], "key_bits": facts["key_bits"], "sig_alg": facts["sig_alg"]}
+    result["chain_links"] = max(0, len(info.get("chain") or []) - 1)
+    result["chain_visible"] = bool(info.get("chain"))
     result["weak_suites_offered"] = weak_suites_offered()
     result["weak_cipher_tested"] = result["weak_suites_offered"] > 0
 
@@ -496,7 +523,15 @@ def audit(host, port=443, timeout=8):
     if bits is not None and ((key_type == "RSA" and bits < 2048) or (key_type == "EC" and bits < 224)):
         add("WEAK_KEY", f"{bits}-bit {key_type}")
     if "sha1" in (facts.get("sig_alg") or "").lower():
-        add("SHA1_SIGNATURE", facts["sig_alg"])
+        add("SHA1_SIGNATURE", f"leaf {facts['sig_alg']}")
+    else:
+        # a SHA-1 intermediate is the same weakness one link up, and it is only
+        # visible when the runtime hands over the chain the server actually sent
+        for position, cert_der in enumerate((info.get("chain") or [])[1:], start=1):
+            link = parse_certificate(cert_der)
+            if "sha1" in (link.get("sig_alg") or "").lower():
+                add("SHA1_SIGNATURE", f"chain link {position} ({link.get('subject') or 'unnamed'}) {link['sig_alg']}")
+                break
     hsts = headers.get("strict-transport-security", "")
     hsts2 = headers2.get("strict-transport-security", "")
     for check, detail in hsts_findings(hsts, hsts2, both_reads_ok):
