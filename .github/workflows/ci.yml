@@ -50,13 +50,14 @@ jobs:
     # turning into a skip that looks like a pass.
     runs-on: ubuntu-24.04
     needs: selftest
-    container: debian:bullseye
+    # python:3.9-bullseye, not debian:bullseye: the image already carries python3
+    # and a trust store, so the job does not depend on apt working inside the
+    # container, which is how the first version of it failed.
+    container: python:3.9-bullseye
     steps:
       - uses: actions/checkout@v4
-      - name: Python and a trust store
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends python3 ca-certificates
+      - name: Which OpenSSL this is
+        run: python3 -c "import ssl;print(ssl.OPENSSL_VERSION)"
       - name: Every check fires, including the legacy cipher family
         run: python3 controls.py --require-legacy-ciphers --out /tmp/controls-legacy.json
       - name: What it proved
