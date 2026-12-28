@@ -1,82 +1,32 @@
 # kavacham
 
-A TLS configuration auditor whose grading rubric ships inside the tool, so every
-grade can be recomputed by hand from the findings.
+**A TLS configuration auditor whose grading rubric ships inside the tool, so every grade can be recomputed by hand from the findings.**
 
-Most TLS scanners give you a letter and keep the arithmetic. kavacham prints its
-rubric (`python3 kavacham.py rubric`), applies it in the same run that probes the
-host, and shows the deduction behind every point lost. Ten checks, fixed costs,
-each with a stated reason.
+Most TLS scanners hand you a letter and keep the arithmetic. kavacham prints its rubric, applies it in the same run that probes the host, and shows the deduction behind every point lost. Standard library only, Python 3.9+, no account, no key, no service to pay for.
 
-Standard library only. Python 3.9+. No API key, no account, no paid service.
+[**Audit a host now →**](https://samrudh2006.github.io/kavacham/) · [rubric](#the-rubric) · [measured numbers](#measured-on-real-hosts) · [controls](#every-check-proved-on-an-input-built-to-fire-it) · [API](#the-public-endpoint)
 
-## What it does not share with the obvious alternatives
+![The kavacham workspace: expired.badssl.com grading F 20/100 beside github.com grading A+ 100/100](docs/workspace.png)
 
-- **The rubric is the product.** `sslyze` and `testssl.sh` are excellent probes and
-  both can be scripted, but their grades come from opinionated internal logic; the
-  point arithmetic is not the thing you read first. Here the arithmetic is a dict in
-  the source, printed by a subcommand, and the page's numbers are re-addable by a
-  reader.
-- **The HSTS header is read twice.** A load-balanced edge can answer two connections
-  differently. On 2026-12-27 `paypal.com` did: `max-age=300` on one read, no header on
-  the next. A single-read scanner reports whichever node it hit. kavacham reports
-  `HSTS_INCONSISTENT` and says so.
-- **Every run audits twice and compares**, so a grade that changes between passes is
-  visible rather than hidden in a flaky single sample. The published determinism
-  number is that comparison.
-- **The legacy probe discriminates.** `discriminate.py` shows the difference on real
-  hosts: three of five complete handshakes at TLS 1.0 and 1.1, two refuse with a
-  protocol_version alert, and all five complete TLS 1.2. A refusal is recorded as a
-  refusal, never as a finding, and a client that cannot ask is never counted as a
-  server that refused.
+Two hosts audited from the page in the same session: the left one fires three checks and shows the arithmetic that lands on 20, the right one fires none and lands on 100. Both cards are stamped with the commit the service was serving.
 
-## Install
+---
 
-```
-git clone https://github.com/Samrudh2006/kavacham
-cd kavacham
-python3 kavacham.py --version
-```
+## What it is
 
-## Use
+kavacham connects to a host, records what actually negotiated, and grades the configuration against ten checks with fixed point costs. The costs are a dict in `kavacham.py`, printed by `kavacham.py rubric`, and re-addable by a reader: `100 - sum(deductions)`, floored at 0.
 
-```
-# one host
-python3 kavacham.py audit github.com
+Three things follow from that design and are the reason it exists:
 
-# a list, with JSON and CSV output, failing if anything scores below A
-python3 kavacham.py audit --hosts-file hosts.txt --json --csv out.csv --fail-on A
+- **A grade is an argument, not an opinion.** Every finding carries its cost and the reason it costs that, so a report can be argued with line by line.
+- **The HSTS header is read twice.** A load-balanced edge can answer two connections differently; `paypal.com` answered one with `max-age=300` and the next with no header at all on 2026-12-27. A single-read scanner reports whichever node it hit. kavacham reports `HSTS_INCONSISTENT`.
+- **A check that cannot ask is not a pass.** When the local OpenSSL cannot offer a weak suite, the weak-cipher check is published as untested rather than clean, and the run records how many weak suites the interpreter could offer.
 
-# the rubric
-python3 kavacham.py rubric
+## The finding that made the tool worth using
 
-# MISP export, with the export read back
-python3 kavacham.py misp --from results/measurement.json --out results/misp-event.json --summary results/misp.json
+`uidai.gov.in` was being reported **unreachable** and silently dropped from the measurement. It offers no ephemeral suite and no TLS 1.3, so a modern client cannot complete a handshake with it — and the audit used to stop there. A check that removes a host instead of judging it is the same disease as a check that cannot fire.
 
-# the measurement behind the published numbers
-python3 measure.py
-```
-
-Output for one host:
-
-```
-$ python3 kavacham.py audit example.org
-
-example.org:443  grade C  score 60/100
-  TLSv1.3 TLS_AES_256_GCM_SHA384 256 bits, cert example.org from SSL Corporation, 57 days left
-  -30  TLS_BELOW_12       TLS 1.0 or 1.1 accepted (accepted TLSv1.1)
-  -10  NO_HSTS            No Strict-Transport-Security header (header absent)
-```
-
-`--fail-on A` exits non-zero when any host grades below A, so the tool drops into CI
-as a gate rather than a report.
-
-CI runs `python3 kavacham.py selftest`, which grades seven synthetic finding sets,
-checks the score and the band for each, and exercises the offline logic that decides a
-finding: a verification failure classified as a chain verdict, the two HSTS reads only
-compared when both succeeded, the cipher string keeping its weak list, and the
-certificate parser on real DER whose validity window has closed. It needs no network,
-so a red build means the arithmetic or a parser broke, not that a host was down.
+The audit now falls through to a static-RSA probe. `uidai.gov.in` is reached and graded **B**, with `NO_FORWARD_SECRECY` (-15) and `NO_HSTS` (-10) — a real finding about a real government site, from a check that had been quietly deleting it.
 
 ## The rubric
 
@@ -86,72 +36,150 @@ so a red build means the arithmetic or a parser broke, not that a host was down.
 | `CERT_EXPIRED` | -40 | certificate expired or not yet valid |
 | `TLS_BELOW_12` | -30 | TLS 1.0 or 1.1 completed a handshake |
 | `WEAK_CIPHER` | -25 | RC4, 3DES, DES, NULL, EXPORT, aNULL, eNULL or MD5 accepted (only when the local OpenSSL can offer one) |
-| `WEAK_KEY` | -20 | RSA key under 2048 bits |
-| `SHA1_SIGNATURE` | -20 | certificate signed with SHA-1 |
-| `NO_FORWARD_SECRECY` | -15 | negotiated suite is not ephemeral |
+| `WEAK_KEY` | -20 | RSA key under 2048 bits, or an EC key under 224 |
+| `SHA1_SIGNATURE` | -20 | leaf certificate signed with SHA-1 |
+| `NO_FORWARD_SECRECY` | -15 | the negotiated suite is not ephemeral |
 | `CERT_EXPIRING` | -10 | under 14 days left |
-| `NO_HSTS` | -10 | no Strict-Transport-Security header on either read |
-| `SHORT_HSTS` | -5 | HSTS max-age under six months |
+| `NO_HSTS` | -10 | no `Strict-Transport-Security` header on either read |
+| `SHORT_HSTS` | -5 | HSTS `max-age` under six months |
 | `HSTS_INCONSISTENT` | -5 | the two reads of the header disagreed |
 
-Grades: A+ 95+, A 85+, B 70+, C 55+, D 40+, F below. Score is `100 - deductions`,
-floored at 0.
+Grades: A+ 95+, A 85+, B 70+, C 55+, D 40+, F below.
 
-## Measured
+```
+$ python3 kavacham.py audit example.org
 
-From `measure.py` on 2026-12-28T17:33:58Z over 24 real public hosts, each audited
-twice with eight hosts in flight (6.4 s wall clock): 23 answered, grades A+ 13 / A 4 /
-B 3 / C 3, 17 findings across 12 hosts, 4 hosts still accept TLS 1.1. Grade and score
-matched on all 24 between the two passes; one host, `paypal.com`, named a different
-finding on the second pass because its edge answers the HSTS read differently per
-connection, which is the reason that check exists. MISP export 30 attributes read back
-8/8. The same numbers with the commands that reproduce them are in [FACTS.md](FACTS.md).
+example.org:443  grade C  score 60/100
+  TLSv1.3 TLS_AES_256_GCM_SHA384 256 bits, cert example.org from SSL Corporation, 56 days left
+  -30  TLS_BELOW_12       TLS 1.0 or 1.1 accepted (accepted TLSv1.1)
+  -10  NO_HSTS            No Strict-Transport-Security header (header absent)
+```
 
-`controls.py` proves the other direction, and it is the part that makes the rest
-believable: every check in the rubric gets an input built to fire it and, where it
-matters, an input built not to. Most of those inputs are local servers this script
-starts itself, with the certificate, the protocol ceiling, the cipher list and the HSTS
-header chosen on purpose, so the answer does not depend on the internet being in the
-mood. 14 of 14 controls pass and 11 of 11 checks are proven in 1.5 s, and CI runs it.
+## Install and use
 
-A check that could not be asked is not a pass. The weak-cipher probe offers only the
-weak suites the local OpenSSL has, and the measurement records how many that was (18
-here, the NULL family). Ubuntu's OpenSSL 3 is built without RC4 and 3DES, so those
-suites are reported as untested rather than as clean.
+```
+git clone https://github.com/Samrudh2006/kavacham
+cd kavacham
+python3 kavacham.py --version
 
-## Caveat worth knowing before you trust a grade
+python3 kavacham.py audit github.com                     # one host
+python3 kavacham.py audit --hosts-file hosts.txt --json --csv out.csv --fail-on A
+python3 kavacham.py rubric                               # the arithmetic, printed
+python3 kavacham.py selftest                             # 30 offline cases
+```
 
-The TLS 1.0/1.1 probe runs at OpenSSL `SECLEVEL=0`, because a default OpenSSL 3
-client will not offer those versions at all. `TLS_BELOW_12` therefore means "this
-server will still complete a handshake at that version with a client that asks",
-not "a modern browser would". That is the condition a downgrade tool exploits, but
-it is a weaker claim than "users are being served TLS 1.1", and the difference
-should be kept in mind when the finding lands in a report.
+Targets are whatever gets pasted: `example.org`, `example.org:8443`, `https://example.org/path` and `[2001:db8::1]:8443` all resolve to a host and a port. `--fail-on A` exits non-zero when a host grades below the floor, so the tool drops into CI as a gate rather than a report.
+
+## How it works
+
+```
+kavacham.py      the auditor: probes, rubric, grading, MISP export, selftest
+server.py        the small public API behind the page's workspace
+measure.py       the 24-host measurement behind the published numbers
+controls.py      one input built to fire each check, and one built not to
+discriminate.py  offers TLS 1.0/1.1/1.2 one version at a time, to show refusals are real
+hsts_reads.py    reads one host's HSTS header several times, to show the spread
+fixtures/        certificates for the local controls: valid, expiring, RSA-1024, SHA-1
+results/         measurement.json, controls.json, misp.json, hsts-reads.json, probe-discrimination.json
+index.html       the page; app.js renders the committed results, workspace.js runs the live audit
+```
+
+Per host the audit opens six connections: the verified handshake, a weak-cipher probe, a legacy probe (TLS 1.0/1.1), a static-RSA probe, and two HSTS header reads. They run in parallel, so a host that blackholes the port costs one timeout rather than five (40 s → 8 s), and the 24-host measurement runs in 6.4 s.
+
+The certificate is parsed from its DER bytes, not from `getpeercert()`, because that returns an empty dict whenever verification is off — which is exactly when the certificate is the thing under suspicion.
+
+## Measured on real hosts
+
+`measure.py`, 2026-12-28T17:33:58Z, 24 public hosts each audited twice, eight hosts in flight, 6.4 s:
+
+| | |
+| --- | --- |
+| hosts that completed a handshake | 23 of 24 (`nic.in` did not) |
+| grades | A+ 13, A 4, B 3, C 3 |
+| findings | 17 across 12 hosts |
+| still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
+| determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
+| MISP export | 34 attributes, read back 8/8 |
+
+Every figure has its reproducing command in [FACTS.md](FACTS.md). `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
+
+## Every check proved on an input built to fire it
+
+A measurement over real hosts cannot tell a working check from a dead one: both print "no finding". That is exactly how three bugs hid in this repo until 2026-12-28 — `CHAIN_INVALID`, `CERT_EXPIRED` and `WEAK_CIPHER` could not fire at all, and the page was publishing their absence as cleanliness.
+
+`controls.py` closes that hole. Most controls are local TLS servers the script starts itself, with the certificate, protocol ceiling, cipher list and HSTS header chosen on purpose, so the answer does not depend on the internet:
+
+| check | input built to fire it | input that must stay quiet |
+| --- | --- | --- |
+| `TLS_BELOW_12` | local server pinned to TLS 1.1 | local server pinned to TLS 1.2, `github.com` |
+| `WEAK_CIPHER` | local server offering only a NULL suite | a local server with modern suites |
+| `NO_FORWARD_SECRECY` | local server offering only static-RSA suites | a local server offering ECDHE |
+| `CERT_EXPIRED` | `expired.badssl.com` (expired 2015) | a 90-day local certificate |
+| `CERT_EXPIRING` | local certificate with 5 days left | a 90-day local certificate |
+| `CHAIN_INVALID` | local self-signed certificate | `github.com` |
+| `WEAK_KEY` | local RSA-1024 certificate | a 90-day local certificate |
+| `SHA1_SIGNATURE` | local certificate signed with SHA-1 | a 90-day local certificate |
+| `NO_HSTS` | local server sending no header | local server sending `max-age=31536000` |
+| `SHORT_HSTS` | local server sending `max-age=100` | local server sending one year |
+| `HSTS_INCONSISTENT` | local server sending the header on one connection and not the next | local server sending one year |
+
+**14 of 14 controls pass, 11 of 11 checks proven, in 1.5 s.** A check with no control that fires is published as unproven with the reason instead of being counted as working.
+
+```
+$ python3 controls.py
+pass  local: server pinned below TLS 1.2                   TLS_BELOW_12
+pass  local: a server that only speaks a NULL cipher       WEAK_CIPHER
+pass  local: static-RSA suite only                         NO_FORWARD_SECRECY
+...
+14/14 controls pass, 11/11 checks proven, 1.5 s
+```
+
+## Tests
+
+| what | command | count |
+| --- | --- | --- |
+| grading arithmetic, HSTS rule, cipher string, target parsing, certificate parser | `python3 kavacham.py selftest` | 30 cases, no network |
+| every check fires on an input built to fire it | `python3 controls.py` | 14 controls, 11 checks |
+| determinism and distribution | `python3 measure.py` | 24 hosts × 2 passes |
+
+CI runs the first two: the offline job on Python 3.9 and 3.12, and the controls job on 3.12 with network.
 
 ## Interop
 
-Findings export as a MISP event: one `hostname` attribute per finding for searching
-by host, one `text` attribute carrying the finding and its detail, tagged
-`kavacham:<CHECK>`. The export is parsed back and structurally checked before the
-count is published.
+Findings export as a MISP event: one `hostname` attribute per finding for searching by host, one `text` attribute carrying the finding and its detail, tagged `kavacham:<CHECK>`. The export is parsed back and structurally checked before its count is published.
 
-Sigma is not emitted. A configuration audit is a point-in-time probe with no log
-line behind it, so a Sigma rule would be a claim the tool cannot support.
+Sigma is not emitted, and that is deliberate: a configuration audit is a point-in-time probe with no log line behind it, so a Sigma rule would be a claim the tool cannot support.
 
-## Layout
+## The public endpoint
+
+`server.py` is what the page's workspace calls. It runs the same `kavacham.audit()` the CLI runs — not a second implementation that would drift — and every response carries the commit it is serving.
 
 ```
-kavacham.py    the auditor: probes, rubric, grading, MISP export
-measure.py     the measurement behind the published numbers
-controls.py    every certificate check, on a host built to be wrong
-discriminate.py  offers TLS 1.0/1.1/1.2 one version at a time, to show refusals are real
-hsts_reads.py  reads one host's HSTS header several times, to show the spread
-results/       measurement.json, misp.json, misp-event.json, hsts-reads.json,
-               probe-discrimination.json (the page reads these)
-index.html     the page
-app.js         renders every figure from results/
-FACTS.md       the numbers with reproducing commands
+GET /health                      -> {"ok": true, "serving_commit": "..."}
+GET /audit?host=example.org      -> the full result, with the rubric and the commit
 ```
+
+It is a public endpoint that opens outbound connections, so it is fenced:
+
+- port 443 only, hostnames only (no IP literals)
+- the name is resolved first and refused if it points at a private, loopback, link-local or reserved address
+- 6 audits a minute and 60 an hour per client, 4 concurrent
+- the submitted host is never written to a log line
+
+## Limits, stated rather than hidden
+
+- **TLS 1.0/1.1 is probed at `SECLEVEL=0`.** `TLS_BELOW_12` means "this server will still complete a handshake at that version with a client that asks", not "a modern browser would be served TLS 1.1". That is the condition a downgrade tool exploits, and it is a weaker claim than the headline suggests.
+- **`SHA1_SIGNATURE` reads the leaf only.** A SHA-1 *intermediate* (`sha1-intermediate.badssl.com`) lands as `CHAIN_INVALID`.
+- **`WEAK_CIPHER` depends on the local OpenSSL.** Ubuntu's OpenSSL 3 is built without RC4 and 3DES, so on that interpreter those suites are untested, not clean; the controls prove the check fires against a NULL-only server.
+- **The free instance sleeps.** The first request after a quiet period can take up to a minute while the service wakes. The page says so before you type.
+- **One port.** 443, unless you pass `host:port` on the CLI.
+
+## What next
+
+- A control for `CERT_EXPIRED` that runs locally, so the expired case does not depend on badssl being up.
+- Inspect the intermediate chain, so `SHA1_SIGNATURE` can name a SHA-1 intermediate instead of falling back to `CHAIN_INVALID`.
+- A second HSTS read pair on hosts that look inconsistent, to separate "edge disagrees with itself" from "one read failed".
+- Per-check fire rates over time, so a check that stops firing on real hosts is visible as a regression rather than as a clean internet.
 
 ## Licence
 
