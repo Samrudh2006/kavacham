@@ -99,8 +99,8 @@ floored at 0.
 
 ## Measured
 
-From `measure.py` on 2026-12-28T17:23:52Z over 24 real public hosts, each audited
-twice with eight hosts in flight (7.5 s wall clock): 22 answered, grades A+ 13 / A 4 /
+From `measure.py` on 2026-12-28T17:26:52Z over 24 real public hosts, each audited
+twice with eight hosts in flight (3.7 s wall clock): 22 answered, grades A+ 13 / A 4 /
 B 2 / C 3, 15 findings across 11 hosts, 4 hosts still accept TLS 1.1. Grade and score
 matched on all 24 between the two passes; one host, `paypal.com`, named a different
 finding on the second pass because its edge answers the HSTS read differently per

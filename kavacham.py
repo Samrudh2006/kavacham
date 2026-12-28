@@ -27,6 +27,7 @@ import ssl
 import sys
 import time
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
@@ -341,6 +342,29 @@ def weak_suites_offered():
     return sum(1 for c in ctx.get_ciphers() if any(m in c["name"].upper() for m in WEAK_MARKERS))
 
 
+def normalize_target(target):
+    """Accept what people paste: a URL, a host, host:port, or an IPv6 literal."""
+    text = (target or "").strip()
+    if "://" in text:
+        text = text.split("://", 1)[1]
+    text = text.split("/", 1)[0]
+    text = text.split("@")[-1].rstrip(".")
+    port = 443
+    if text.startswith("["):
+        host, _, rest = text[1:].partition("]")
+        if rest.startswith(":") and rest[1:].isdigit():
+            port = int(rest[1:])
+    elif text.count(":") == 1:
+        host, _, maybe_port = text.partition(":")
+        if maybe_port.isdigit():
+            port = int(maybe_port)
+        else:
+            host = text
+    else:
+        host = text
+    return host.lower(), port
+
+
 def audit(host, port=443, timeout=8):
     findings = []
     result = {
@@ -349,8 +373,18 @@ def audit(host, port=443, timeout=8):
         "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
-    # 1. the handshake a normal client makes, with the trust store switched on
-    ok, info, error = tls_connect(host, port, timeout)
+    # the three handshakes are independent, so a host that blackholes the port
+    # costs one timeout, not three
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(tls_connect, host, port, timeout)
+        weak_f = pool.submit(tls_connect, host, port, timeout,
+                             ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0)
+        legacy_f = pool.submit(tls_connect, host, port, timeout,
+                               ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0)
+        # 1. the handshake a normal client makes, with the trust store switched on
+        ok, info, error = first.result()
+        weak_ok, weak_info, weak_err = weak_f.result()
+        legacy_ok, legacy_info, legacy_err = legacy_f.result()
     verify_class = None
     if ok:
         result["chain_valid"] = True
@@ -366,27 +400,11 @@ def audit(host, port=443, timeout=8):
             if ok2:
                 ok, info = True, info2
 
-    # 2. a weak cipher only counts if the server actually negotiated one, so
-    # the probe offers the weak list and nothing else
-    weak_ok, weak_info, weak_err = tls_connect(
-        host, port, timeout,
-        minimum=ssl.TLSVersion.TLSv1,
-        maximum=ssl.TLSVersion.TLSv1_2,
-        ciphers=WEAK_CIPHERS,
-        seclevel=0,
-    )
+    # 2. a weak cipher only counts if the server actually negotiated one: the
+    # weak probe offers the weak list and nothing else
     weak_cipher = (weak_info.get("cipher") or "")
-    weak_markers = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
-    weak_accepted = bool(weak_ok) and any(m in weak_cipher.upper() for m in weak_markers)
-
+    weak_accepted = bool(weak_ok) and any(m in weak_cipher.upper() for m in WEAK_MARKERS)
     # TLS 1.0 and 1.1 are probed as a ceiling, not as a minimum
-    legacy_ok, legacy_info, legacy_err = tls_connect(
-        host, port, timeout,
-        minimum=ssl.TLSVersion.TLSv1,
-        maximum=ssl.TLSVersion.TLSv1_1,
-        ciphers="ALL",
-        seclevel=0,
-    )
     legacy_version = (legacy_info.get("version") or "")
 
     # 3. a host that only speaks a weak or legacy configuration is not
@@ -419,11 +437,15 @@ def audit(host, port=443, timeout=8):
     result["legacy_version"] = legacy_version if result["tls10_11_accepted"] else None
     result["legacy_probe"] = legacy_err if not legacy_ok else legacy_version
 
-    headers, header_error = fetch_headers(host, port, timeout)
-    # A second read, because a load-balanced host can answer with different
-    # headers on consecutive connections. paypal.com did exactly that on
-    # 2026-12-27, which is why this check exists.
-    headers2, header_error2 = fetch_headers(host, port, timeout)
+    # Two reads, because a load-balanced host can answer with different headers
+    # on consecutive connections. paypal.com did exactly that on 2026-12-27,
+    # which is why this check exists. They run at the same time but on separate
+    # connections, so neither read sees the other's socket.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        h1 = pool.submit(fetch_headers, host, port, timeout)
+        h2 = pool.submit(fetch_headers, host, port, timeout)
+        headers, header_error = h1.result()
+        headers2, header_error2 = h2.result()
     both_reads_ok = header_error is None and header_error2 is None
     result["headers"] = {k: headers.get(k, "") for k in STANDARD_HEADERS}
     result["header_error"] = header_error
@@ -679,6 +701,13 @@ def cmd_selftest(args):
     check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
     check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
 
+    # a target is whatever was pasted into the shell
+    check("target: a pasted URL", normalize_target("https://example.org/path?x=1"), ("example.org", 443))
+    check("target: host and port", normalize_target("example.org:8443"), ("example.org", 8443))
+    check("target: capitals and a trailing dot", normalize_target("EXAMPLE.ORG."), ("example.org", 443))
+    check("target: an IPv6 literal with a port", normalize_target("[2001:db8::1]:8443"), ("2001:db8::1", 8443))
+    check("target: nothing", normalize_target(""), ("", 443))
+
     # the cipher string has to keep the weak list and the security level in one
     check("cipher spec keeps the weak list", build_cipher_spec("RC4:3DES", 0), "RC4:3DES:@SECLEVEL=0")
     check("cipher spec does not double the security level", build_cipher_spec("ALL:@SECLEVEL=0", 0), "ALL:@SECLEVEL=0")
@@ -740,8 +769,11 @@ def cmd_audit(args):
         return 2
     results = []
     for target in targets:
-        host, _, port = target.partition(":")
-        results.append(audit(host, int(port) if port else 443, args.timeout))
+        host, port = normalize_target(target)
+        if not host:
+            sys.stderr.write(f"kavacham: cannot read a host out of {target!r}\n")
+            return 2
+        results.append(audit(host, port, args.timeout))
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             json.dump({"tool": f"kavacham {VERSION}", "results": results}, fh, indent=2)

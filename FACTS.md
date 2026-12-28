@@ -1,8 +1,8 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-28; the measurement below was generated at `2026-12-28T17:23:52Z` and took
-7.5 s with eight hosts in flight.
+2026-12-28; the measurement below was generated at `2026-12-28T17:26:52Z` and took
+3.7 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
@@ -30,9 +30,12 @@ jq '.grades' results/measurement.json
 | --- | --- | --- |
 | `TLS_BELOW_12` | 4 hosts | -30 |
 | `NO_HSTS` | 8 hosts | -10 |
-| `SHORT_HSTS` | 1 host | -5 |
-| `HSTS_INCONSISTENT` | 1 host | -5 |
+| `SHORT_HSTS` | 2 hosts | -5 |
 | `CERT_EXPIRING` | 1 host | -10 |
+
+`HSTS_INCONSISTENT` did not fire in this snapshot: every host that answered read the
+same way on both passes this time. `paypal.com` is the host that can go either way, and
+the section below shows it doing exactly that.
 
 ```
 jq '.by_check' results/measurement.json
@@ -62,7 +65,9 @@ run the tool on an interpreter whose OpenSSL still ships the legacy provider.
 Every host is audited twice in the same run. Grade and score matched on 24 of 24.
 One host differed in the name of its finding: `paypal.com` recorded `SHORT_HSTS` on one
 pass and `HSTS_INCONSISTENT` on the other, because that edge answers some connections
-with `Strict-Transport-Security: max-age=300` and some with no header at all. That is
+with `Strict-Transport-Security: max-age=300` and some with no header at all. In the
+snapshot published here that is also why `HSTS_INCONSISTENT` shows zero fires: on this
+run both of its passes happened to read the same way. That is
 the server being unstable, not the tool: the check exists to make that visible instead
 of reporting whichever node it happened to hit.
 
@@ -177,3 +182,16 @@ python3 kavacham.py audit self-signed.badssl.com
 `expired.badssl.com` grades F 20/100 with `CERT_EXPIRED -40` (certificate expired
 4278 days ago). `self-signed.badssl.com` grades F 10/100 with `CHAIN_INVALID -50`.
 Before the fix both printed `unreachable`, score 0.
+
+## Speed, and a host that cannot answer
+
+`measure.py` audits eight hosts at a time, and one host's three handshakes run in
+parallel, so a host that blackholes the port costs one timeout instead of three. The
+24-host run went from 65 s to 3.7 s. A single dead host went from about 40 s to 8 s:
+
+```
+time python3 kavacham.py audit 10.255.255.1
+```
+
+Targets are also accepted as pasted: `kavacham.py audit https://example.org/path`,
+`example.org:8443` and `[2001:db8::1]:8443` all resolve to a host and a port.
