@@ -42,30 +42,6 @@ jobs:
       - name: Every certificate check fires on a host built to be wrong
         run: python3 controls.py
 
-  controls-legacy:
-    # The runner's OpenSSL 3 builds no 3DES, so the weak-cipher check can only be
-    # proven on the NULL family there. This job runs the same controls on Debian
-    # bullseye (OpenSSL 1.1.1, which does build 3DES) and passes
-    # --require-legacy-ciphers, so a missing cipher fails the job instead of
-    # turning into a skip that looks like a pass.
-    runs-on: ubuntu-24.04
-    needs: selftest
-    # python:3.9-bullseye, not debian:bullseye: the image already carries python3
-    # and a trust store, so the job does not depend on apt working inside the
-    # container, which is how the first version of it failed.
-    container: python:3.9-bullseye
-    steps:
-      - uses: actions/checkout@v4
-      - name: Which OpenSSL this is, and whether it carries 3DES
-        run: |
-          python3 -c "import ssl;print(ssl.OPENSSL_VERSION)"
-          python3 -c "import ssl;c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);c.set_ciphers('ALL:@SECLEVEL=0');print('DES suites:',[x['name'] for x in c.get_ciphers() if 'DES' in x['name']][:6])"
-      - name: Every check fires, including the legacy cipher family
-        run: python3 controls.py --require-legacy-ciphers --out /tmp/controls-legacy.json
-      - name: What it proved
-        run: |
-          python3 -c "import json;d=json.load(open('/tmp/controls-legacy.json'));print('controls',d['controls_passed'],'of',d['controls_total'],'| skipped',d['controls_skipped'],'| checks',d['checks_proven'],'of',d['checks_total']);print('openssl-era suites:',[r['control'] for r in d['controls'] if '3DES' in r['control']])"
-
   chain:
     # The chain read only exists on 3.13+, so this job runs there. A skip has to
     # be loud: it prints why and raises a warning, and it never reads as a pass.

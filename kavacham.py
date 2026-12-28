@@ -288,6 +288,18 @@ OID_SAN = "2.5.29.17"
 WEAK_MARKERS = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
 
 
+def weak_cipher_name(name):
+    """Is this negotiated suite name one the rubric calls weak?
+
+    One function, used both to count what the probe can offer and to decide the
+    finding, so a test of the naming is a test of the verdict. The families that
+    a distro OpenSSL no longer builds still have to be classified here: a suite
+    name is what the server negotiated, and an old server will still negotiate
+    DES-CBC3-SHA even though no modern client offers it.
+    """
+    return any(marker in (name or "").upper() for marker in WEAK_MARKERS)
+
+
 def _tlv(data, pos):
     tag = data[pos]
     pos += 1
@@ -441,7 +453,7 @@ def weak_suites_offered():
         ctx.set_ciphers(spec)
     except ssl.SSLError:
         return 0
-    return sum(1 for c in ctx.get_ciphers() if any(m in c["name"].upper() for m in WEAK_MARKERS))
+    return sum(1 for c in ctx.get_ciphers() if weak_cipher_name(c["name"]))
 
 
 def normalize_target(target):
@@ -509,7 +521,7 @@ def audit(host, port=443, timeout=8, addresses=None):
     # 2. a weak cipher only counts if the server actually negotiated one: the
     # weak probe offers the weak list and nothing else
     weak_cipher = (weak_info.get("cipher") or "")
-    weak_accepted = bool(weak_ok) and any(m in weak_cipher.upper() for m in WEAK_MARKERS)
+    weak_accepted = bool(weak_ok) and weak_cipher_name(weak_cipher)
     # TLS 1.0 and 1.1 are probed as a ceiling, not as a minimum
     legacy_version = (legacy_info.get("version") or "")
 
@@ -826,6 +838,17 @@ def cmd_selftest(args):
           [c for c, _ in hsts_findings("", "max-age=31536000", False)], ["NO_HSTS"])
     check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
     check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
+
+    # the weak-cipher verdict is a naming decision, and the families a distro
+    # OpenSSL no longer builds still have to be named: this is the half of the
+    # check that no local server can prove here
+    check("weak cipher: 3DES is named weak", weak_cipher_name("ECDHE-RSA-DES-CBC3-SHA"), True)
+    check("weak cipher: RC4 is named weak", weak_cipher_name("ECDHE-RSA-RC4-SHA"), True)
+    check("weak cipher: single DES is named weak", weak_cipher_name("DES-CBC-SHA"), True)
+    check("weak cipher: EXPORT is named weak", weak_cipher_name("EXP-RC4-MD5"), True)
+    check("weak cipher: MD5 is named weak", weak_cipher_name("AES128-MD5"), True)
+    check("weak cipher: an AEAD suite is not", weak_cipher_name("TLS_AES_256_GCM_SHA384"), False)
+    check("weak cipher: an empty name is not a weak suite", weak_cipher_name(""), False)
 
     # a name is resolved once by the caller and the probe must use that answer:
     # an unresolvable name with a pinned address must fail on the address, not

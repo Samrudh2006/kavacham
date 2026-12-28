@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T23:35:32Z",
+  "generated": "2026-12-28T23:37:52Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -9,7 +9,7 @@
   "controls_skipped": 1,
   "checks_proven": 11,
   "checks_total": 11,
-  "elapsed_s": 1.5,
+  "elapsed_s": 2.6,
   "checks": {
     "TLS_BELOW_12": {
       "proven": true,
@@ -129,7 +129,7 @@
   "controls": [
     {
       "control": "local: server pinned below TLS 1.2",
-      "target": "127.0.0.1:39845",
+      "target": "127.0.0.1:43109",
       "expected_to_fire": [
         "TLS_BELOW_12"
       ],
@@ -146,7 +146,7 @@
     },
     {
       "control": "local: server pinned at TLS 1.2",
-      "target": "127.0.0.1:46515",
+      "target": "127.0.0.1:37691",
       "expected_to_fire": [],
       "must_stay_quiet": [
         "TLS_BELOW_12"
@@ -163,7 +163,7 @@
     },
     {
       "control": "local: no HSTS header",
-      "target": "127.0.0.1:40893",
+      "target": "127.0.0.1:45121",
       "expected_to_fire": [
         "NO_HSTS"
       ],
@@ -180,7 +180,7 @@
     },
     {
       "control": "local: HSTS max-age=100",
-      "target": "127.0.0.1:45403",
+      "target": "127.0.0.1:42553",
       "expected_to_fire": [
         "SHORT_HSTS"
       ],
@@ -197,7 +197,7 @@
     },
     {
       "control": "local: HSTS header on one connection and not the next",
-      "target": "127.0.0.1:37003",
+      "target": "127.0.0.1:33201",
       "expected_to_fire": [
         "HSTS_INCONSISTENT"
       ],
@@ -214,7 +214,7 @@
     },
     {
       "control": "local: HSTS max-age one year",
-      "target": "127.0.0.1:43921",
+      "target": "127.0.0.1:38891",
       "expected_to_fire": [],
       "must_stay_quiet": [
         "NO_HSTS",
@@ -232,7 +232,7 @@
     },
     {
       "control": "local: RSA-1024 certificate",
-      "target": "127.0.0.1:36857",
+      "target": "127.0.0.1:44241",
       "expected_to_fire": [
         "WEAK_KEY"
       ],
@@ -250,7 +250,7 @@
     },
     {
       "control": "local: certificate expiring in five days",
-      "target": "127.0.0.1:41033",
+      "target": "127.0.0.1:40105",
       "expected_to_fire": [
         "CERT_EXPIRING"
       ],
@@ -268,7 +268,7 @@
     },
     {
       "control": "local: SHA-1 signed leaf",
-      "target": "127.0.0.1:37241",
+      "target": "127.0.0.1:36449",
       "expected_to_fire": [
         "SHA1_SIGNATURE"
       ],
@@ -286,7 +286,7 @@
     },
     {
       "control": "local: static-RSA suite only",
-      "target": "127.0.0.1:39837",
+      "target": "127.0.0.1:34717",
       "expected_to_fire": [
         "NO_FORWARD_SECRECY"
       ],
@@ -303,7 +303,7 @@
     },
     {
       "control": "local: a server that only speaks a NULL cipher",
-      "target": "127.0.0.1:37821",
+      "target": "127.0.0.1:38011",
       "expected_to_fire": [
         "WEAK_CIPHER"
       ],
@@ -320,7 +320,7 @@
     },
     {
       "control": "local: a 90-day self-signed certificate",
-      "target": "127.0.0.1:43123",
+      "target": "127.0.0.1:45059",
       "expected_to_fire": [
         "CHAIN_INVALID"
       ],
@@ -341,7 +341,7 @@
     },
     {
       "control": "local: certificate that expired in 2015",
-      "target": "127.0.0.1:42339",
+      "target": "127.0.0.1:42689",
       "expected_to_fire": [
         "CERT_EXPIRED"
       ],

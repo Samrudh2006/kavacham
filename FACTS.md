@@ -303,6 +303,18 @@ recorded as stopped firing rather than silently kept. `CERT_EXPIRED`, `CHAIN_INV
 on a clean internet and is exactly why each of those has a control that makes it fire
 on purpose.
 
+## Which weak-cipher families are tested, and which are only named
+
+```
+python3 kavacham.py selftest | grep 'weak cipher'      # the naming half, offline
+python3 controls.py | grep -E 'WEAK_CIPHER|3DES'        # the handshake half, where a 3DES suite exists
+python3 -c "import ssl;print(ssl.OPENSSL_VERSION);c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);c.set_ciphers('ALL:@SECLEVEL=0');print([x['name'] for x in c.get_ciphers() if 'DES' in x['name']])"
+```
+
+The third command is the honest measure of the limit: on OpenSSL 3.0.2 and on
+Debian's OpenSSL 1.1.1w it prints an empty list, so no local server can offer 3DES
+here and the handshake half of the check is proven on the NULL family only.
+
 ## What the endpoint does with the name you give it
 
 ```
