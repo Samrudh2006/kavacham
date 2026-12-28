@@ -119,7 +119,8 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
                     "cert": ss.getpeercert(),
                     "der": der,
                     "der_len": len(der),
-                    "chain": peer_chain(ss),
+                    "chain": peer_chain(ss)[0],
+                    "chain_note": peer_chain(ss)[1],
                 }
                 return True, info, None
     except ssl.SSLCertVerificationError as exc:
@@ -163,22 +164,27 @@ def peer_chain(ss):
     Empty on an interpreter that does not expose them (get_unverified_chain
     arrived in Python 3.13). An empty list means "this runtime cannot see the
     chain", which is reported as such rather than read as "there is no chain".
+    The reason travels back with it so a runtime that half-supports this is
+    diagnosable instead of silently leaf-only.
     """
     getter = getattr(ss, "get_unverified_chain", None)
     if getter is None:
-        return []
+        return [], "this interpreter has no get_unverified_chain"
     try:
         certs = getter() or []
-    except Exception:  # noqa: BLE001 - a runtime that will not answer is not a crash
-        return []
-    out = []
+    except Exception as exc:  # noqa: BLE001 - a runtime that will not answer is not a crash
+        return [], f"get_unverified_chain raised {type(exc).__name__}: {exc}"
+    if not certs:
+        return [], "the runtime returned no chain"
+    out, note = [], None
     for cert in certs:
         try:
             encoding = getattr(getattr(ssl, "_ssl", ssl), "ENCODING_DER", 2)
             out.append(cert.public_bytes(encoding))
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            note = f"public_bytes raised {type(exc).__name__}: {exc}"
             continue
-    return out
+    return out, note
 
 
 def classify_verify(error):
@@ -474,6 +480,7 @@ def audit(host, port=443, timeout=8):
     result["key"] = {"key_type": facts["key_type"], "key_bits": facts["key_bits"], "sig_alg": facts["sig_alg"]}
     result["chain_links"] = max(0, len(info.get("chain") or []) - 1)
     result["chain_visible"] = bool(info.get("chain"))
+    result["chain_note"] = info.get("chain_note")
     result["weak_suites_offered"] = weak_suites_offered()
     result["weak_cipher_tested"] = result["weak_suites_offered"] > 0
 
