@@ -106,6 +106,22 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):  # the submitted host is never written to a log
         pass
 
+    def _client_key(self) -> str:
+        """Who to rate limit.
+
+        Behind Render's proxy every connection comes from the same internal
+        address, so keying on client_address would put every visitor in one
+        bucket: the sixth audit of the minute by anyone would lock out
+        everybody. The forwarded address is the visitor; it is only trusted
+        because this process is meant to sit behind that proxy, which
+        KAVACHAM_BEHIND_PROXY=0 turns off for a direct run.
+        """
+        if os.environ.get("KAVACHAM_BEHIND_PROXY", "1") == "1":
+            forwarded = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+            if forwarded:
+                return forwarded
+        return self.client_address[0]
+
     def _send(self, code: int, body: dict):
         payload = json.dumps(body, indent=1).encode()
         self.send_response(code)
@@ -154,7 +170,7 @@ class Handler(BaseHTTPRequestHandler):
         host, problem = check_host(raw_host)
         if problem:
             return self._send(400, {"error": problem, "serving_commit": COMMIT})
-        reason = rate_limited(self.client_address[0])
+        reason = rate_limited(self._client_key())
         if reason:
             return self._send(429, {"error": f"rate limited: {reason}", "serving_commit": COMMIT})
         blocked = resolve_public(host)
