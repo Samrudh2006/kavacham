@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""controls.py - each rubric check, proved on a host built to be wrong.
+"""controls.py - the contract for every check: one input built to fire it, one
+built not to.
 
-The measurement in measure.py says what real hosts look like. This says whether
-a check can fire at all: badssl.com serves hosts with a known, deliberate
-defect, so a check that stays silent there is broken, and the run says so. Two
-hosts are the other direction: a check that fires on them is a false positive.
+A measurement over real hosts cannot tell a working check from a dead one: both
+print "no finding". So each check in the rubric gets a control whose answer is
+known before it runs. Most controls are local servers started here, with the
+certificate, the protocol ceiling, the cipher list and the HSTS header chosen on
+purpose, so the answer does not depend on the internet being in the mood. The
+badssl hosts stay as the real-world layer.
+
+A check with no control that fires is published as unproven, with the reason,
+instead of being counted as working.
 
     python3 controls.py [--out results/controls.json]
 """
@@ -14,27 +20,132 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import ssl
 import sys
+import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kavacham  # noqa: E402
 
-# (host, checks that must fire, why this host exists)
-CONTROLS = [
-    ("expired.badssl.com", ["CERT_EXPIRED"], "certificate expired in 2015"),
-    ("self-signed.badssl.com", ["CHAIN_INVALID"], "chain signed by itself"),
-    ("untrusted-root.badssl.com", ["CHAIN_INVALID"], "chain to a root no trust store has"),
-    ("wrong.host.badssl.com", ["CHAIN_INVALID"], "certificate issued for another name"),
-    ("incomplete-chain.badssl.com", ["CHAIN_INVALID"], "server sends no intermediate"),
-    ("sha1.badssl.com", ["SHA1_SIGNATURE"], "leaf signed with SHA-1"),
-    ("sha256.badssl.com", [], "a good SHA-256 chain: no certificate finding may fire"),
-    ("github.com", [], "a host that grades A+: nothing may fire"),
-]
+FIXTURES = os.path.join(HERE, "fixtures")
 
-CERT_CHECKS = {"CERT_EXPIRED", "CERT_EXPIRING", "CHAIN_INVALID", "SHA1_SIGNATURE", "WEAK_KEY"}
+CERT_CHECKS = ["CERT_EXPIRED", "CERT_EXPIRING", "CHAIN_INVALID", "SHA1_SIGNATURE", "WEAK_KEY"]
+HSTS_CHECKS = ["NO_HSTS", "SHORT_HSTS", "HSTS_INCONSISTENT"]
+
+
+class Handler(BaseHTTPRequestHandler):
+    """Answers one GET, with the HSTS header the server was told to send."""
+
+    protocol_version = "HTTP/1.1"
+
+    def do_GET(self):  # noqa: N802 - BaseHTTPRequestHandler's name
+        mode = self.server.hsts_mode
+        header = None
+        if mode == "good":
+            header = "max-age=31536000; includeSubDomains"
+        elif mode == "short":
+            header = "max-age=100"
+        elif mode == "alternate":
+            with self.server.counter_lock:
+                self.server.counter += 1
+                first = self.server.counter % 2 == 1
+            header = "max-age=31536000" if first else None
+        body = b"ok"
+        self.send_response(200)
+        if header:
+            self.send_header("Strict-Transport-Security", header)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+class ControlServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # a control exists to be probed with handshakes that fail on purpose
+        pass
+
+
+def serve(cert="valid", minimum=None, maximum=None, hsts="absent", ciphers=None, seclevel=None):
+    """A local TLS server whose answer is chosen here, not by the internet."""
+    server = ControlServer(("127.0.0.1", 0), Handler)
+    server.hsts_mode = hsts
+    server.counter = 0
+    server.counter_lock = threading.Lock()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    # a 1024-bit control key is refused at the default security level, which is
+    # the point of that control, so the server is allowed to hold it
+    context.set_ciphers("DEFAULT:@SECLEVEL=0")
+    context.load_cert_chain(os.path.join(FIXTURES, cert + ".pem"), os.path.join(FIXTURES, cert + ".key"))
+    if minimum is not None:
+        context.minimum_version = minimum
+    if maximum is not None:
+        context.maximum_version = maximum
+    spec = kavacham.build_cipher_spec(ciphers, seclevel)
+    if spec:
+        context.set_ciphers(spec)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+TLSv1 = ssl.TLSVersion.TLSv1
+TLSv1_1 = ssl.TLSVersion.TLSv1_1
+TLSv1_2 = ssl.TLSVersion.TLSv1_2
+
+# label, how to make the target, checks that must fire, checks that must stay quiet
+CASES = [
+    ("local: server pinned below TLS 1.2",
+     ("local", dict(minimum=TLSv1, maximum=TLSv1_1, seclevel=0)),
+     ["TLS_BELOW_12"], []),
+    ("local: server pinned at TLS 1.2",
+     ("local", dict(minimum=TLSv1_2)),
+     [], ["TLS_BELOW_12"]),
+    ("local: no HSTS header",
+     ("local", dict(hsts="absent")),
+     ["NO_HSTS"], []),
+    ("local: HSTS max-age=100",
+     ("local", dict(hsts="short")),
+     ["SHORT_HSTS"], []),
+    ("local: HSTS header on one connection and not the next",
+     ("local", dict(hsts="alternate")),
+     ["HSTS_INCONSISTENT"], []),
+    ("local: HSTS max-age one year",
+     ("local", dict(hsts="good")),
+     [], HSTS_CHECKS),
+    ("local: RSA-1024 certificate",
+     ("local", dict(cert="weakkey")),
+     ["WEAK_KEY"], []),
+    ("local: certificate expiring in five days",
+     ("local", dict(cert="expiring")),
+     ["CERT_EXPIRING"], []),
+    ("local: SHA-1 signed leaf",
+     ("local", dict(cert="sha1")),
+     ["SHA1_SIGNATURE"], []),
+    ("local: static-RSA suite only",
+     ("local", dict(ciphers="AES128-SHA", seclevel=0, maximum=TLSv1_2)),
+     ["NO_FORWARD_SECRECY"], []),
+    ("local: a server that only speaks a NULL cipher",
+     ("local", dict(ciphers="NULL", seclevel=0, maximum=TLSv1_2)),
+     ["WEAK_CIPHER"], []),
+    ("local: a 90-day self-signed certificate",
+     ("local", dict(cert="valid", hsts="good")),
+     ["CHAIN_INVALID"], ["CERT_EXPIRED", "CERT_EXPIRING", "SHA1_SIGNATURE", "WEAK_KEY"]),
+    ("badssl: certificate expired in 2015",
+     ("remote", "expired.badssl.com"),
+     ["CERT_EXPIRED"], []),
+    ("github.com: a host that grades A+",
+     ("remote", "github.com"),
+     [], CERT_CHECKS + ["TLS_BELOW_12"] + HSTS_CHECKS),
+]
 
 
 def main():
@@ -44,46 +155,67 @@ def main():
     args = ap.parse_args()
 
     started = time.time()
-
-    def run_one(host):
-        return host, kavacham.audit(host, 443, args.timeout)
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        results = dict(pool.map(run_one, [h for h, _, _ in CONTROLS]))
-
     rows = []
-    for host, expected, why in CONTROLS:
-        result = results[host]
-        fired = {f["check"] for f in result.get("findings", [])}
-        if expected:
-            ok = set(expected) <= fired
-            detail = "fired " + ", ".join(sorted(set(expected) & fired)) if ok else "did not fire"
-        else:
-            # nothing expected: any certificate finding here is a false positive
-            noise = sorted(fired & CERT_CHECKS)
-            ok = not noise
-            detail = "nothing fired" if ok else "fired " + ", ".join(noise)
-        rows.append({
-            "host": host,
-            "why": why,
-            "reachable": result.get("reachable"),
-            "grade": result.get("grade"),
-            "score": result.get("score"),
-            "expected": expected,
-            "fired": sorted(fired),
-            "pass": bool(ok),
-            "detail": detail,
-        })
+    servers = []
+    try:
+        for label, how, must_fire, must_not in CASES:
+            if how[0] == "local":
+                server = serve(**how[1])
+                servers.append(server)
+                host, port = "127.0.0.1", server.server_address[1]
+            else:
+                host, port = how[1], 443
+            result = kavacham.audit(host, port, args.timeout)
+            fired = {f["check"] for f in result.get("findings", [])}
+            missing = [c for c in must_fire if c not in fired]
+            noise = [c for c in must_not if c in fired]
+            rows.append({
+                "control": label,
+                "target": f"{host}:{port}",
+                "expected_to_fire": must_fire,
+                "must_stay_quiet": must_not,
+                "fired": sorted(fired),
+                "grade": result.get("grade"),
+                "score": result.get("score"),
+                "pass": not missing and not noise,
+                "missing": missing,
+                "false_positives": noise,
+            })
+    finally:
+        for server in servers:
+            server.shutdown()
+            server.server_close()
 
+    checks = {}
+    for check in kavacham.RUBRIC:
+        fired_on = [r["control"] for r in rows if check in r["expected_to_fire"] and check in r["fired"]]
+        quiet_on = [r["control"] for r in rows if check in r["must_stay_quiet"] and check not in r["fired"]]
+        if not fired_on:
+            reason = "no control on this build makes it fire"
+            if check == "WEAK_CIPHER":
+                reason += f" (this OpenSSL can offer {kavacham.weak_suites_offered()} weak suites)"
+            checks[check] = {"proven": False, "reason": reason, "fired_on": [], "quiet_on": quiet_on}
+        else:
+            checks[check] = {
+                "proven": True,
+                "reason": f"fires on {len(fired_on)} control(s)" + (f", quiet on {len(quiet_on)}" if quiet_on else ""),
+                "fired_on": fired_on,
+                "quiet_on": quiet_on,
+            }
+
+    proven = sum(1 for c in checks.values() if c["proven"])
     passed = sum(1 for r in rows if r["pass"])
     out = {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tool": {"name": "kavacham", "version": kavacham.VERSION},
-        "passed": passed,
-        "total": len(rows),
+        "controls_passed": passed,
+        "controls_total": len(rows),
+        "checks_proven": proven,
+        "checks_total": len(checks),
         "elapsed_s": round(time.time() - started, 1),
+        "checks": checks,
         "controls": rows,
-        "note": "SHA1_SIGNATURE reads the leaf certificate only. A SHA-1 intermediate is not inspected, which is why sha1-intermediate.badssl.com reports CHAIN_INVALID rather than SHA1_SIGNATURE.",
+        "note": "local controls are servers started by this script with a chosen certificate, protocol ceiling, cipher list and HSTS header; badssl and github.com are the real-world layer",
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
@@ -91,8 +223,12 @@ def main():
         fh.write("\n")
 
     for r in rows:
-        print(("pass  " if r["pass"] else "FAIL  ") + f"{r['host']:<30} {r['detail']}")
-    print(f"{passed}/{len(rows)} controls pass, {out['elapsed_s']} s")
+        state = "pass  " if r["pass"] else "FAIL  "
+        detail = ", ".join(r["fired"]) or "nothing fired"
+        print(f"{state}{r['control']:<52} {detail}")
+    for check, info in checks.items():
+        print(("proven    " if info["proven"] else "UNPROVEN  ") + f"{check:<20} {info['reason']}")
+    print(f"{passed}/{len(rows)} controls pass, {proven}/{len(checks)} checks proven, {out['elapsed_s']} s")
     return 0 if passed == len(rows) else 1
 
 

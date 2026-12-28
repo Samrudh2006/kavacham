@@ -129,11 +129,21 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
         return False, {}, f"connection error: {exc}"
 
 
-def fetch_headers(host, port, timeout):
-    """One HTTPS GET, headers only, to see what the server sends."""
+def fetch_headers(host, port, timeout, insecure=False):
+    """One HTTPS GET, headers only, to see what the server sends.
+
+    The header read does not verify the chain on purpose: the chain verdict is
+    decided by the handshake, and a host with an expired or self-signed
+    certificate still sends (or omits) an HSTS header. Reading it through a
+    verifying context would turn "this certificate is bad" into a false
+    NO_HSTS.
+    """
     import http.client
 
     ctx = ssl.create_default_context()
+    if insecure:
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
     try:
         conn = http.client.HTTPSConnection(host, port, timeout=timeout, context=ctx)
         conn.request("GET", "/", headers={"User-Agent": "kavacham/1.0"})
@@ -375,16 +385,20 @@ def audit(host, port=443, timeout=8):
 
     # the three handshakes are independent, so a host that blackholes the port
     # costs one timeout, not three
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         first = pool.submit(tls_connect, host, port, timeout)
         weak_f = pool.submit(tls_connect, host, port, timeout,
                              ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0)
         legacy_f = pool.submit(tls_connect, host, port, timeout,
                                ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0)
+        static_f = pool.submit(tls_connect, host, port, timeout,
+                               ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_2,
+                               "AES128-SHA:AES256-SHA", 0)
         # 1. the handshake a normal client makes, with the trust store switched on
         ok, info, error = first.result()
         weak_ok, weak_info, weak_err = weak_f.result()
         legacy_ok, legacy_info, legacy_err = legacy_f.result()
+        static_ok, static_info, static_err = static_f.result()
     verify_class = None
     if ok:
         result["chain_valid"] = True
@@ -412,6 +426,12 @@ def audit(host, port=443, timeout=8):
     if not ok and weak_ok:
         ok, info = True, weak_info
         result["reached_only_by_weak_probe"] = True
+    elif not ok and legacy_ok and (legacy_info.get("version") in ("TLSv1", "TLSv1.1")):
+        ok, info = True, legacy_info
+        result["reached_only_by_legacy_probe"] = True
+    elif not ok and static_ok:
+        ok, info = True, static_info
+        result["reached_only_by_static_rsa_probe"] = True
 
     result["reachable"] = ok
     result["error"] = error if not ok else None
@@ -436,14 +456,15 @@ def audit(host, port=443, timeout=8):
     result["tls10_11_accepted"] = bool(legacy_ok) and legacy_version in ("TLSv1", "TLSv1.1")
     result["legacy_version"] = legacy_version if result["tls10_11_accepted"] else None
     result["legacy_probe"] = legacy_err if not legacy_ok else legacy_version
+    result["static_rsa_probe"] = static_err if not static_ok else static_info.get("cipher")
 
     # Two reads, because a load-balanced host can answer with different headers
     # on consecutive connections. paypal.com did exactly that on 2026-12-27,
     # which is why this check exists. They run at the same time but on separate
     # connections, so neither read sees the other's socket.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        h1 = pool.submit(fetch_headers, host, port, timeout)
-        h2 = pool.submit(fetch_headers, host, port, timeout)
+        h1 = pool.submit(fetch_headers, host, port, timeout, True)
+        h2 = pool.submit(fetch_headers, host, port, timeout, True)
         headers, header_error = h1.result()
         headers2, header_error2 = h2.result()
     both_reads_ok = header_error is None and header_error2 is None

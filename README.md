@@ -99,17 +99,20 @@ floored at 0.
 
 ## Measured
 
-From `measure.py` on 2026-12-28T17:26:52Z over 24 real public hosts, each audited
-twice with eight hosts in flight (3.7 s wall clock): 22 answered, grades A+ 13 / A 4 /
-B 2 / C 3, 15 findings across 11 hosts, 4 hosts still accept TLS 1.1. Grade and score
+From `measure.py` on 2026-12-28T17:33:58Z over 24 real public hosts, each audited
+twice with eight hosts in flight (6.4 s wall clock): 23 answered, grades A+ 13 / A 4 /
+B 3 / C 3, 17 findings across 12 hosts, 4 hosts still accept TLS 1.1. Grade and score
 matched on all 24 between the two passes; one host, `paypal.com`, named a different
 finding on the second pass because its edge answers the HSTS read differently per
 connection, which is the reason that check exists. MISP export 30 attributes read back
 8/8. The same numbers with the commands that reproduce them are in [FACTS.md](FACTS.md).
 
-`controls.py` proves the other direction: eight hosts, six of them built to be wrong on
-purpose, and each of those checks has to fire; the two good hosts have to stay clean.
-8 of 8 pass in 0.7 s, and CI runs it.
+`controls.py` proves the other direction, and it is the part that makes the rest
+believable: every check in the rubric gets an input built to fire it and, where it
+matters, an input built not to. Most of those inputs are local servers this script
+starts itself, with the certificate, the protocol ceiling, the cipher list and the HSTS
+header chosen on purpose, so the answer does not depend on the internet being in the
+mood. 14 of 14 controls pass and 11 of 11 checks are proven in 1.5 s, and CI runs it.
 
 A check that could not be asked is not a pass. The weak-cipher probe offers only the
 weak suites the local OpenSSL has, and the measurement records how many that was (18

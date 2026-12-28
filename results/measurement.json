@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T17:26:52Z",
+  "generated": "2026-12-28T17:33:58Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -52,23 +52,24 @@
   },
   "hosts": {
     "listed": 24,
-    "reachable": 22,
+    "reachable": 23,
     "unreachable": [
-      "uidai.gov.in",
       "nic.in"
     ]
   },
   "grades": {
     "A+": 13,
-    "B": 2,
+    "B": 3,
     "A": 4,
     "C": 3
   },
   "by_check": {
+    "NO_FORWARD_SECRECY": 1,
+    "NO_HSTS": 9,
     "CERT_EXPIRING": 1,
-    "NO_HSTS": 8,
     "TLS_BELOW_12": 4,
-    "SHORT_HSTS": 2
+    "SHORT_HSTS": 1,
+    "HSTS_INCONSISTENT": 1
   },
   "hosts_with": {
     "legacy_tls": [
@@ -79,6 +80,7 @@
     ],
     "weak_cipher": [],
     "no_hsts": [
+      "uidai.gov.in",
       "sbi.co.in",
       "india.gov.in",
       "adityauniversity.in",
@@ -100,32 +102,10 @@
   },
   "determinism": {
     "hosts_compared": 24,
-    "mismatches": 1,
+    "mismatches": 0,
     "grade_mismatches": 0,
-    "finding_mismatches": 1,
-    "details": [
-      {
-        "host": "paypal.com",
-        "first": {
-          "host": "paypal.com",
-          "reachable": true,
-          "grade": "A+",
-          "score": 95,
-          "findings": [
-            "SHORT_HSTS"
-          ]
-        },
-        "second": {
-          "host": "paypal.com",
-          "reachable": true,
-          "grade": "A+",
-          "score": 95,
-          "findings": [
-            "HSTS_INCONSISTENT"
-          ]
-        }
-      }
-    ]
+    "finding_mismatches": 0,
+    "details": []
   },
   "results": [
     {
@@ -141,16 +121,17 @@
     },
     {
       "host": "uidai.gov.in",
-      "grade": "F",
-      "score": 0,
-      "version": null,
-      "cipher": null,
-      "issuer": null,
-      "days_left": null,
+      "grade": "B",
+      "score": 75,
+      "version": "TLSv1.2",
+      "cipher": "AES256-SHA",
+      "issuer": "Sectigo Limited",
+      "days_left": 130,
       "findings": [
-        "UNREACHABLE"
+        "NO_FORWARD_SECRECY",
+        "NO_HSTS"
       ],
-      "reachable": false
+      "reachable": true
     },
     {
       "host": "irctc.co.in",
@@ -235,7 +216,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 89,
+      "days_left": 87,
       "findings": [],
       "reachable": true
     },
@@ -389,7 +370,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Amazon",
-      "days_left": 196,
+      "days_left": 58,
       "findings": [
         "NO_HSTS"
       ],
@@ -400,11 +381,11 @@
       "grade": "A+",
       "score": 95,
       "version": "TLSv1.3",
-      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "DigiCert Inc",
       "days_left": 103,
       "findings": [
-        "SHORT_HSTS"
+        "HSTS_INCONSISTENT"
       ],
       "reachable": true
     },
@@ -423,5 +404,5 @@
       "reachable": true
     }
   ],
-  "elapsed_s": 3.7
+  "elapsed_s": 6.4
 }

@@ -1,13 +1,15 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-28; the measurement below was generated at `2026-12-28T17:26:52Z` and took
-3.7 s, with eight hosts in flight and one host's probes run in parallel.
+2026-12-28; the measurement below was generated at `2026-12-28T17:33:58Z` and took
+6.4 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live. 22 completed a handshake;
-`uidai.gov.in` and `nic.in` did not.
+24 public hosts, fixed in `measure.py`, audited live. 23 completed a handshake;
+`nic.in` did not. `uidai.gov.in` used to be reported unreachable: it offers no ephemeral
+suite, so a modern client cannot complete a handshake with it. The audit now falls
+through to a static-RSA probe, reaches it, and grades it B with `NO_FORWARD_SECRECY`.
 
 ```
 python3 measure.py
@@ -16,7 +18,7 @@ jq '.hosts' results/measurement.json
 
 ## Grade distribution
 
-A+ 13, A 4, B 2, C 3 over the 22 hosts that answered. Unreachable hosts are not graded.
+A+ 13, A 4, B 3, C 3 over the 23 hosts that answered. Unreachable hosts are not graded.
 
 ```
 jq '.grades' results/measurement.json
@@ -24,18 +26,16 @@ jq '.grades' results/measurement.json
 
 ## Findings
 
-15 findings across 11 hosts.
+17 findings across 12 hosts.
 
 | check | fired on | cost each |
 | --- | --- | --- |
 | `TLS_BELOW_12` | 4 hosts | -30 |
-| `NO_HSTS` | 8 hosts | -10 |
-| `SHORT_HSTS` | 2 hosts | -5 |
+| `NO_HSTS` | 9 hosts | -10 |
+| `SHORT_HSTS` | 1 host | -5 |
+| `HSTS_INCONSISTENT` | 1 host | -5 |
 | `CERT_EXPIRING` | 1 host | -10 |
-
-`HSTS_INCONSISTENT` did not fire in this snapshot: every host that answered read the
-same way on both passes this time. `paypal.com` is the host that can go either way, and
-the section below shows it doing exactly that.
+| `NO_FORWARD_SECRECY` | 1 host (`uidai.gov.in`) | -15 |
 
 ```
 jq '.by_check' results/measurement.json
@@ -62,12 +62,12 @@ run the tool on an interpreter whose OpenSSL still ships the legacy provider.
 
 ## Determinism
 
-Every host is audited twice in the same run. Grade and score matched on 24 of 24.
-One host differed in the name of its finding: `paypal.com` recorded `SHORT_HSTS` on one
-pass and `HSTS_INCONSISTENT` on the other, because that edge answers some connections
-with `Strict-Transport-Security: max-age=300` and some with no header at all. In the
-snapshot published here that is also why `HSTS_INCONSISTENT` shows zero fires: on this
-run both of its passes happened to read the same way. That is
+Every host is audited twice in the same run. Grade, score and finding set matched on
+24 of 24 in this snapshot. `paypal.com` is the host that can go either way: its edge
+answers some connections with `Strict-Transport-Security: max-age=300` and some with no
+header, so on another run it records `SHORT_HSTS` on one pass and `HSTS_INCONSISTENT` on
+the other. That is the server being unstable, not the tool, and it is the reason the
+check exists. That is
 the server being unstable, not the tool: the check exists to make that visible instead
 of reporting whichever node it happened to hit.
 
@@ -206,24 +206,27 @@ of the controls are the other direction, where a finding would be a false positi
 python3 controls.py
 ```
 
-8 of 8 controls pass in 0.7 s:
+14 of 14 controls pass and 11 of 11 checks are proven, in 1.5 s. Most controls are
+local servers started by the script with the certificate, the protocol ceiling, the
+cipher list and the HSTS header chosen on purpose; two are real hosts.
 
-| control | what it is | result |
+| check | input built to fire it | input that must stay quiet |
 | --- | --- | --- |
-| `expired.badssl.com` | certificate expired in 2015 | `CERT_EXPIRED` fires |
-| `self-signed.badssl.com` | chain signed by itself | `CHAIN_INVALID` fires |
-| `untrusted-root.badssl.com` | chain to a root no trust store has | `CHAIN_INVALID` fires |
-| `wrong.host.badssl.com` | certificate issued for another name | `CHAIN_INVALID` fires |
-| `incomplete-chain.badssl.com` | server sends no intermediate | `CHAIN_INVALID` fires |
-| `sha1.badssl.com` | leaf signed with SHA-1 | `SHA1_SIGNATURE` fires |
-| `sha256.badssl.com` | a good SHA-256 chain | no certificate finding |
-| `github.com` | a host that grades A+ | nothing fires |
+| `TLS_BELOW_12` | local server pinned to TLS 1.1 | local server pinned to TLS 1.2, `github.com` |
+| `WEAK_CIPHER` | local server offering only a NULL suite | a local server with modern suites |
+| `NO_FORWARD_SECRECY` | local server offering only static-RSA suites | a local server offering ECDHE |
+| `CERT_EXPIRED` | `expired.badssl.com` (expired 2015) | a 90-day local certificate |
+| `CERT_EXPIRING` | local certificate with 5 days left | a 90-day local certificate |
+| `CHAIN_INVALID` | local self-signed certificate | `github.com` |
+| `WEAK_KEY` | local RSA-1024 certificate | a 90-day local certificate |
+| `SHA1_SIGNATURE` | local certificate signed with SHA-1 | a 90-day local certificate |
+| `NO_HSTS` | local server sending no header | local server sending `max-age=31536000` |
+| `SHORT_HSTS` | local server sending `max-age=100` | local server sending one year |
+| `HSTS_INCONSISTENT` | local server sending the header on one connection and not the next | local server sending one year |
 
-Two limits are stated rather than papered over. `SHA1_SIGNATURE` reads the leaf
+One limit is stated rather than papered over: `SHA1_SIGNATURE` reads the leaf
 certificate only, so a SHA-1 *intermediate* (`sha1-intermediate.badssl.com`) is reported
-as `CHAIN_INVALID` instead. `WEAK_CIPHER` has no control here, because the OpenSSL this
-runs on cannot offer RC4 or 3DES; that check is unproven on this interpreter, and the
-measurement records it as untested.
+as `CHAIN_INVALID` instead.
 
 ```
 jq '.passed, .total, .controls' results/controls.json

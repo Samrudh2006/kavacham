@@ -1,142 +1,383 @@
 {
-  "generated": "2026-12-28T17:28:54Z",
+  "generated": "2026-12-28T17:35:28Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
   },
-  "passed": 8,
-  "total": 8,
-  "elapsed_s": 0.7,
+  "controls_passed": 14,
+  "controls_total": 14,
+  "checks_proven": 11,
+  "checks_total": 11,
+  "elapsed_s": 2.0,
+  "checks": {
+    "TLS_BELOW_12": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: server pinned below TLS 1.2"
+      ],
+      "quiet_on": [
+        "local: server pinned at TLS 1.2",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "WEAK_CIPHER": {
+      "proven": true,
+      "reason": "fires on 1 control(s)",
+      "fired_on": [
+        "local: a server that only speaks a NULL cipher"
+      ],
+      "quiet_on": []
+    },
+    "NO_FORWARD_SECRECY": {
+      "proven": true,
+      "reason": "fires on 1 control(s)",
+      "fired_on": [
+        "local: static-RSA suite only"
+      ],
+      "quiet_on": []
+    },
+    "CERT_EXPIRED": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "badssl: certificate expired in 2015"
+      ],
+      "quiet_on": [
+        "local: a 90-day self-signed certificate",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "CERT_EXPIRING": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: certificate expiring in five days"
+      ],
+      "quiet_on": [
+        "local: a 90-day self-signed certificate",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "CHAIN_INVALID": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 1",
+      "fired_on": [
+        "local: a 90-day self-signed certificate"
+      ],
+      "quiet_on": [
+        "github.com: a host that grades A+"
+      ]
+    },
+    "WEAK_KEY": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: RSA-1024 certificate"
+      ],
+      "quiet_on": [
+        "local: a 90-day self-signed certificate",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "SHA1_SIGNATURE": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: SHA-1 signed leaf"
+      ],
+      "quiet_on": [
+        "local: a 90-day self-signed certificate",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "NO_HSTS": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: no HSTS header"
+      ],
+      "quiet_on": [
+        "local: HSTS max-age one year",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "SHORT_HSTS": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: HSTS max-age=100"
+      ],
+      "quiet_on": [
+        "local: HSTS max-age one year",
+        "github.com: a host that grades A+"
+      ]
+    },
+    "HSTS_INCONSISTENT": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 2",
+      "fired_on": [
+        "local: HSTS header on one connection and not the next"
+      ],
+      "quiet_on": [
+        "local: HSTS max-age one year",
+        "github.com: a host that grades A+"
+      ]
+    }
+  },
   "controls": [
     {
-      "host": "expired.badssl.com",
-      "why": "certificate expired in 2015",
-      "reachable": true,
-      "grade": "F",
-      "score": 20,
-      "expected": [
-        "CERT_EXPIRED"
+      "control": "local: server pinned below TLS 1.2",
+      "target": "127.0.0.1:45063",
+      "expected_to_fire": [
+        "TLS_BELOW_12"
       ],
+      "must_stay_quiet": [],
       "fired": [
-        "CERT_EXPIRED",
         "NO_HSTS",
         "TLS_BELOW_12"
       ],
-      "pass": true,
-      "detail": "fired CERT_EXPIRED"
-    },
-    {
-      "host": "self-signed.badssl.com",
-      "why": "chain signed by itself",
-      "reachable": true,
-      "grade": "F",
-      "score": 10,
-      "expected": [
-        "CHAIN_INVALID"
-      ],
-      "fired": [
-        "CHAIN_INVALID",
-        "NO_HSTS",
-        "TLS_BELOW_12"
-      ],
-      "pass": true,
-      "detail": "fired CHAIN_INVALID"
-    },
-    {
-      "host": "untrusted-root.badssl.com",
-      "why": "chain to a root no trust store has",
-      "reachable": true,
-      "grade": "F",
-      "score": 10,
-      "expected": [
-        "CHAIN_INVALID"
-      ],
-      "fired": [
-        "CHAIN_INVALID",
-        "NO_HSTS",
-        "TLS_BELOW_12"
-      ],
-      "pass": true,
-      "detail": "fired CHAIN_INVALID"
-    },
-    {
-      "host": "wrong.host.badssl.com",
-      "why": "certificate issued for another name",
-      "reachable": true,
-      "grade": "F",
-      "score": 10,
-      "expected": [
-        "CHAIN_INVALID"
-      ],
-      "fired": [
-        "CHAIN_INVALID",
-        "NO_HSTS",
-        "TLS_BELOW_12"
-      ],
-      "pass": true,
-      "detail": "fired CHAIN_INVALID"
-    },
-    {
-      "host": "incomplete-chain.badssl.com",
-      "why": "server sends no intermediate",
-      "reachable": true,
-      "grade": "F",
-      "score": 10,
-      "expected": [
-        "CHAIN_INVALID"
-      ],
-      "fired": [
-        "CHAIN_INVALID",
-        "NO_HSTS",
-        "TLS_BELOW_12"
-      ],
-      "pass": true,
-      "detail": "fired CHAIN_INVALID"
-    },
-    {
-      "host": "sha1.badssl.com",
-      "why": "leaf signed with SHA-1",
-      "reachable": true,
-      "grade": "F",
-      "score": 0,
-      "expected": [
-        "SHA1_SIGNATURE"
-      ],
-      "fired": [
-        "CERT_EXPIRED",
-        "CHAIN_INVALID",
-        "NO_HSTS",
-        "SHA1_SIGNATURE",
-        "TLS_BELOW_12"
-      ],
-      "pass": true,
-      "detail": "fired SHA1_SIGNATURE"
-    },
-    {
-      "host": "sha256.badssl.com",
-      "why": "a good SHA-256 chain: no certificate finding may fire",
-      "reachable": true,
       "grade": "C",
       "score": 60,
-      "expected": [],
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: server pinned at TLS 1.2",
+      "target": "127.0.0.1:43185",
+      "expected_to_fire": [],
+      "must_stay_quiet": [
+        "TLS_BELOW_12"
+      ],
       "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS"
+      ],
+      "grade": "D",
+      "score": 40,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: no HSTS header",
+      "target": "127.0.0.1:40929",
+      "expected_to_fire": [
+        "NO_HSTS"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS"
+      ],
+      "grade": "D",
+      "score": 40,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: HSTS max-age=100",
+      "target": "127.0.0.1:43449",
+      "expected_to_fire": [
+        "SHORT_HSTS"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CHAIN_INVALID",
+        "SHORT_HSTS"
+      ],
+      "grade": "D",
+      "score": 45,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: HSTS header on one connection and not the next",
+      "target": "127.0.0.1:46387",
+      "expected_to_fire": [
+        "HSTS_INCONSISTENT"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CHAIN_INVALID",
+        "HSTS_INCONSISTENT"
+      ],
+      "grade": "D",
+      "score": 45,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: HSTS max-age one year",
+      "target": "127.0.0.1:35115",
+      "expected_to_fire": [],
+      "must_stay_quiet": [
+        "NO_HSTS",
+        "SHORT_HSTS",
+        "HSTS_INCONSISTENT"
+      ],
+      "fired": [
+        "CHAIN_INVALID"
+      ],
+      "grade": "D",
+      "score": 50,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: RSA-1024 certificate",
+      "target": "127.0.0.1:40243",
+      "expected_to_fire": [
+        "WEAK_KEY"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "WEAK_KEY"
+      ],
+      "grade": "F",
+      "score": 20,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: certificate expiring in five days",
+      "target": "127.0.0.1:44075",
+      "expected_to_fire": [
+        "CERT_EXPIRING"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CERT_EXPIRING",
+        "CHAIN_INVALID",
+        "NO_HSTS"
+      ],
+      "grade": "F",
+      "score": 30,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: SHA-1 signed leaf",
+      "target": "127.0.0.1:43781",
+      "expected_to_fire": [
+        "SHA1_SIGNATURE"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CHAIN_INVALID",
+        "NO_HSTS",
+        "SHA1_SIGNATURE"
+      ],
+      "grade": "F",
+      "score": 20,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: static-RSA suite only",
+      "target": "127.0.0.1:41393",
+      "expected_to_fire": [
+        "NO_FORWARD_SECRECY"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "NO_FORWARD_SECRECY",
+        "NO_HSTS"
+      ],
+      "grade": "B",
+      "score": 75,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: a server that only speaks a NULL cipher",
+      "target": "127.0.0.1:33641",
+      "expected_to_fire": [
+        "WEAK_CIPHER"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "NO_HSTS",
+        "WEAK_CIPHER"
+      ],
+      "grade": "C",
+      "score": 65,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: a 90-day self-signed certificate",
+      "target": "127.0.0.1:40649",
+      "expected_to_fire": [
+        "CHAIN_INVALID"
+      ],
+      "must_stay_quiet": [
+        "CERT_EXPIRED",
+        "CERT_EXPIRING",
+        "SHA1_SIGNATURE",
+        "WEAK_KEY"
+      ],
+      "fired": [
+        "CHAIN_INVALID"
+      ],
+      "grade": "D",
+      "score": 50,
+      "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "badssl: certificate expired in 2015",
+      "target": "expired.badssl.com:443",
+      "expected_to_fire": [
+        "CERT_EXPIRED"
+      ],
+      "must_stay_quiet": [],
+      "fired": [
+        "CERT_EXPIRED",
         "NO_HSTS",
         "TLS_BELOW_12"
       ],
+      "grade": "F",
+      "score": 20,
       "pass": true,
-      "detail": "nothing fired"
+      "missing": [],
+      "false_positives": []
     },
     {
-      "host": "github.com",
-      "why": "a host that grades A+: nothing may fire",
-      "reachable": true,
+      "control": "github.com: a host that grades A+",
+      "target": "github.com:443",
+      "expected_to_fire": [],
+      "must_stay_quiet": [
+        "CERT_EXPIRED",
+        "CERT_EXPIRING",
+        "CHAIN_INVALID",
+        "SHA1_SIGNATURE",
+        "WEAK_KEY",
+        "TLS_BELOW_12",
+        "NO_HSTS",
+        "SHORT_HSTS",
+        "HSTS_INCONSISTENT"
+      ],
+      "fired": [],
       "grade": "A+",
       "score": 100,
-      "expected": [],
-      "fired": [],
       "pass": true,
-      "detail": "nothing fired"
+      "missing": [],
+      "false_positives": []
     }
   ],
-  "note": "SHA1_SIGNATURE reads the leaf certificate only. A SHA-1 intermediate is not inspected, which is why sha1-intermediate.badssl.com reports CHAIN_INVALID rather than SHA1_SIGNATURE."
+  "note": "local controls are servers started by this script with a chosen certificate, protocol ceiling, cipher list and HSTS header; badssl and github.com are the real-world layer"
 }

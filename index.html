@@ -66,7 +66,8 @@
   <section>
     <h2>Measured</h2>
     <p class="sub">
-      Twenty-four real public hosts, audited live, each one twice in the same run.
+      Twenty-four real public hosts, audited live, each one twice in the same run. Every check
+      in the rubric is also proved on an input built to fire it, in <code>results/controls.json</code>.
       Every figure below is written by <code>measure.py</code> into <code>results/measurement.json</code> and rendered from it.
     </p>
     <div class="stats" id="stats"></div>
@@ -75,7 +76,7 @@
 
   <section>
     <h2>Grades</h2>
-    <p class="sub">Unreachable hosts are not graded. Two of the twenty-four did not complete a handshake.</p>
+    <p class="sub">Unreachable hosts are not graded. One of the twenty-four did not complete a handshake.</p>
     <div class="bars" id="grades"></div>
   </section>
 
