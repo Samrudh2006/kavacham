@@ -6,10 +6,24 @@ Every number on the page, with the command that reproduces it. Run from a clone 
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live. 23 completed a handshake;
-`nic.in` did not. `uidai.gov.in` used to be reported unreachable: it offers no ephemeral
-suite, so a modern client cannot complete a handshake with it. The audit now falls
-through to a static-RSA probe, reaches it, and grades it B with `NO_FORWARD_SECRECY`.
+24 public hosts, fixed in `measure.py`, audited live on 2026-12-28T17:33Z. 23 completed a
+handshake; `nic.in` did not. The reachability count is true as of that run, not as a
+property of the set.
+
+`uidai.gov.in` used to be reported unreachable, and the honest reading is that the tool
+changed rather than the server. It still refuses a modern client today:
+
+```
+openssl s_client -connect uidai.gov.in:443 -servername uidai.gov.in
+# -> sslv3 alert handshake failure, Cipher is (NONE)
+
+openssl s_client -tls1_2 -cipher 'AES128-SHA:AES256-SHA:@SECLEVEL=0' -connect uidai.gov.in:443
+# -> Protocol: TLSv1.2, Cipher: AES256-SHA
+```
+
+It offers no ephemeral suite and no TLS 1.3, so the audit used to stop at the failed
+handshake and drop the host from the measurement. It now falls through to a static-RSA
+probe, reaches it, and grades it B with `NO_FORWARD_SECRECY` (-15) and `NO_HSTS` (-10).
 
 ```
 python3 measure.py

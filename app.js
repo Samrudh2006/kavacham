@@ -98,7 +98,7 @@
     }).length;
 
     document.getElementById("stats").innerHTML = [
-      stat(m.hosts.reachable + "/" + m.hosts.listed, "hosts that completed a handshake"),
+      stat(m.hosts.reachable + "/" + m.hosts.listed, "hosts that completed a handshake, as of " + esc((m.generated || "").slice(0, 16)) + "Z"),
       stat(graded, "graded hosts, each audited twice in the same run"),
       stat(findings, "findings across " + hostsWithFindings + " hosts"),
       stat(m.determinism.grade_mismatches + "/" + m.determinism.hosts_compared, "hosts whose grade moved between the two passes"),
