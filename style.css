@@ -451,3 +451,17 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
 .stage-no { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--accent); border: 1px solid var(--line); padding: 3px 7px; border-radius: 2px; background: var(--panel); }
 .stage-head h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
 .stage-block .panel { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--text); }
+
+/* ---- narrow screens: the chain keeps its spine, the padding gives way ---- */
+@media (max-width: 640px) {
+  .stage-block { padding-left: 34px; margin: 26px 0; }
+  .stage-block:before { left: 11px; }
+  .stage-no { font-size: 0.7rem; padding: 2px 5px; }
+  .stage-head { gap: 8px; align-items: center; }
+  .stage-head h2 { font-size: 1.05rem; }
+  .stage-block .panel, .panel { overflow-x: auto; }
+  .now-form input { flex: 1 1 100%; }
+  .now-form button { width: 100%; }
+  .slot { padding: 14px; }
+  .verdict-line { font-size: 0.74rem; }
+}
