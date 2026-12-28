@@ -722,6 +722,10 @@ def cmd_selftest(args):
     check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
     check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
 
+    # the count is printed on the page and in the README, so adding a check has
+    # to be a deliberate act in three places, not a silent drift
+    check("rubric size matches the published count", len(RUBRIC), 11)
+
     # a target is whatever was pasted into the shell
     check("target: a pasted URL", normalize_target("https://example.org/path?x=1"), ("example.org", 443))
     check("target: host and port", normalize_target("example.org:8443"), ("example.org", 8443))

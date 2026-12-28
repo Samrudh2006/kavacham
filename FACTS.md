@@ -111,7 +111,7 @@ python3 kavacham.py audit paypal.com
 
 ## The rubric
 
-Ten checks with fixed point costs, printed by the tool:
+Eleven checks with fixed point costs, printed by the tool:
 
 ```
 python3 kavacham.py rubric

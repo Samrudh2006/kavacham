@@ -14,7 +14,7 @@ Two hosts audited from the page in the same session: the left one fires three ch
 
 ## What it is
 
-kavacham connects to a host, records what actually negotiated, and grades the configuration against ten checks with fixed point costs. The costs are a dict in `kavacham.py`, printed by `kavacham.py rubric`, and re-addable by a reader: `100 - sum(deductions)`, floored at 0.
+kavacham connects to a host, records what actually negotiated, and grades the configuration against eleven checks with fixed point costs. The costs are a dict in `kavacham.py`, printed by `kavacham.py rubric`, and re-addable by a reader: `100 - sum(deductions)`, floored at 0.
 
 Three things follow from that design and are the reason it exists:
 
