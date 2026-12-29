@@ -8,7 +8,7 @@
 <meta property="og:title" content="kavacham - TLS grading you can recompute">
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261229j">
+<link rel="stylesheet" href="style.css?v=20261229k">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -32,7 +32,7 @@
         <code>kavacham rubric</code> and applied in the same run that probes the host, so you can re-add the deductions
         from any report and land on the same score. Standard library only, no account, no key.
       </p>
-      <p class="hero-cta"><a class="cta" href="#now">Audit a host now</a><a class="cta-quiet" href="FACTS.md">every number, with its command</a></p>
+      <p class="hero-cta"><a class="cta" href="#now">Use now: audit a host</a><a class="cta-quiet" href="FACTS.md">every number, with its command</a></p>
     </div>
     <figure class="hero-shot">
       <img src="docs/workspace.png" alt="The kavacham workspace: expired.badssl.com grading F 20/100 beside github.com grading A+ 100/100, each card stamped with the commit that graded it">
@@ -69,7 +69,7 @@
 
   <section class="now" id="now">
     <div class="now-head">
-      <h2>Audit a host now</h2>
+      <h2>Use now: audit a host</h2>
       <p class="now-sub">
         Type a hostname and the real engine probes it: the same <code>kavacham.py</code> the CLI runs, on a small
         public service, so the grade you see was computed after you asked. A browser cannot open a TLS 1.0 handshake
@@ -215,6 +215,55 @@
     <p class="sub" id="history-changes"></p>
     <div class="method" id="method"></div>
     <p class="sub" id="hostset-line"></p>
+  </section>
+
+  <section id="limits">
+    <h2>What this does not catch</h2>
+    <p class="sub">A security tool that does not say what it misses reads as one that has not thought about it. This
+      is the list, and it is short on purpose: every item is something you would have to check somewhere else.</p>
+    <div class="limits-grid">
+      <article class="limit">
+        <h3>One port, one vantage point</h3>
+        <p>443 only, from this service's network. A host that filters by region, or serves a different configuration on
+          8443, is graded on what this one address saw.</p>
+      </article>
+      <article class="limit">
+        <h3>No revocation check</h3>
+        <p>The chain is validated against the trust store; OCSP and CRL are not queried, so a certificate revoked this
+          morning still grades as valid here until the store says otherwise.</p>
+      </article>
+      <article class="limit">
+        <h3>One SNI name</h3>
+        <p>The name you give is the SNI sent. A server that presents a different certificate to another virtual host
+          is not compared.</p>
+      </article>
+      <article class="limit">
+        <h3>No HSTS preload list</h3>
+        <p>Only the header the server sends now. Whether the name is on a browser's preload list, and whether the
+          header meets submission rules, is not read.</p>
+      </article>
+      <article class="limit">
+        <h3>No HTTP/2, HTTP/3 or cipher order</h3>
+        <p>The audit grades the TLS handshake and the HSTS header. Protocol support and the server's cipher preference
+          order are not scored.</p>
+      </article>
+      <article class="limit">
+        <h3>Some weak families are untested, not clean</h3>
+        <p>RC4, 3DES, DES-CBC and EXPORT are not built into the OpenSSL a modern interpreter ships, so those families
+          are named as untested on this run rather than reported as absent. NULL-family suites are the ones the
+          control proves.</p>
+      </article>
+      <article class="limit">
+        <h3>A grade is a moment, not a watch</h3>
+        <p>Nothing here monitors. A host that was A+ at 09:00 can be F at 10:00, and the page will still show the run
+          it measured until the next one.</p>
+      </article>
+      <article class="limit">
+        <h3>Nothing about the application</h3>
+        <p>No headers beyond HSTS, no cookies, no content, no authentication. A perfect TLS grade on a host that serves
+          everything over the same certificate says nothing about what it serves.</p>
+      </article>
+    </div>
   </section>
 
   <section>
