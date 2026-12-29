@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-29T03:40:57Z",
+  "generated": "2026-12-29T03:42:01Z",
   "source": "measurement.json",
-  "source_measurement": "2026-12-29T03:40:57Z",
+  "source_measurement": "2026-12-29T03:42:01Z",
   "event_info": "kavacham TLS audit: 18 findings on 13 hosts",
   "attributes": 36,
   "attributes_by_type": {
