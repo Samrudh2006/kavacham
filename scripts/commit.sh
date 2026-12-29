@@ -24,3 +24,4 @@ export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 git add -A
 python3 "$(dirname "$0")/check_staged.py" --intends-all
 git commit "$@"
+git log -1 --format="authored by %an <%ae>, committed by %cn <%ce>"
