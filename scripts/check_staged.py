@@ -90,6 +90,13 @@ def mode_in_index(path: str) -> str | None:
     return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
 
 
+def file_mode_visible() -> bool:
+    """Does git see the working-tree executable bit here? core.fileMode says so."""
+    result = subprocess.run(["git", "-C", REPO, "config", "--bool", "--get", "core.fileMode"],
+                            capture_output=True, text=True)
+    return result.stdout.strip() != "false"
+
+
 def mode_worktree(path: str) -> str:
     full = os.path.join(REPO, path)
     return "100755" if os.access(full, os.X_OK) else "100644"
@@ -200,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
               "never the status output" % (stat_check or "unset (git's default)"))
 
     problems = []
+    mode_changes: list[str] = []
     deletions = []
     for path in intended:
         full = os.path.join(REPO, path)
@@ -220,13 +228,22 @@ def main(argv: list[str] | None = None) -> int:
             # A chmod keeps the blob identical, so a mode-only change is invisible to a hash
             # comparison. Compare the mode too, or the guard blocks a commit that only sets a
             # file executable - which is exactly how a hook arrives non-executable.
+            # The commit carries the INDEX mode, not the working tree's, and on a filesystem
+            # with core.fileMode=false the working-tree bit is meaningless anyway: every
+            # tracked file reads executable there. So compare the index mode to HEAD's.
             head_mode = mode_at_head(path)
-            work_mode = mode_worktree(path)
-            if head_mode and work_mode != head_mode:
-                if mode_in_index(path) != work_mode:
-                    problems.append(
-                        "%s changed mode only (%s -> %s) and that mode is not staged"
-                        % (path, head_mode, work_mode))
+            index_mode = mode_in_index(path)
+            if head_mode and index_mode and index_mode != head_mode:
+                mode_changes.append("%s (%s -> %s)" % (path, head_mode, index_mode))
+                continue
+            # Only when git can see the working-tree bit at all: with core.fileMode=false every
+            # tracked file reads executable on disk, so comparing it would fail every file.
+            if (file_mode_visible() and head_mode and mode_worktree(path) != head_mode
+                    and index_mode == head_mode):
+                problems.append(
+                    "%s changed mode on disk only (%s, HEAD has %s) and the index still says %s: "
+                    "stage it with git update-index --chmod=+x %s"
+                    % (path, mode_worktree(path), head_mode, index_mode, path))
                 continue
             problems.append(
                 "%s is byte-identical to HEAD, so the commit cannot change it - if you edited "
@@ -246,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
     note = ""
     if deletions:
         note = ", %d staged deletion(s): %s" % (len(deletions), ", ".join(deletions[:5]))
+    if mode_changes:
+        print("mode change(s) staged: " + ", ".join(mode_changes[:5]))
     print("%d file(s) intended, each staged with a different blob or mode than HEAD%s"
           % (len(intended), note))
     return 0
