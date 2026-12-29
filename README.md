@@ -208,10 +208,16 @@ restored file can keep an older mtime, so `git add` skips it and `git status` re
 without the edit. The check prints what `core.checkStat` is set to, because that setting is what makes a same-size edit
 invisible, and it fails on an empty list rather than passing.
 
-There is also `.githooks/pre-commit` doing the same thing, and this clone has `core.hooksPath` set to it. It does not
-run in the sandbox that builds this repository: every git command there is passed `-c core.hooksPath=/dev/null`, which
-outranks the local setting. The explicit call in `commit.sh` is what gates commits here; the hook is for a clone that
-runs hooks.
+There is also `.githooks/pre-commit` doing the same thing, kept in the repository so a fresh clone gets it, and this
+clone's `core.hooksPath` is set to `.githooks`. It does not run in the sandbox that builds this repository: every git
+command there carries `-c core.hooksPath=/dev/null`, which outranks the local setting, so a raw `git commit` here is
+not gated by the hook. The explicit call in `commit.sh` is what gates commits in this environment; the hook is for a
+clone that runs hooks.
+
+The check is worth watching work once. With an unstaged edit in the tree, `.githooks/pre-commit` exits 1 and names the
+files ("STAGING: README.md differs from HEAD but is not staged"), and `HEAD` does not move. A bare
+`python3 scripts/check_staged.py` compares every tracked file against its index blob - 49 files in this repository - so
+the sweep cannot examine nothing and call it a pass.
 
 ## Licence
 
