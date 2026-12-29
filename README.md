@@ -8,10 +8,12 @@ Most TLS scanners hand you a letter and keep the arithmetic. kavacham prints its
 
 ![The kavacham workspace: github.com graded A+ 100/100 above expired.badssl.com graded F 20/100](docs/workspace-600.png)
 
-*A picture of one run, taken 2026-12-29T03:55Z while the service was serving commit `7480d86b69e6`: two hosts typed into
-the page's own workspace, each card stamped with the commit that graded it. It is not a measurement any guard reads -
-the numbers in the table below come from `results/measurement.json` - and [`docs/screenshots.json`](docs/screenshots.json)
-records what it is a picture of, so a stale one can be told from a current one.*
+*Two captures of the page's own workspace, taken 2026-12-29T04:55Z: `github.com` graded by the service at commit
+`56bcb98` and `expired.badssl.com` graded by `7480d86`, each card stamped with the commit that graded it. They are
+captures at the width they are displayed at, not wide shots shrunk to fit, and the phone files are separate 390px
+captures. Neither is a measurement any guard reads - the numbers in the table below come from
+`results/measurement.json` - and [`docs/screenshots.json`](docs/screenshots.json) records what each file is a picture
+of and the scale it is shown at, so a stale one can be told from a current one.*
 
 Two hosts audited from the page in the same session: the left one fires three checks and shows the arithmetic that lands on 20, the right one fires none and lands on 100. Both cards are stamped with the commit the service was serving.
 
@@ -24,7 +26,8 @@ kavacham connects to a host, records what actually negotiated, and grades the co
 Three things follow from that design and are the reason it exists:
 
 - **A grade is an argument, not an opinion.** Every finding carries its cost and the reason it costs that, so a report can be argued with line by line.
-- **The HSTS header is read twice.** A load-balanced edge can answer two connections differently; `paypal.com` answered one with `max-age=300` and the next with no header at all on 2026-12-27. A single-read scanner reports whichever node it hit. kavacham reports `HSTS_INCONSISTENT`.
+- **The HSTS header is read twice.** A load-balanced edge can answer two connections differently; `paypal.com` answered one with `max-age=300` and the next with no header at all in the run recorded in
+`results/hsts-reads.json` (2026-12-28T17:23Z): four of its six reads carried the header and two carried none. A single-read scanner reports whichever node it hit. kavacham reports `HSTS_INCONSISTENT`.
 - **A check that cannot ask is not a pass.** When the local OpenSSL cannot offer a weak suite, the weak-cipher check is published as untested rather than clean, and the run records how many weak suites the interpreter could offer.
 
 ## The finding that made the tool worth using
