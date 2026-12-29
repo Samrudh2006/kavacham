@@ -1,12 +1,12 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-29; the measurement below was generated at `2026-12-29T03:40:57Z` and took
+2026-12-29; the measurement below was generated at `2026-12-29T03:42:15Z` and took
 4.4 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T03:40Z. All 24 completed
+24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T03:42Z. All 24 completed
 a handshake. The reachability count is true as of that run, not as a property of the set.
 
 `nic.in` was in the set until 2026-12-29 and never answered. The reason was not its TLS:
@@ -304,7 +304,7 @@ jq '.history' results/measurement.json
 jq '.runs | length' results/history.json
 ```
 
-Nineteen runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
+21 runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
 `NO_HSTS` and `SHORT_HSTS` fired in all nineteen. `HSTS_INCONSISTENT` fired in five of the
 nineteen (`paypal.com`, whose edge answers the header read differently per connection),
 which is why it is reported as intermittent rather than as a clean result. `CERT_EXPIRED`,

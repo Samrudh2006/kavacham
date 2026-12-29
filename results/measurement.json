@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T03:42:01Z",
+  "generated": "2026-12-29T03:42:15Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -64,6 +64,7 @@
     "C": 3
   },
   "hosts_with_findings": 13,
+  "findings": 18,
   "spot_check": {
     "host": "github.com",
     "grade": "A+",
@@ -409,7 +410,7 @@
       "grade": "A+",
       "score": 95,
       "version": "TLSv1.3",
-      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "DigiCert Inc",
       "days_left": 102,
       "findings": [
@@ -434,61 +435,61 @@
   ],
   "elapsed_s": 4.4,
   "history": {
-    "runs": 20,
+    "runs": 21,
     "per_check": {
       "TLS_BELOW_12": {
-        "runs_fired": 20,
-        "runs": 20,
-        "last_fired": "2026-12-29T03:42:01Z"
+        "runs_fired": 21,
+        "runs": 21,
+        "last_fired": "2026-12-29T03:42:15Z"
       },
       "WEAK_CIPHER": {
         "runs_fired": 0,
-        "runs": 20,
+        "runs": 21,
         "last_fired": null
       },
       "NO_FORWARD_SECRECY": {
-        "runs_fired": 20,
-        "runs": 20,
-        "last_fired": "2026-12-29T03:42:01Z"
+        "runs_fired": 21,
+        "runs": 21,
+        "last_fired": "2026-12-29T03:42:15Z"
       },
       "CERT_EXPIRED": {
         "runs_fired": 0,
-        "runs": 20,
+        "runs": 21,
         "last_fired": null
       },
       "CERT_EXPIRING": {
-        "runs_fired": 20,
-        "runs": 20,
-        "last_fired": "2026-12-29T03:42:01Z"
+        "runs_fired": 21,
+        "runs": 21,
+        "last_fired": "2026-12-29T03:42:15Z"
       },
       "CHAIN_INVALID": {
         "runs_fired": 0,
-        "runs": 20,
+        "runs": 21,
         "last_fired": null
       },
       "WEAK_KEY": {
         "runs_fired": 0,
-        "runs": 20,
+        "runs": 21,
         "last_fired": null
       },
       "SHA1_SIGNATURE": {
         "runs_fired": 0,
-        "runs": 20,
+        "runs": 21,
         "last_fired": null
       },
       "NO_HSTS": {
-        "runs_fired": 20,
-        "runs": 20,
-        "last_fired": "2026-12-29T03:42:01Z"
+        "runs_fired": 21,
+        "runs": 21,
+        "last_fired": "2026-12-29T03:42:15Z"
       },
       "SHORT_HSTS": {
-        "runs_fired": 20,
-        "runs": 20,
-        "last_fired": "2026-12-29T03:42:01Z"
+        "runs_fired": 21,
+        "runs": 21,
+        "last_fired": "2026-12-29T03:42:15Z"
       },
       "HSTS_INCONSISTENT": {
         "runs_fired": 5,
-        "runs": 20,
+        "runs": 21,
         "last_fired": "2026-12-29T00:25:41Z"
       }
     },
@@ -497,7 +498,7 @@
     ],
     "regression": [],
     "host_changes": {
-      "compared_with": "2026-12-29T03:40:57Z",
+      "compared_with": "2026-12-29T03:42:01Z",
       "changed": [],
       "newly_unreachable": [],
       "newly_reachable": [],
@@ -507,7 +508,7 @@
   },
   "silent": {
     "hosts": [],
-    "runs": 17,
+    "runs": 18,
     "note": "hosts in the fixed set that did not answer in any run that recorded which host was silent"
   }
 }

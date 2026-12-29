@@ -318,6 +318,9 @@ def main():
         # the count of hosts carrying at least one finding: the page computes it in
         # the browser today, and a README row needs a file to point at
         "hosts_with_findings": len([r for r in reachable if r["findings"]]),
+        # the total, not only the per-check counts: a README row states "18 findings"
+        # and a reader should be able to point at one key that holds it
+        "findings": sum(by_check.values()),
         # the one host a reader is most likely to check by hand, kept as its own
         # block so a figure can name spot_check.grade and spot_check.score rather
         # than an index into results[] that moves when the host list is reordered

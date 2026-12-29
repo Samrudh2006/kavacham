@@ -90,17 +90,17 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 
 ## Measured on real hosts
 
-`measure.py`, 2026-12-29T03:40:57Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
+`measure.py`, 2026-12-29T03:42:15Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
 
 | | | read from |
 | --- | --- | --- |
 | hosts that completed a handshake | 24 of 24 | `results/measurement.json` -> `hosts` |
 | names with no DNS record | none | `results/measurement.json` -> `hosts.unresolved` |
 | grades | A+ 13 of 24 graded, A 5, B 3, C 3 | `results/measurement.json` -> `grades`, `results/measurement.json` -> `hosts.reachable` |
-| findings | 18 across 13 hosts | `results/measurement.json` -> `by_check`, `results/measurement.json` -> `hosts_with_findings` |
+| findings | 18 across 13 hosts | `results/measurement.json` -> `findings`, `results/measurement.json` -> `hosts_with_findings` |
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) | `results/measurement.json` -> `hosts_with.legacy_tls` |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts | `results/measurement.json` -> `determinism` |
-| runs recorded | 19 | `results/measurement.json` -> `history.runs` |
+| runs recorded | 21 | `results/measurement.json` -> `history.runs` |
 | MISP export | 36 attributes, read back 8/8 | `results/misp.json` -> `attributes` |
 | the host set | `nic.in` was replaced by `www.nic.in` on 2026-12-29: the bare name has no DNS record at all | `results/hostset.json` -> `changes` |
 
