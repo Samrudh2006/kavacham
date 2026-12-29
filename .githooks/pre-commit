@@ -1,5 +1,15 @@
 #!/bin/sh
 # The staging gate: a restored file with an older mtime is invisible to `git add`, and
 # `git status` will call the tree clean while the commit ships without the edit.
-# --intends-all reads `git diff HEAD --name-only`, so it sees staged and unstaged alike.
-python3 "$(git rev-parse --show-toplevel)/scripts/check_staged.py" --intends-all
+#
+# The file list is computed here and passed with --intends. It is deliberately not
+# --intends-all: the shared script's --intends-all reads `git diff --name-only`, which is
+# empty once everything is staged, and it returns 0 on an empty list - so a gate built on
+# it examines nothing and passes. `git diff HEAD --name-only` is everything the commit
+# would carry, staged or not.
+files=$(git diff HEAD --name-only)
+if [ -z "$files" ]; then
+  echo "nothing differs from HEAD, so there is nothing to commit" >&2
+  exit 1
+fi
+python3 "$(git rev-parse --show-toplevel)/scripts/check_staged.py" --intends $files
