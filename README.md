@@ -90,20 +90,19 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 
 ## Measured on real hosts
 
-`measure.py`, 2026-12-29T02:33:07Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
+`measure.py`, 2026-12-29T03:40:57Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
 
-| | |
-| --- | --- |
-| hosts that completed a handshake | 24 of 24 |
-| names with no DNS record | none (a name that does not resolve is counted apart from a host that refused) |
-| grades | A+ 13 of 24 graded, A 5, B 3, C 3 |
-| findings | 18 across 13 hosts |
-| still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
-| spot check on `github.com` | A+ 100/100, no findings, TLSv1.3 (this run's `spot_check`) |
-| determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
-| the host set | `nic.in` was replaced by `www.nic.in` on 2026-12-29: the bare name has no DNS record at all, so it had never been a host that could answer |
-| runs recorded | 16, in `results/history.json` |
-| MISP export | 36 attributes, read back 8/8 |
+| | | read from |
+| --- | --- | --- |
+| hosts that completed a handshake | 24 of 24 | `results/measurement.json` -> `hosts` |
+| names with no DNS record | none | `results/measurement.json` -> `hosts.unresolved` |
+| grades | A+ 13 of 24 graded, A 5, B 3, C 3 | `results/measurement.json` -> `grades`, `results/measurement.json` -> `hosts.reachable` |
+| findings | 18 across 13 hosts | `results/measurement.json` -> `by_check`, `results/measurement.json` -> `hosts_with_findings` |
+| still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) | `results/measurement.json` -> `hosts_with.legacy_tls` |
+| determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts | `results/measurement.json` -> `determinism` |
+| runs recorded | 19 | `results/measurement.json` -> `history.runs` |
+| MISP export | 36 attributes, read back 8/8 | `results/misp.json` -> `attributes` |
+| the host set | `nic.in` was replaced by `www.nic.in` on 2026-12-29: the bare name has no DNS record at all | `results/hostset.json` -> `changes` |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md), and every figure published here is an entry in
 [`results/figures.json`](results/figures.json) - the file, the key inside it, and the value read back from that file.

@@ -652,6 +652,146 @@
       },
       "unreachable": [],
       "unresolved": []
+    },
+    {
+      "generated": "2026-12-29T03:40:39Z",
+      "listed": 24,
+      "reachable": 24,
+      "grades": {
+        "A+": 13,
+        "B": 3,
+        "A": 5,
+        "C": 3
+      },
+      "by_check": {
+        "NO_FORWARD_SECRECY": 1,
+        "NO_HSTS": 10,
+        "CERT_EXPIRING": 1,
+        "TLS_BELOW_12": 4,
+        "SHORT_HSTS": 2
+      },
+      "hosts": {
+        "keralapoliceacademy.gov.in": "A+",
+        "uidai.gov.in": "B",
+        "irctc.co.in": "A+",
+        "sbi.co.in": "B",
+        "www.nic.in": "A",
+        "india.gov.in": "A",
+        "adityauniversity.in": "C",
+        "vit.ac.in": "A+",
+        "github.com": "A+",
+        "google.com": "C",
+        "cloudflare.com": "B",
+        "wikipedia.org": "A+",
+        "mozilla.org": "A+",
+        "nist.gov": "A",
+        "cisa.gov": "A+",
+        "owasp.org": "A+",
+        "kernel.org": "A+",
+        "debian.org": "A",
+        "python.org": "A+",
+        "letsencrypt.org": "A+",
+        "microsoft.com": "A+",
+        "amazon.in": "A",
+        "paypal.com": "A+",
+        "example.org": "C"
+      },
+      "unreachable": [],
+      "unresolved": []
+    },
+    {
+      "generated": "2026-12-29T03:40:47Z",
+      "listed": 24,
+      "reachable": 24,
+      "grades": {
+        "A+": 13,
+        "B": 3,
+        "A": 5,
+        "C": 3
+      },
+      "hosts_with_findings": 13,
+      "by_check": {
+        "NO_FORWARD_SECRECY": 1,
+        "NO_HSTS": 10,
+        "CERT_EXPIRING": 1,
+        "TLS_BELOW_12": 4,
+        "SHORT_HSTS": 2
+      },
+      "hosts": {
+        "keralapoliceacademy.gov.in": "A+",
+        "uidai.gov.in": "B",
+        "irctc.co.in": "A+",
+        "sbi.co.in": "B",
+        "www.nic.in": "A",
+        "india.gov.in": "A",
+        "adityauniversity.in": "C",
+        "vit.ac.in": "A+",
+        "github.com": "A+",
+        "google.com": "C",
+        "cloudflare.com": "B",
+        "wikipedia.org": "A+",
+        "mozilla.org": "A+",
+        "nist.gov": "A",
+        "cisa.gov": "A+",
+        "owasp.org": "A+",
+        "kernel.org": "A+",
+        "debian.org": "A",
+        "python.org": "A+",
+        "letsencrypt.org": "A+",
+        "microsoft.com": "A+",
+        "amazon.in": "A",
+        "paypal.com": "A+",
+        "example.org": "C"
+      },
+      "unreachable": [],
+      "unresolved": []
+    },
+    {
+      "generated": "2026-12-29T03:40:57Z",
+      "listed": 24,
+      "reachable": 24,
+      "grades": {
+        "A+": 13,
+        "B": 3,
+        "A": 5,
+        "C": 3
+      },
+      "hosts_with_findings": 13,
+      "by_check": {
+        "NO_FORWARD_SECRECY": 1,
+        "NO_HSTS": 10,
+        "CERT_EXPIRING": 1,
+        "TLS_BELOW_12": 4,
+        "SHORT_HSTS": 2
+      },
+      "hosts": {
+        "keralapoliceacademy.gov.in": "A+",
+        "uidai.gov.in": "B",
+        "irctc.co.in": "A+",
+        "sbi.co.in": "B",
+        "www.nic.in": "A",
+        "india.gov.in": "A",
+        "adityauniversity.in": "C",
+        "vit.ac.in": "A+",
+        "github.com": "A+",
+        "google.com": "C",
+        "cloudflare.com": "B",
+        "wikipedia.org": "A+",
+        "mozilla.org": "A+",
+        "nist.gov": "A",
+        "cisa.gov": "A+",
+        "owasp.org": "A+",
+        "kernel.org": "A+",
+        "debian.org": "A",
+        "python.org": "A+",
+        "letsencrypt.org": "A+",
+        "microsoft.com": "A+",
+        "amazon.in": "A",
+        "paypal.com": "A+",
+        "example.org": "C"
+      },
+      "unreachable": [],
+      "unresolved": []
     }
   ]
 }

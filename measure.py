@@ -315,6 +315,9 @@ def main():
                                   if not r.get("reachable") and not not_resolves(r)),
         },
         "grades": grades,
+        # the count of hosts carrying at least one finding: the page computes it in
+        # the browser today, and a README row needs a file to point at
+        "hosts_with_findings": len([r for r in reachable if r["findings"]]),
         # the one host a reader is most likely to check by hand, kept as its own
         # block so a figure can name spot_check.grade and spot_check.score rather
         # than an index into results[] that moves when the host list is reordered
@@ -370,6 +373,7 @@ def main():
         "listed": out["hosts"]["listed"],
         "reachable": out["hosts"]["reachable"],
         "grades": grades,
+        "hosts_with_findings": len([r for r in reachable if r["findings"]]),
         "by_check": by_check,
         "hosts": {k: v for k, v in per_host.items() if k != "_unreachable"},
         "unreachable": out["hosts"]["unreachable"] + out["hosts"]["unresolved"],
