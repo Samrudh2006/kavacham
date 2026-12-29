@@ -119,6 +119,7 @@
       "<footer class='slot-foot'>" + esc(cert.subject || "") + (cert.issuer ? " · issued by " + esc(cert.issuer) : "") +
       (cert.days_left != null ? " · " + cert.days_left + " days left" : "") +
       (result.portNote ? "<br><span class='slot-src'>" + esc(result.portNote) + "</span>" : "") +
+      (result.typedNote ? "<br><span class='slot-src'>" + esc(result.typedNote) + "</span>" : "") +
       "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) +
       (result.savedAt ? " · kept from " + esc(String(result.savedAt).slice(0, 16)) + "Z" : "") + "</span></footer>";
   }
@@ -179,6 +180,12 @@
       .then(function (res) {
         if (!res.ok) { fail(res.body.error || "the auditor refused that host"); setHint("refused: " + (res.body.error || "no reason given"), false); return; }
         if (portNote) res.body.portNote = portNote;
+        // The engine answers for the name it resolved, which is not always the name typed:
+        // an internationalised name comes back as punycode and a name is lowercased. Say which
+        // name the grade belongs to rather than leaving the reader to work it out.
+        if (res.body && res.body.host && res.body.host.toLowerCase() !== host.toLowerCase()) {
+          res.body.typedNote = "you typed " + host + " - audited as " + res.body.host;
+        }
         render(res.body);
         var limits = res.body && res.body.limits ? " · " + res.body.limits : "";
         setHint("probed in " + ((Date.now() - started) / 1000).toFixed(1) + " s" + limits + " · the host is not logged", false);
