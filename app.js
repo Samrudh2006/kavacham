@@ -180,6 +180,27 @@
     growBars(box);
   }
 
+  function renderHstsChart(doc) {
+    var box = document.getElementById("hsts-chart");
+    if (!box || !doc || !doc.hosts) return;
+    var rows = [];
+    doc.hosts.forEach(function (h) {
+      (h.reads || []).forEach(function (read, i) {
+        rows.push({host: h.host, n: i + 1, value: read.value || "", status: read.status});
+      });
+    });
+    if (!rows.length) { box.textContent = "no header reads in this file"; return; }
+    box.innerHTML = rows.map(function (r) {
+      var present = !!r.value;
+      return '<div class="chart-row">' +
+        '<span class="chart-label">' + esc(r.host) + " read " + r.n + '</span>' +
+        '<span class="chart-track"><span class="chart-fill' + (present ? "" : " none") +
+          '" data-w="' + (present ? 100 : 100) + '"></span></span>' +
+        '<span class="chart-value">' + esc(present ? r.value : "no header") + '</span></div>';
+    }).join("");
+    growBars(box);
+  }
+
   function renderFireChart(m) {
     var box = document.getElementById("fire-chart");
     if (!box || !m.history || !m.history.per_check) return;
@@ -369,6 +390,7 @@
     .then(function (loaded) {
       renderMisp(loaded[0]);
       if (measurement && measurement.history) renderHistory(measurement.history, loaded[3]);
+      renderHstsChart(loaded[1]);
       document.getElementById("mech-hsts").innerHTML = mechHsts(loaded[1]);
       document.getElementById("mech-probe").innerHTML = mechProbe(loaded[2]);
       renderControlsStrip(loaded[3]);

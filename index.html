@@ -163,6 +163,12 @@
       One connection is not an answer when an edge answers differently on the next one. This is why the header is
       read twice, and what a single read would have missed.
     </p>
+    <figure class="chart">
+      <figcaption>Every HSTS read, one bar per fresh connection. Six reads of the same host in a row, and the header
+        is not always there: a single-read scanner reports whichever it hit. From
+        <code>results/hsts-reads.json</code>, taken 2026-12-28T17:23Z.</figcaption>
+      <div class="chart-rows" id="hsts-chart"></div>
+    </figure>
     <div class="panel" style="padding:6px 6px 2px">
       <div id="mech-hsts"></div>
     </div>
@@ -328,7 +334,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
-<script src="app.js?v=20261229p"></script>
+<script src="app.js?v=20261229q"></script>
 <script src="workspace.js?v=20261229d"></script>
 </body>
 </html>
