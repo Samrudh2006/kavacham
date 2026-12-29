@@ -85,6 +85,17 @@ def mode_at_head(path: str) -> str | None:
     return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
 
 
+def blob_in_index(path: str) -> str | None:
+    """The blob the commit would carry for this path, read from the index."""
+    result = subprocess.run(["git", "-C", REPO, "ls-files", "-s", "--", path],
+                            capture_output=True, text=True)
+    line = result.stdout.strip()
+    if not line:
+        return None
+    parts = line.split()
+    return parts[1] if len(parts) > 1 else None
+
+
 def mode_in_index(path: str) -> str | None:
     out = git("ls-files", "-s", "--", path).split()
     return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
@@ -208,6 +219,18 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = []
     mode_changes: list[str] = []
+    # Staged, then edited again: the index carries the older bytes and the commit would
+    # ship them while the guard says the path is staged. Compare the two blobs for every
+    # intended path, so "staged" cannot mean "staged as of a moment ago".
+    for path in intended:
+        if not os.path.exists(os.path.join(REPO, path)):
+            continue
+        index_blob = blob_in_index(path)
+        work_blob = blob(path)
+        if index_blob and work_blob and index_blob != work_blob:
+            problems.append("%s is staged with %s but the working tree now holds %s - stage it "
+                            "again or the commit carries the older bytes"
+                            % (path, index_blob[:12], work_blob[:12]))
     deletions = []
     for path in intended:
         full = os.path.join(REPO, path)
