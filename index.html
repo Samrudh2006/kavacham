@@ -36,14 +36,14 @@
     </div>
     <figure class="hero-shot">
       <picture>
-        <source media="(max-width: 640px)" srcset="docs/workspace-390.png">
-        <img src="docs/workspace-600.png" width="585" height="965"
+        <source media="(max-width: 640px)" srcset="docs/card-aplus-390.png">
+        <img src="docs/card-aplus.png" width="585" height="472"
              alt="The kavacham workspace: github.com grading A+ 100/100 above expired.badssl.com grading F 20/100, each card stamped with the commit that graded it">
       </picture>
-      <figcaption>Two hosts audited from this page, each card stamped with the commit that graded it. Captured at the
-        width it is shown, not shrunk from a wide shot: the phone file is 376px of real 390px rendering, the wide one
-        585px of a 600px one. A picture of those runs (04:55Z and 03:55Z, serving <code>56bcb98</code> and
-        <code>7480d86</code>), not a rendering: <a href="docs/screenshots.json">its provenance</a>.</figcaption>
+      <figcaption>One host audited from this page, the card stamped with the commit that graded it. Captured at the
+        width it is shown, not shrunk from a wide shot: the phone file is 376px of a real 390px rendering, the wide one
+        585px of a 600px one. The expired certificate that graded F 20/100 is in <a href="#stage-verdict">the
+        verdict</a>. Provenance, including the scale each file is displayed at: <a href="docs/screenshots.json">docs/screenshots.json</a>.</figcaption>
     </figure>
   </section>
 
@@ -232,7 +232,17 @@
     <p class="sub" id="history-changes"></p>
     <div class="method" id="method"></div>
     <p class="sub" id="hostset-line"></p>
-  </section>
+  
+    <figure class="chart">
+      <picture>
+        <source media="(max-width: 640px)" srcset="docs/card-expired-390.png">
+        <img src="docs/card-expired.png" width="585" height="488"
+             alt="The same workspace grading expired.badssl.com: F 20/100, with -30 TLS_BELOW_12, -40 CERT_EXPIRED and -10 NO_HSTS shown and the arithmetic 100 - 30 - 40 - 10 = 20">
+      </picture>
+      <figcaption>The other half of the pair: expired.badssl.com through the same engine, F 20/100, each deduction
+        named and the arithmetic printed under it. Captured at the width it is shown, like the one in the hero.</figcaption>
+    </figure>
+</section>
 
   <section id="limits">
     <h2>What this does not catch</h2>
