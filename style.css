@@ -567,6 +567,15 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
   .stage-head { gap: 8px; align-items: center; }
   .stage-head h2 { font-size: 1.05rem; }
   .stage-block .panel, .panel { overflow-x: auto; }
+  /* A table is 811px wide at this width and does not shrink. Stacked, each row reads as a
+     card of label/value pairs and nothing is cut off or scrolled sideways. */
+  table.findings-table tr:first-child { display: none; }
+  table.findings-table, table.findings-table tbody, table.findings-table tr, table.findings-table td { display: block; width: auto; }
+  table.findings-table tr { border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 10px; background: var(--panel-2); }
+  table.findings-table td { border: 0; padding: 2px 0; display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+  table.findings-table td:before { content: attr(data-label); color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; flex: 0 0 auto; }
+  table.findings-table td:not([data-label]):before { content: none; }
+  table.findings-table td.num { text-align: right; white-space: normal; }
   .now-form input { flex: 1 1 100%; }
   .now-form button { width: 100%; }
   .slot { padding: 14px; }

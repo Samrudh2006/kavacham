@@ -278,6 +278,26 @@
     document.getElementById("hosts-table").innerHTML =
       "<tr><th>Host</th><th class='num'>Grade</th><th class='num'>Score</th><th>Negotiated</th><th>Cipher</th>" +
       "<th class='num'>Cert days</th><th>Findings</th></tr>" + rows;
+    labelTables();
+  }
+
+  // Every cell of a findings table carries the column heading it sits under, so the phone
+  // layout can stack a row as label/value pairs instead of scrolling 811px of table inside a
+  // 390px screen. The headings are read off the row the renderer just wrote, so this cannot
+  // drift from the columns.
+  function labelTables() {
+    var tables = document.querySelectorAll("table.findings-table");
+    for (var t = 0; t < tables.length; t++) {
+      var rows = tables[t].rows;
+      if (!rows.length) continue;
+      var heads = [];
+      for (var c = 0; c < rows[0].cells.length; c++) heads.push(rows[0].cells[c].textContent);
+      for (var r = 1; r < rows.length; r++) {
+        for (var i = 0; i < rows[r].cells.length; i++) {
+          if (heads[i]) rows[r].cells[i].setAttribute("data-label", heads[i]);
+        }
+      }
+    }
   }
 
   function renderRubric(m) {
@@ -291,6 +311,7 @@
     }).join("");
     document.getElementById("rubric-table").innerHTML =
       "<tr><th>Check</th><th class='num'>Cost</th><th>What it means</th><th class='num'>Fired on</th></tr>" + rows;
+    labelTables();
   }
 
   function renderMisp(misp) {
@@ -305,6 +326,7 @@
       "<tr><td class='id'>hosts carrying a finding</td><td class='num'>" + misp.hosts_with_findings.length + "</td></tr>" +
       rows;
     document.getElementById("misp-table").innerHTML = rows;
+    labelTables();
   }
 
   function renderHistory(hist, ctrl) {
@@ -329,6 +351,7 @@
         "</td><td class='num'>" + fired + "</td><td>" + lastCell + "</td></tr>";
     }).join("");
     el.innerHTML = "<tr><th>Check</th><th>Control proves it</th><th class='num'>Fired on</th><th>Last fired</th></tr>" + rows;
+    labelTables();
     var box = document.getElementById("history-changes");
     if (box) {
       var ch = hist.host_changes || {};
