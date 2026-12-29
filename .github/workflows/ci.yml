@@ -28,6 +28,8 @@ jobs:
         run: python3 measure.py --selfcheck
       - name: Every published figure still matches the file it cites
         run: python3 scripts/render_figures.py --check
+      - name: Every number in the page prose is a stated constant or derived
+        run: python3 scripts/check_page_numbers.py
       - name: Every image the page and README point at exists
         run: python3 scripts/check_assets.py
       - name: Every claim a commit made about the page is in the page
