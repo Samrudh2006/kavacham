@@ -476,7 +476,15 @@ def normalize_target(target):
             host = text
     else:
         host = text
-    return host.lower(), port
+    host = host.lower()
+    # a pasted internationalised name is a hostname, not a typo: DNS takes the
+    # punycode form, so encode it here rather than letting a validator refuse it
+    if not host.isascii():
+        try:
+            host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            pass  # left as typed; the caller's validation refuses it with a reason
+    return host, port
 
 
 def audit(host, port=443, timeout=8, addresses=None):
@@ -838,6 +846,15 @@ def cmd_selftest(args):
           [c for c, _ in hsts_findings("", "max-age=31536000", False)], ["NO_HSTS"])
     check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
     check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
+
+    # what people paste: a URL, a bare host, a port, a trailing dot, an IDN
+    check("target: a pasted URL", normalize_target("https://github.com/x/y"), ("github.com", 443))
+    check("target: host:port", normalize_target("example.org:8443"), ("example.org", 8443))
+    check("target: trailing dot", normalize_target("GitHub.com."), ("github.com", 443))
+    check("target: an IPv6 literal with a port", normalize_target("[2606:4700::1]:8443"), ("2606:4700::1", 8443))
+    check("target: a userinfo prefix", normalize_target("user@github.com"), ("github.com", 443))
+    check("target: an internationalised name becomes punycode",
+          normalize_target("MÜNCHEN.DE"), ("xn--mnchen-3ya.de", 443))
 
     # the weak-cipher verdict is a naming decision, and the families a distro
     # OpenSSL no longer builds still have to be named: this is the half of the

@@ -111,7 +111,7 @@ def main():
          "named rather than folded into untested", True),
         ("Measurement wall clock", f"{m['elapsed_s']} s", "results/measurement.json",
          ["elapsed_s"], m["elapsed_s"], "eight hosts in flight, one host's probes in parallel", True),
-        ("Offline selftest cases", "40", "", [], None,
+        ("Offline selftest cases", "46", "", [], None,
          "computed by `python3 kavacham.py selftest`; the count is the number of checks it runs", False),
         ("Chain checks in CI", "6", "", [], None,
          "computed by `python3 chaincheck.py` on Python 3.13: both directions of the chain read", False),
