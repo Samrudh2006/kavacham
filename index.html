@@ -41,14 +41,14 @@
         or read its own negotiated cipher, which is why this one check cannot run in the page. The first request after
         a quiet period can take up to a minute while the service wakes. The rate limit is politeness rather than
         defence: it is keyed on the forwarded client address, and a scripted client can set that header itself. Browsers
-        cannot, which is the audience it is for. What you audit stays in this browser: the last six results are kept in
+        cannot, which is the audience it is for. What you audit stays in this browser: the last <span id="keep-count">few</span> results are kept in
         local storage so they survive a reload, and none of them are sent back to the server or stored there.
       </p>
     </div>
     <form class="now-form" id="now-form" autocomplete="off">
       <input id="now-host" name="host" type="text" placeholder="example.org" spellcheck="false" aria-label="Host to audit">
       <button type="submit">Audit</button>
-      <span class="now-hint" id="now-hint">port 443 only · 6 audits a minute · the host is not logged</span>
+      <span class="now-hint" id="now-hint">port 443 only · the service reports its limits with each result · the host is not logged</span>
       <span class="now-saved" id="now-saved">nothing saved yet</span>
       <a href="#now" class="now-clear" id="now-clear">clear saved</a>
     </form>
@@ -235,7 +235,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
-<script src="app.js?v=20261229l"></script>
-<script src="workspace.js?v=20261229c"></script>
+<script src="app.js?v=20261229m"></script>
+<script src="workspace.js?v=20261229d"></script>
 </body>
 </html>

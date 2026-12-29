@@ -209,6 +209,9 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             _slots.release()
         result["serving_commit"] = COMMIT
+        # the page quotes a limit; let it quote the one this process is running
+        # with rather than the default it was written against
+        result["limits"] = f"{PER_MINUTE} audits a minute, {PER_HOUR} an hour, port 443 only"
         result["rubric"] = {k: {"points": v["points"], "title": v["title"]} for k, v in kavacham.RUBRIC.items()}
         return self._send(200, result)
 

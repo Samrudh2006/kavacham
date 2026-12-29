@@ -196,7 +196,7 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 ## What next
 
 - `WEAK_CIPHER` on a legacy family: the local control proves it on NULL-family suites, and this interpreter's OpenSSL builds no 3DES or RC4, so those families are named as untested rather than proven. Proving them needs an OpenSSL that still offers them, and a control that is skipped for lack of one has to say so in red, not pass quietly.
-- The host set is 24 fixed names and a name that stops resolving leaves a permanent "did not answer" that says nothing about anyone's TLS. The set-change record now reports added and dropped names separately from a host that recovered, so a substitution cannot read as a recovery; the next step is a periodic check that every name in the set still resolves before a run counts it as a host.
+- The host set is 24 fixed names. A name that does not resolve is now counted apart from a host that refused (`hosts.unresolved`), the set-change record reports added and dropped names separately from a host that recovered, and the page carries the newest change with its date. What is still missing is a periodic re-check of the whole list against the DNS, so a name that dies between runs is noticed by the run that follows rather than by a reader.
 - The two-pass determinism check compares a run with itself. Comparing a host's grade with its grade in the previous run is recorded, but only for the hosts that answered both times.
 
 ## Licence

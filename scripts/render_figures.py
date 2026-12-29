@@ -76,7 +76,7 @@ def check_prose_counts():
             page = fh.read()
     except OSError as exc:
         return f"index.html is unreadable: {exc}"
-    for span in ("rubric-count", "controls-count"):
+    for span in ("rubric-count", "controls-count", "keep-count"):
         match = re.search(r'id="' + span + r'"[^>]*>([^<]*)<', page)
         if not match:
             return f'the page has no <span id="{span}"> for that count'

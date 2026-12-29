@@ -16,6 +16,10 @@
   var slots = ["slot-a", "slot-b"];
   var STORE = "kavacham.audits.v1";
   var KEEP = 6;
+  // the page states this number in prose; it comes from here rather than from a
+  // sentence someone has to remember to edit when the number changes
+  var keepLabel = document.getElementById("keep-count");
+  if (keepLabel) keepLabel.textContent = String(KEEP);
   var audits = [];
 
   function loadSaved() {
@@ -167,7 +171,8 @@
       .then(function (res) {
         if (!res.ok) { fail(res.body.error || "the auditor refused that host"); setHint("refused: " + (res.body.error || "no reason given"), false); return; }
         render(res.body);
-        setHint("probed in " + ((Date.now() - started) / 1000).toFixed(1) + " s · the host is not logged", false);
+        var limits = res.body && res.body.limits ? " · " + res.body.limits : "";
+        setHint("probed in " + ((Date.now() - started) / 1000).toFixed(1) + " s" + limits + " · the host is not logged", false);
       })
       .catch(function () {
         fail("the auditor did not answer. If it was asleep, try once more: the first request wakes it.");
