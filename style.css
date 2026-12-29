@@ -590,3 +590,8 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
 .build { color: var(--muted-2); font-size: 0.78rem; margin-top: 10px; line-height: 1.6; }
 .build a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .build a:hover { color: var(--accent-text); }
+
+/* An image in a section never pushes the page sideways: the width attribute is a hint for
+   layout stability, not a floor. At 390 the verdict card was rendering 585px wide in a 375px
+   page, and the picture element had already chosen the 376px file - it was being upscaled. */
+figure.chart img, .stage-block figure img { max-width: 100%; height: auto; }
