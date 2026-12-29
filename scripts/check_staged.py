@@ -117,7 +117,14 @@ def main(argv: list[str] | None = None) -> int:
     REPO = args.root
 
     intended = list(args.intends)
-    if args.intends_all:
+    has_head = subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet", "HEAD"],
+                              capture_output=True, text=True).returncode == 0
+    if args.intends_all and not has_head:
+        # A repository with no commits yet has no HEAD to diff against, and `git diff HEAD`
+        # dies with "ambiguous argument 'HEAD'". Every tracked file is new in that state, so
+        # check them as new rather than blocking the very first commit.
+        intended.extend(p for p in git("ls-files").splitlines() if p and p not in intended)
+    elif args.intends_all:
         # Everything a commit would carry, staged or not. `git diff --name-only` is the wrong
         # base: once the work is staged it is empty, so a pre-commit hook built on it compares
         # nothing and passes. That bug was in the shipped version of this file.
@@ -232,6 +239,10 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems:
             print("STAGING: " + problem, file=sys.stderr)
         return 1
+    if not has_head:
+        print("%d file(s) intended; this repository has no HEAD yet, so every one is new"
+              % len(intended))
+        return 0
     note = ""
     if deletions:
         note = ", %d staged deletion(s): %s" % (len(deletions), ", ".join(deletions[:5]))
