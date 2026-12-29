@@ -30,6 +30,19 @@
     return false;
   }
 
+  // Does this box paint its own area? A stretched grid item with a transparent background and no
+  // border shows the reader nothing in the space below its text, so that space is not a fault.
+  // Without this rule every equal-height row of text columns reads as 68px of emptiness.
+  function boxPaints(el) {
+    var st = getComputedStyle(el);
+    var bg = st.backgroundColor || "";
+    var parentBg = el.parentElement ? getComputedStyle(el.parentElement).backgroundColor : "";
+    if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent" && bg !== parentBg) return true;
+    if (st.borderTopWidth !== "0px" || st.borderBottomWidth !== "0px" ||
+        st.borderLeftWidth !== "0px" || st.borderRightWidth !== "0px") return true;
+    return false;
+  }
+
   // Bottom of the last painted thing inside this box, in the box's own coordinates.
   function contentBottom(el) {
     var box = el.getBoundingClientRect();
@@ -84,9 +97,11 @@
           boxHeight: Math.round(box.height)
         });
       }
-      if (t > trail) { trail = t; trailBox = box; }
+      if (t > trail && boxPaints(cols[i])) { trail = t; trailBox = box; }
     }
     var imbalance = Math.round(Math.max.apply(null, bottoms) - Math.min.apply(null, bottoms));
+    // An imbalance between two transparent columns is invisible too.
+    if (imbalance > 0 && !cols.some(boxPaints)) imbalance = 0;
     if (trail > 40 || imbalance > 60) {
       problems.push({
         kind: trail >= imbalance ? "trailing emptiness" : "column imbalance",
