@@ -103,13 +103,25 @@ def open_socket(host, port, timeout, addresses=None):
     """
     if not addresses:
         return socket.create_connection((host, port), timeout=timeout)
-    last = None
+    # Try each checked address, and report the first one's failure when all fail:
+    # the first is the address an ordinary client would have used, so its error is
+    # the one that explains the host. Reporting the last attempt instead told a
+    # visitor "Network is unreachable" (a route-less IPv6 attempt) about a host
+    # whose real answer was that its primary address timed out.
+    first_error = None
+    tried = 0
     for address in addresses:
+        tried += 1
         try:
             return socket.create_connection((address, port), timeout=timeout)
         except OSError as exc:
-            last = exc
-    raise last if last else OSError("no address to connect to")
+            if first_error is None:
+                first_error = exc
+    if first_error is None:
+        raise OSError("no address to connect to")
+    if tried > 1:
+        raise OSError(f"{first_error} (tried {tried} addresses)")
+    raise first_error
 
 
 def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False,
@@ -903,6 +915,38 @@ def cmd_selftest(args):
           socket_error(addresses=["127.0.0.1"]), "address")
     check("no pinned address: the name is resolved as usual",
           socket_error(), "dns")
+
+    # a pinned list falls through to the next address, and reports the first
+    # address's failure when they all fail
+    import threading
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    port = listener.getsockname()[1]
+    accepted = []
+
+    def accept_one():
+        try:
+            conn, _ = listener.accept()
+            accepted.append(True)
+            conn.close()
+        except OSError:
+            pass
+
+    thread = threading.Thread(target=accept_one, daemon=True)
+    thread.start()
+    connected = False
+    try:
+        sock = open_socket("pinned.example", port, 2, ["127.0.0.2", "127.0.0.1"])
+        connected = True
+        sock.close()
+    except OSError as exc:
+        connected = str(exc)
+    finally:
+        thread.join(timeout=2)  # the accept happens on the other thread; wait for it
+        listener.close()
+    check("a pinned list falls through to the address that answers",
+          (connected is True and bool(accepted)) or f"connected={connected} accepted={accepted}", True)
 
     # the count is printed on the page and in the README, so adding a check has
     # to be a deliberate act in three places, not a silent drift

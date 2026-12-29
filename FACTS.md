@@ -362,7 +362,11 @@ print(kavacham.tls_connect('example.org', 443, 5, addresses=['127.0.0.1'])[2])" 
 ```
 
 The second command proves the address check; the third proves the pin, because the
-name resolves fine and the connection still goes to the address it was given.
+name resolves fine and the connection still goes to the address it was given. When a
+name has more than one address the probe tries each and reports the first one's
+failure, with the count: `smtp.gmail.com` answers with `timed out (tried 2 addresses)`
+rather than the IPv6 attempt's `Network is unreachable`, which was true of this
+machine's routing and said nothing about the host.
 
 ## How the chain read landed, wrong turns included
 
