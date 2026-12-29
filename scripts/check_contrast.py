@@ -84,6 +84,23 @@ def main() -> int:
             print(f"{state} --{name} {colour} on --{ground_name} {ground}: {got:.2f}:1 (needs {need}:1)")
             if got < need:
                 failures.append(f"--{name} on --{ground_name} is {got:.2f}:1, below {need}:1")
+    # the palette's graphic colours are not text colours: --accent is 4.2:1 on white,
+    # which is fine for a bar or a border and not for a label. This caught a live case
+    # (span.node-name in copper) that the variable list alone could not see.
+    try:
+        with open(CSS, encoding="utf-8") as fh:
+            css = fh.read()
+    except OSError as exc:
+        failures.append(f"style.css is unreadable: {exc}")
+        css = ""
+    for name, (kind, _grounds) in ROLES.items():
+        if kind != GRAPHIC:
+            continue
+        for match in re.finditer(r"color:\s*var\(--" + re.escape(name) + r"\)", css):
+            line = css.count("\n", 0, match.start()) + 1
+            print(f"FAIL --{name} is used as a text colour at style.css:{line}; it is a fill colour")
+            failures.append(f"--{name} used as text at style.css:{line}")
+
     for label, text, ground, kind in LITERAL_PAIRS:
         need = 4.5 if kind == TEXT else 3.0
         got = ratio(text, ground)

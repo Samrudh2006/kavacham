@@ -8,7 +8,7 @@
 <meta property="og:title" content="kavacham - TLS grading you can recompute">
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261229e">
+<link rel="stylesheet" href="style.css?v=20261229f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -24,13 +24,47 @@
     </nav>
   </header>
 
-  <h1>A grade is a published rule, not an opinion.</h1>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>A grade is a published rule, not an opinion.</h1>
+      <p class="lede">
+        <span id="rubric-count">Every check</span>, fixed point costs, each with a stated reason. The arithmetic is a dict in the tool, printed by
+        <code>kavacham rubric</code> and applied in the same run that probes the host, so you can re-add the deductions
+        from any report and land on the same score. Standard library only, no account, no key.
+      </p>
+      <p class="hero-cta"><a class="cta" href="#now">Audit a host now</a><a class="cta-quiet" href="FACTS.md">every number, with its command</a></p>
+    </div>
+    <figure class="hero-shot">
+      <img src="docs/workspace.png" alt="The kavacham workspace: expired.badssl.com grading F 20/100 beside github.com grading A+ 100/100, each card stamped with the commit that graded it">
+      <figcaption>Two hosts audited from this page in one session, each card stamped with the commit that graded it. A picture of that run (2026-12-29T03:55Z, serving <code>7480d86</code>), not a rendering: <a href="docs/screenshots.json">its provenance</a>.</figcaption>
+    </figure>
+  </section>
 
-  <p class="lede">
-    <span id="rubric-count">Every check</span>, fixed point costs, each with a stated reason. The arithmetic is a dict in the tool, printed by
-    <code>kavacham rubric</code> and applied in the same run that probes the host, so you can re-add the deductions
-    from any report and land on the same score. Standard library only, no account, no key.
-  </p>
+  <section class="diff" id="differs">
+    <h2>Where this differs from the reference free tester</h2>
+    <p class="sub">SSL Labs is the reference free TLS tester and this does not replace it: it probes more, from many
+      vantage points, with a history this tool does not keep. These are the three things it does not give you, and each
+      one is checkable in this repository rather than asserted here.</p>
+    <div class="diff-grid">
+      <article>
+        <h3>The rubric is a dict in the tool</h3>
+        <p><code>python3 kavacham.py rubric</code> prints every check with its fixed cost and its reason, and the same
+          run that probes a host applies it. Any report can be re-added by hand and land on the same score - including
+          a report you did not generate. <a href="FACTS.md">FACTS.md</a> carries the commands.</p>
+      </article>
+      <article>
+        <h3>Every check has a control that makes it fire</h3>
+        <p>A measurement cannot tell a working check from a dead one. Each check here is proved against a local server
+          built to be wrong on purpose, and a check with no control is published as unproven instead of counted as
+          working. <a href="results/controls.json">results/controls.json</a> is the run.</p>
+      </article>
+      <article>
+        <h3>It runs where you do</h3>
+        <p>Standard library, no account, no key: the same audit in your CI on every push, offline against a staging
+          server, and exported as a MISP event with a read-back before the count is published. <a href="#install">install</a></p>
+      </article>
+    </div>
+  </section>
 
   <section class="now" id="now">
     <div class="now-head">
