@@ -118,6 +118,7 @@
       "<span class='node-name'>Verdict</span>" + verdict + "</div></li></ol>" +
       "<footer class='slot-foot'>" + esc(cert.subject || "") + (cert.issuer ? " · issued by " + esc(cert.issuer) : "") +
       (cert.days_left != null ? " · " + cert.days_left + " days left" : "") +
+      (result.portNote ? "<br><span class='slot-src'>" + esc(result.portNote) + "</span>" : "") +
       "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) +
       (result.savedAt ? " · kept from " + esc(String(result.savedAt).slice(0, 16)) + "Z" : "") + "</span></footer>";
   }
@@ -164,12 +165,20 @@
     var input = document.getElementById("now-host");
     var host = (input && input.value || "").trim();
     if (!host) { input && input.focus(); return; }
-    setHint("probing " + host + " — the first request after a quiet period can take up to a minute", true);
+    // A host typed as name:port is audited on 443 whatever the port says. Saying so is the
+    // difference between a card the reader can trust and one that quietly answers a different
+    // question from the one asked.
+    var portMatch = host.match(/^([^:]+):(\d{1,5})$/);
+    var portNote = portMatch ? "port " + portMatch[2] + " ignored - this audits 443 only" : "";
+    if (portMatch) host = portMatch[1];
+    setHint("probing " + host + (portNote ? " (" + portNote + ")" : "") +
+      " — the first request after a quiet period can take up to a minute", true);
     var started = Date.now();
     fetch(API + "/audit?host=" + encodeURIComponent(host))
       .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
       .then(function (res) {
         if (!res.ok) { fail(res.body.error || "the auditor refused that host"); setHint("refused: " + (res.body.error || "no reason given"), false); return; }
+        if (portNote) res.body.portNote = portNote;
         render(res.body);
         var limits = res.body && res.body.limits ? " · " + res.body.limits : "";
         setHint("probed in " + ((Date.now() - started) / 1000).toFixed(1) + " s" + limits + " · the host is not logged", false);
