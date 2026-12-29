@@ -126,6 +126,15 @@ h1 {
 
 .diff { padding: var(--section-gap) 0 0; }
 .diff h2 { font-size: var(--fs-h2); margin: 0 0 var(--space); letter-spacing: -0.01em; }
+.check-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 calc(var(--space) * 2); }
+.check-pill {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: 0.02em;
+  padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--muted); background: var(--panel);
+}
+.check-pill.proven { border-color: var(--ok); color: var(--ok); }
+.check-pill.unproven { border-color: var(--severe); color: var(--severe); }
+
 .diff-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -138,7 +147,16 @@ h1 {
 
 @media (max-width: 980px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: calc(var(--space) * 2.5); }
-  .diff-grid { grid-template-columns: minmax(0, 1fr); }
+  .check-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 calc(var(--space) * 2); }
+.check-pill {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: 0.02em;
+  padding: 3px 7px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--muted); background: var(--panel);
+}
+.check-pill.proven { border-color: var(--ok); color: var(--ok); }
+.check-pill.unproven { border-color: var(--severe); color: var(--severe); }
+
+.diff-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .lede {

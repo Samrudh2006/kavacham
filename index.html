@@ -8,7 +8,7 @@
 <meta property="og:title" content="kavacham - TLS grading you can recompute">
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261229i">
+<link rel="stylesheet" href="style.css?v=20261229j">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -45,6 +45,7 @@
     <p class="sub">SSL Labs is the reference free TLS tester and this does not replace it: it probes more, from many
       vantage points, with a history this tool does not keep. These are the three things it does not give you, and each
       one is checkable in this repository rather than asserted here.</p>
+    <div class="check-strip" id="controls-strip" aria-label="Every check, and whether a control has proved it"></div>
     <div class="diff-grid">
       <article>
         <h3>The rubric is a dict in the tool</h3>
@@ -92,17 +93,14 @@
     </div>
   </section>
 
-  <section class="chain-intro">
-    <h2>The chain, in the order the audit walks it</h2>
-    <p class="sub">
-      A TLS grade is not a score out of nowhere. It is what happened at five points, in order: the host, the
-      handshake it allowed, the certificate it presented, the chain behind that certificate, the header it sent,
-      and the verdict those four add up to. Everything below is one of those points, drawn from a run you can repeat.
-    </p>
-  </section>
 
   <section class="stage-block" id="stage-host">
     <div class="stage-head"><span class="stage-no">01</span><h2>The host</h2></div>
+    <p class="sub">
+      The chain is walked in order and everything below is one of its points: the host, the handshake it allowed,
+      the certificate it presented, the chain behind that certificate, the header it sent, and the verdict those add
+      up to. Each section is drawn from a run you can repeat.
+    </p>
     <p class="sub">
       Twenty-four real public hosts, audited live, each one twice in the same run, <strong>as of
       <span id="run-stamp">the last recorded run</span></strong>. A reachability count is true on the day it was
@@ -281,7 +279,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
-<script src="app.js?v=20261229o"></script>
+<script src="app.js?v=20261229p"></script>
 <script src="workspace.js?v=20261229d"></script>
 </body>
 </html>

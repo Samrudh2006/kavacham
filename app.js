@@ -148,6 +148,20 @@
     });
   }
 
+  // one pill per check, filled when a control has made it fire: the claim above
+  // the pills is that every check has one, so the strip is the claim's evidence
+  function renderControlsStrip(controls) {
+    var box = document.getElementById("controls-strip");
+    if (!box || !controls || !controls.checks) return;
+    var names = Object.keys(controls.checks);
+    box.innerHTML = names.map(function (name) {
+      var proven = controls.checks[name].proven;
+      return '<span class="check-pill' + (proven ? " proven" : " unproven") + '" title="' +
+        esc(proven ? (controls.checks[name].reason || "proven") : "no control makes this fire") + '">' +
+        esc(name) + '</span>';
+    }).join("");
+  }
+
   function renderExpiryChart(m) {
     var box = document.getElementById("expiry-chart");
     if (!box) return;
@@ -357,6 +371,7 @@
       if (measurement && measurement.history) renderHistory(measurement.history, loaded[3]);
       document.getElementById("mech-hsts").innerHTML = mechHsts(loaded[1]);
       document.getElementById("mech-probe").innerHTML = mechProbe(loaded[2]);
+      renderControlsStrip(loaded[3]);
       var ctl = document.getElementById("controls-count");
       if (ctl && loaded[3]) {
         var c = loaded[3];
