@@ -83,6 +83,20 @@
     if (cols.length < 2) continue;
     examined++;
 
+    // A grid with more rows than columns is not one row of columns. Group the columns by the
+    // band they sit in, or a four-by-two card grid reads as eight columns 234px apart when the
+    // worst real gap inside a row is 55px.
+    var rows = [];
+    cols.forEach(function (el) {
+      var top = Math.round(el.getBoundingClientRect().top);
+      var row = null;
+      for (var ri = 0; ri < rows.length; ri++) {
+        if (Math.abs(rows[ri].top - top) <= 6) { row = rows[ri]; break; }
+      }
+      if (!row) { row = { top: top, cols: [] }; rows.push(row); }
+      row.cols.push(el);
+    });
+
     var bottoms = cols.map(contentBottom);
     var trail = 0;
     var trailBox = null;
@@ -99,7 +113,14 @@
       }
       if (t > trail && boxPaints(cols[i])) { trail = t; trailBox = box; }
     }
-    var imbalance = Math.round(Math.max.apply(null, bottoms) - Math.min.apply(null, bottoms));
+    // Imbalance is measured inside a row, never across rows.
+    var imbalance = 0;
+    rows.forEach(function (row) {
+      if (row.cols.length < 2) return;
+      var bs = row.cols.map(contentBottom);
+      var gap = Math.round(Math.max.apply(null, bs) - Math.min.apply(null, bs));
+      if (gap > imbalance) imbalance = gap;
+    });
     // An imbalance between two transparent columns is invisible too.
     if (imbalance > 0 && !cols.some(boxPaints)) imbalance = 0;
     if (trail > 40 || imbalance > 60) {
@@ -107,6 +128,7 @@
         kind: trail >= imbalance ? "trailing emptiness" : "column imbalance",
         where: (c.id || c.className || c.tagName).toString().slice(0, 40),
         columns: cols.length,
+        rows: rows.length,
         trail: trail,
         imbalance: imbalance
       });
