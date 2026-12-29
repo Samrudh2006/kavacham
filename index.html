@@ -8,7 +8,7 @@
 <meta property="og:title" content="kavacham - TLS grading you can recompute">
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261229d">
+<link rel="stylesheet" href="style.css?v=20261229e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -42,11 +42,11 @@
 
   <section class="diff" id="differs">
     <h2>Where this differs from the reference free tester</h2>
-    <p class="sub">SSL Labs is the reference free TLS tester and this does not replace it: it probes more, from many
+    <p class="sub"><a href="https://www.ssllabs.com/ssltest/">SSL Labs</a> is the reference free TLS tester and this does not replace it: it probes more, from many
       vantage points, with a history this tool does not keep. These are the three things it does not give you, and each
       one is checkable in this repository rather than asserted here.</p>
-    <p class="sub">The two others worth naming: <code>testssl.sh</code> runs a wider probe set from your own shell and
-      prints a report, and Mozilla Observatory grades a site's HTTPS configuration and returns a public score. Neither
+    <p class="sub">The two others worth naming: <a href="https://testssl.sh/"><code>testssl.sh</code></a> runs a wider probe set from your own shell and
+      prints a report, and <a href="https://observatory.mozilla.org/">Mozilla Observatory</a> grades a site's HTTPS configuration and returns a public score. Neither
       is replaced here. What this adds to all three is the part below: its own checks are proved against servers built
       to be wrong, and a check it cannot prove is published as unproven rather than scored as working.</p>
     <div class="check-strip" id="controls-strip" aria-label="Every check, and whether a control has proved it"></div>
@@ -66,7 +66,7 @@
       <article>
         <h3>It runs where you do</h3>
         <p>Standard library, no account, no key: the same audit in your CI on every push, offline against a staging
-          server, and exported as a MISP event with a read-back before the count is published. <a href="#install">install</a></p>
+          server, and exported as a <a href="https://www.misp-project.org/">MISP</a> event with a read-back before the count is published. <a href="#install">install</a></p>
       </article>
     </div>
   </section>
@@ -279,8 +279,8 @@
   <section>
     <h2>Interop</h2>
     <p class="sub">
-      Findings convert to a MISP event and the export is parsed back before it is counted.
-      Sigma is not claimed here: a point-in-time configuration audit produces no log line for a Sigma rule to match.
+      Findings convert to a <a href="https://www.misp-project.org/">MISP</a> event and the export is parsed back before it is counted.
+      <a href="https://github.com/SigmaHQ/sigma">Sigma</a> is not claimed here: a point-in-time configuration audit produces no log line for a Sigma rule to match.
     </p>
     <div class="panel" style="padding:6px 6px 2px">
       <table class="findings-table" id="misp-table"></table>
