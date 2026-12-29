@@ -1,0 +1,5 @@
+#!/bin/sh
+# The staging gate: a restored file with an older mtime is invisible to `git add`, and
+# `git status` will call the tree clean while the commit ships without the edit.
+# --intends-all reads `git diff HEAD --name-only`, so it sees staged and unstaged alike.
+python3 "$(git rev-parse --show-toplevel)/scripts/check_staged.py" --intends-all
