@@ -299,8 +299,7 @@
         getJSON("results/misp.json"),
         getJSON("results/hsts-reads.json"),
         getJSON("results/probe-discrimination.json"),
-        getJSON("results/controls.json").catch(function () { return null; }),
-        getJSON("results/history.json").catch(function () { return null; })
+        getJSON("results/controls.json").catch(function () { return null; })
       ]);
     })
     .then(function (loaded) {
