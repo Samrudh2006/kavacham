@@ -104,6 +104,11 @@ def host_changes(previous, current):
 
     A check that stops firing is one signal; a host whose grade drops is the
     other. Both mean the same thing - something changed and nobody said so.
+
+    A dropped host is not a host that recovered. The two runs may not measure the
+    same names, so a host can only come back if it was in both sets; a name that
+    left the list is reported as dropped. Getting that wrong once made a name with
+    no DNS record look like a host that had started answering.
     """
     if not previous or not previous.get("hosts"):
         return {"compared_with": None, "changed": [], "newly_unreachable": [], "newly_reachable": [],

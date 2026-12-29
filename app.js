@@ -156,6 +156,24 @@
     }).join("");
   }
 
+  function renderHostSet() {
+    // the fixed list has a history, and a rate computed today was not computed
+    // over the names that were there before a change
+    var box = document.getElementById("hostset-line");
+    if (!box) return;
+    getJSON("results/hostset.json").then(function (doc) {
+      var change = (doc.changes || [])[0];
+      if (!change) { box.textContent = ""; return; }
+      var moved = [];
+      if ((change.added || []).length) moved.push("added " + change.added.join(", "));
+      if ((change.dropped || []).length) moved.push("dropped " + change.dropped.join(", "));
+      box.textContent = "The measured set changed on " + change.date + ": " + moved.join("; ") +
+        ". " + (change.why ? change.why.charAt(0).toUpperCase() + change.why.slice(1) + "." : "") +
+        (change.correction ? " That is a correction of the list, not a host that recovered." : "") +
+        " Every figure above was measured over the set as it stood on that run's date.";
+    }).catch(function () { box.textContent = ""; });
+  }
+
   function renderHosts(m) {
     var rows = m.results.map(function (r) {
       if (!r.reachable) {
@@ -260,6 +278,7 @@
   getJSON("results/measurement.json")
     .then(function (m) {
       measurement = m;
+      renderHostSet();
       var stamp = document.getElementById("run-stamp");
       if (stamp) stamp.textContent = String(m.generated || "").slice(0, 16) + "Z";
       renderStats(m);

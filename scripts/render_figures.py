@@ -41,6 +41,42 @@ def dig(doc, dotted):
     return cur
 
 
+def check_hostset(measurement):
+    """The host set has a history; this keeps the record of it honest.
+
+    Every name a change says was added must still be in the measured set unless a
+    later change dropped it, every name it says was dropped must not be in it, and
+    no change may be dated after the run that is being published. A record that
+    drifts from the set is worse than no record: it tells a reader the rate was
+    measured over names it was not measured over.
+    """
+    try:
+        with open(os.path.join(ROOT, "results", "hostset.json"), encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return f"unreadable: {exc}"
+    changes = doc.get("changes") or []
+    if not changes:
+        return None
+    current = {r["host"] for r in measurement["results"]}
+    run_date = str(measurement.get("generated") or "")[:10]
+    for change in changes:
+        for field in ("date", "added", "dropped", "why"):
+            if not change.get(field):
+                return f"a change is missing {field}"
+        if str(change["date"]) > run_date:
+            return f"a change is dated {change['date']}, after the run dated {run_date}"
+        for host in change.get("dropped") or []:
+            if host in current:
+                return f"{host} is recorded as dropped and is still in the measured set"
+        for host in change.get("added") or []:
+            dropped_later = any(host in (later.get("dropped") or []) for later in changes
+                                if str(later["date"]) > str(change["date"]))
+            if host not in current and not dropped_later:
+                return f"{host} is recorded as added and is not in the measured set"
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "figures.json"))
@@ -227,7 +263,12 @@ def main():
         if committed != out:
             print("figures.json is stale: run python3 scripts/render_figures.py and commit the result")
             return 1
+        problem = check_hostset(m)
+        if problem:
+            print("results/hostset.json does not match the set that was measured: " + problem)
+            return 1
         print(f"figures.json matches the files it cites ({len(figures)} figures)")
+        print("the host set record agrees with the run it publishes")
         return 0
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)

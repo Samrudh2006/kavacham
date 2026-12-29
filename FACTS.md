@@ -309,6 +309,17 @@ which is why it is reported as intermittent rather than as a clean result. `CERT
 which is expected on a clean internet and is exactly why each of those has a control
 that makes it fire on purpose.
 
+## The host set's own record
+
+```
+jq '.changes' results/hostset.json                 # every change, newest first
+python3 scripts/render_figures.py --check          # fails if the record and the measured set disagree
+```
+
+The check is not decoration: putting `google.com` in the dropped list while it is still
+measured makes it exit 1 with "google.com is recorded as dropped and is still in the
+measured set".
+
 ## Which weak-cipher families are tested, and which are only named
 
 ```
