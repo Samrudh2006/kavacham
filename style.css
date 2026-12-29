@@ -5,12 +5,13 @@
   --line: #d3d8c9;
   --text: #16231b;
   --muted: #5b6a5f;
-  --muted-2: #7f8c81;
+  --muted-2: #616e64;
   --accent: #b4692f;
+  --accent-text: #9a5a24;
   --severe: #a5311d;
-  --high: #b4692f;
-  --medium: #8d7018;
-  --low: #6b7a6f;
+  --high: #9a5a24;
+  --medium: #6f5813;
+  --low: #5c6a60;
   --ok: #1f6f4a;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
@@ -238,7 +239,7 @@ button.primary:hover { filter: brightness(1.08); }
 }
 .finding .why { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-top: 8px; }
 .finding .fix { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-top: 6px; }
-.finding .fix b { color: var(--accent); font-weight: 600; }
+.finding .fix b { color: var(--accent-text); font-weight: 600; }
 
 .clean {
   padding: 26px 16px 30px;
@@ -409,7 +410,7 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
   padding: 12px 22px; font: inherit; font-weight: 600; letter-spacing: 0.02em; cursor: pointer;
   color: #fdfbf7; background: var(--text); border: 1.5px solid var(--text); border-radius: 2px;
 }
-.now-form button:hover { background: var(--accent); border-color: var(--accent); }
+.now-form button:hover { background: var(--accent); border-color: var(--accent); color: #140800; }
 .now-hint { color: var(--muted-2); font-size: 0.86rem; }
 .now-hint.busy { color: var(--accent); }
 .now-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; }
