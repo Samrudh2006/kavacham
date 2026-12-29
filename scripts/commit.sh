@@ -15,5 +15,12 @@ set -e
 # them would block the very commit that stages them
 python3 "$(dirname "$0")/check_staged.py" --intends-all || true
 git add -A
-python3 "$(dirname "$0")/check_staged.py" --intends-all
+# --intends-all reads `git diff --name-only`, which is empty once everything is staged,
+# so the gate names the staged files itself. A run that examined nothing is not a pass.
+staged=$(git diff --cached --name-only)
+if [ -z "$staged" ]; then
+  echo "nothing staged, so there is nothing to commit" >&2
+  exit 1
+fi
+python3 "$(dirname "$0")/check_staged.py" --intends $staged
 git commit "$@"
