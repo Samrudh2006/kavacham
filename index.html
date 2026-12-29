@@ -27,7 +27,7 @@
   <h1>A grade is a published rule, not an opinion.</h1>
 
   <p class="lede">
-    Eleven checks, fixed point costs, each with a stated reason. The arithmetic is a dict in the tool, printed by
+    <span id="rubric-count">Every check</span>, fixed point costs, each with a stated reason. The arithmetic is a dict in the tool, printed by
     <code>kavacham rubric</code> and applied in the same run that probes the host, so you can re-add the deductions
     from any report and land on the same score. Standard library only, no account, no key.
   </p>
@@ -151,8 +151,8 @@
         <div class="mech-name">Every check, proved</div>
         <p class="mech-line">a measurement cannot tell a working check from a dead one; a control can.</p>
         <div class="mech-proof">
-          <p class="mech-note">14 controls, 11 of 11 checks proven, most of them local servers built to be wrong on
-          purpose. A check with no control that fires is published as unproven, with the reason. One more control
+          <p class="mech-note"><span id="controls-count">the controls that prove each check</span>, most of them local
+          servers built to be wrong on purpose. A check with no control that fires is published as unproven, with the reason. One more control
           waits for an OpenSSL that still builds 3DES: none that ships does, so it is recorded as skipped with its
           reason rather than counted as a pass, and the naming half of that check is proven by the selftest.</p>
           <p class="mech-note">Source: <code>results/controls.json</code></p>
@@ -235,7 +235,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
-<script src="app.js?v=20261229j"></script>
+<script src="app.js?v=20261229k"></script>
 <script src="workspace.js?v=20261229c"></script>
 </body>
 </html>

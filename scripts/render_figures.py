@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +40,29 @@ def dig(doc, dotted):
                 raise KeyError(f"{dotted}: no {part!r} in {type(cur).__name__}")
             cur = cur[part]
     return cur
+
+
+def check_prose_counts():
+    """The page's counts come from the files; this keeps them that way.
+
+    A number written into a sentence is right until the day a check is added, and
+    nothing fails when it stops being right. The two places the page states a
+    count in prose read it from results/ at load time; this fails the build if one
+    of them is a literal again.
+    """
+    try:
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as fh:
+            page = fh.read()
+    except OSError as exc:
+        return f"index.html is unreadable: {exc}"
+    for span in ("rubric-count", "controls-count"):
+        match = re.search(r'id="' + span + r'"[^>]*>([^<]*)<', page)
+        if not match:
+            return f'the page has no <span id="{span}"> for that count'
+        text = match.group(1).strip()
+        if re.match(r"^\d", text):
+            return f'<span id="{span}"> holds the literal "{text}" instead of a placeholder'
+    return None
 
 
 def check_hostset(measurement):
@@ -267,6 +291,10 @@ def main():
             print("results/misp.json was built from a different run "
                   f"({misp.get('source_measurement')}) than the measurement it sits beside "
                   f"({m['generated']}): run python3 measure.py")
+            return 1
+        problem = check_prose_counts()
+        if problem:
+            print("index.html has a count back in its prose: " + problem)
             return 1
         problem = check_hostset(m)
         if problem:

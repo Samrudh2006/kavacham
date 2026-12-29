@@ -285,6 +285,10 @@
       renderGrades(m);
       renderHosts(m);
       renderRubric(m);
+      // counts in the prose come from the files, not from a sentence someone has
+      // to remember to edit when a check is added
+      var count = document.getElementById("rubric-count");
+      if (count) count.textContent = Object.keys(m.rubric || {}).length + " checks";
       document.getElementById("mech-rubric").innerHTML = mechRubric(m);
       document.getElementById("mech-cert").innerHTML = mechCert(m);
       return Promise.all([
@@ -300,6 +304,13 @@
       if (measurement && measurement.history) renderHistory(measurement.history, loaded[3]);
       document.getElementById("mech-hsts").innerHTML = mechHsts(loaded[1]);
       document.getElementById("mech-probe").innerHTML = mechProbe(loaded[2]);
+      var ctl = document.getElementById("controls-count");
+      if (ctl && loaded[3]) {
+        var c = loaded[3];
+        ctl.textContent = c.controls_passed + " of " + c.controls_total + " controls pass" +
+          (c.controls_skipped ? " (" + c.controls_skipped + " skipped for lack of a cipher this OpenSSL builds)" : "") +
+          ", " + c.checks_proven + " of " + c.checks_total + " checks proven";
+      }
     })
     .catch(function (err) {
       document.getElementById("stats").innerHTML =
