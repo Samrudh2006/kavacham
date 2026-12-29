@@ -1,14 +1,21 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-28; the measurement below was generated at `2026-12-28T22:40:04Z` and took
-4.4 s, with eight hosts in flight and one host's probes run in parallel.
+2026-12-29; the measurement below was generated at `2026-12-29T00:20:01Z` and took
+4.5 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live on 2026-12-28T22:40Z. 23 completed a
-handshake; `nic.in` did not. The reachability count is true as of that run, not as a
-property of the set.
+24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T00:20Z. All 24 completed
+a handshake. The reachability count is true as of that run, not as a property of the set.
+
+`nic.in` was in the set until 2026-12-29 and never answered. The reason was not its TLS:
+the bare name has no DNS record at all (`socket.getaddrinfo("nic.in", 443)` raises
+`gaierror`), while `www.nic.in` completes a TLSv1.3 handshake. A slot in the set was
+therefore spending every run reporting a name that could not be a host. It was replaced
+by `www.nic.in`, which is audited like any other host and grades A 90/100 with `NO_HSTS`.
+That is a correction of the list, not a recovery: the run record reports a name that
+leaves the set as dropped, never as newly reachable.
 
 `uidai.gov.in` used to be reported unreachable, and the honest reading is that the tool
 changed rather than the server. It still refuses a modern client today:
@@ -43,7 +50,7 @@ The A+ count with its denominator, and the one host checked by hand:
 ```
 jq '.grades["A+"] , .hosts.reachable' results/measurement.json   # 13, 23
 jq '.spot_check' results/measurement.json                        # github.com, A+, 100, no findings, TLSv1.3
-jq '.silent' results/measurement.json                            # nic.in, silent in all 7 runs that recorded it
+jq '.silent' results/measurement.json                            # empty now: every name in the set answers
 ```
 
 ## Findings
@@ -294,14 +301,13 @@ jq '.history' results/measurement.json
 jq '.runs | length' results/history.json
 ```
 
-Ten runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
-`NO_HSTS` and `SHORT_HSTS` fired in all ten. `HSTS_INCONSISTENT` fired in two of the
-ten (`paypal.com`, whose edge answers the header read differently per connection) and
-in none of the five runs since, which is the case the per-check flag exists for: it is
-recorded as stopped firing rather than silently kept. `CERT_EXPIRED`, `CHAIN_INVALID`,
-`WEAK_KEY`, `SHA1_SIGNATURE` and `WEAK_CIPHER` fired in none of them, which is expected
-on a clean internet and is exactly why each of those has a control that makes it fire
-on purpose.
+Twelve runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
+`NO_HSTS` and `SHORT_HSTS` fired in all twelve. `HSTS_INCONSISTENT` fired in three of the
+twelve (`paypal.com`, whose edge answers the header read differently per connection),
+which is why it is reported as intermittent rather than as a clean result. `CERT_EXPIRED`,
+`CHAIN_INVALID`, `WEAK_KEY`, `SHA1_SIGNATURE` and `WEAK_CIPHER` fired in none of them,
+which is expected on a clean internet and is exactly why each of those has a control
+that makes it fire on purpose.
 
 ## Which weak-cipher families are tested, and which are only named
 

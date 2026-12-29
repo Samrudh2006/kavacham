@@ -34,7 +34,10 @@ HOSTS = [
     "uidai.gov.in",
     "irctc.co.in",
     "sbi.co.in",
-    "nic.in",
+    # "nic.in" has no DNS record at all; www.nic.in is the name that answers.
+    # Keeping a name that never resolves made one slot of the fixed set a
+    # permanent "did not answer" that said nothing about anyone's TLS.
+    "www.nic.in",
     "india.gov.in",
     "adityauniversity.in",
     "vit.ac.in",
@@ -103,7 +106,8 @@ def host_changes(previous, current):
     other. Both mean the same thing - something changed and nobody said so.
     """
     if not previous or not previous.get("hosts"):
-        return {"compared_with": None, "changed": [], "newly_unreachable": [], "newly_reachable": []}
+        return {"compared_with": None, "changed": [], "newly_unreachable": [], "newly_reachable": [],
+                "added": [], "dropped": []}
     before = previous.get("hosts") or {}
     changed = []
     for host, grade in current.items():
@@ -113,11 +117,21 @@ def host_changes(previous, current):
             changed.append({"host": host, "before": old, "after": grade, "worse": worse})
     was_unreachable = set(previous.get("unreachable") or [])
     now_unreachable = set(current.get("_unreachable") or [])
+    answered_now = set(k for k in current if not k.startswith("_"))
+    # the two runs may not measure the same set: a name can be replaced in the
+    # list. Only a host present in both sets can have "come back" or "stopped
+    # answering"; a host that left the list is reported as leaving it, because
+    # calling that a recovery would be a statement about the host that the
+    # measurement never made.
+    previous_set = set(before) | was_unreachable
+    current_set = answered_now | now_unreachable
     return {
         "compared_with": previous.get("generated"),
         "changed": changed,
-        "newly_unreachable": sorted(now_unreachable - was_unreachable),
-        "newly_reachable": sorted(was_unreachable - now_unreachable - set(current.keys())),
+        "newly_unreachable": sorted((now_unreachable & previous_set) - was_unreachable),
+        "newly_reachable": sorted((was_unreachable & answered_now) - now_unreachable),
+        "added": sorted(current_set - previous_set),
+        "dropped": sorted(previous_set - current_set),
     }
 
 
@@ -156,12 +170,14 @@ def history_report(runs, by_check, current_hosts=None):
 def selfcheck():
     """The regression detector is a check too, so it gets a control of its own."""
     previous = {"generated": "run-1", "hosts": {"a.example": "A+", "b.example": "B"}, "unreachable": ["x.example"]}
-    current = {"a.example": "B", "b.example": "B", "_unreachable": ["y.example"]}
+    current = {"a.example": "B", "b.example": "B", "x.example": "A", "_unreachable": []}
     got = host_changes(previous, current)
     failures = 0
+    total = 0
 
     def check(name, condition, detail=""):
-        nonlocal failures
+        nonlocal failures, total
+        total += 1
         if condition:
             print("ok   " + name)
         else:
@@ -170,10 +186,20 @@ def selfcheck():
 
     check("a dropped grade is reported as a change",
           got["changed"] == [{"host": "a.example", "before": "A+", "after": "B", "worse": True}], str(got["changed"]))
-    check("a host that stopped answering is reported",
-          got["newly_unreachable"] == ["y.example"], str(got["newly_unreachable"]))
     check("a host that came back is reported",
           got["newly_reachable"] == ["x.example"], str(got["newly_reachable"]))
+    stopped = host_changes({"generated": "run-1", "hosts": {"a.example": "A+", "b.example": "B"}, "unreachable": []},
+                           {"a.example": "A+", "_unreachable": ["b.example"]})
+    check("a host that stopped answering is reported",
+          stopped["newly_unreachable"] == ["b.example"], str(stopped["newly_unreachable"]))
+    # the case this came from: nic.in left the list and www.nic.in joined it, and
+    # the old code called that "nic.in is newly reachable", which was never measured
+    swapped = host_changes({"generated": "run-1", "hosts": {"a.example": "A+"}, "unreachable": ["nic.in"]},
+                           {"a.example": "A+", "www.nic.in": "A", "_unreachable": []})
+    check("a host that left the list is not called newly reachable",
+          swapped["newly_reachable"] == [], str(swapped["newly_reachable"]))
+    check("a host that left the list is reported as dropped", swapped["dropped"] == ["nic.in"], str(swapped["dropped"]))
+    check("a host that joined the list is reported as added", swapped["added"] == ["www.nic.in"], str(swapped["added"]))
     check("nothing changed means nothing reported",
           host_changes(previous, {"a.example": "A+", "b.example": "B", "_unreachable": ["x.example"]})["changed"] == [])
     check("the first run has nothing to compare with",
@@ -199,7 +225,7 @@ def selfcheck():
     check("a check that fired on every recent run and stopped is a regression",
           history_report(steady, {})["regression"] == ["NO_HSTS"],
           str(history_report(steady, {})["regression"]))
-    print(f"{7 - failures}/7 detector cases pass")
+    print(f"{total - failures}/{total} detector cases pass")
     return 0 if failures == 0 else 1
 
 
@@ -347,6 +373,10 @@ def main():
     if changes.get("changed"):
         for c in changes["changed"]:
             print(f"host grade moved: {c['host']} {c['before']} -> {c['after']}" + (" (worse)" if c.get("worse") else ""))
+    if changes.get("added") or changes.get("dropped"):
+        print("the host list changed: added " + (", ".join(changes["added"]) or "nothing")
+              + "; dropped " + (", ".join(changes["dropped"]) or "nothing")
+              + " (a dropped host is not a recovered one)")
     if changes.get("newly_unreachable"):
         print("REGRESSION: hosts that answered in the previous run and did not here: "
               + ", ".join(changes["newly_unreachable"]))

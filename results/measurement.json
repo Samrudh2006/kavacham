@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T22:40:04Z",
+  "generated": "2026-12-29T00:20:01Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -53,15 +53,13 @@
   "rubric_checks": 11,
   "hosts": {
     "listed": 24,
-    "reachable": 23,
-    "unreachable": [
-      "nic.in"
-    ]
+    "reachable": 24,
+    "unreachable": []
   },
   "grades": {
     "A+": 13,
     "B": 3,
-    "A": 4,
+    "A": 5,
     "C": 3
   },
   "spot_check": {
@@ -73,7 +71,7 @@
   },
   "by_check": {
     "NO_FORWARD_SECRECY": 1,
-    "NO_HSTS": 9,
+    "NO_HSTS": 10,
     "CERT_EXPIRING": 1,
     "TLS_BELOW_12": 4,
     "SHORT_HSTS": 2
@@ -89,6 +87,7 @@
     "no_hsts": [
       "uidai.gov.in",
       "sbi.co.in",
+      "www.nic.in",
       "india.gov.in",
       "adityauniversity.in",
       "google.com",
@@ -153,7 +152,7 @@
       "version": "TLSv1.2",
       "cipher": "AES256-SHA",
       "issuer": "Sectigo Limited",
-      "days_left": 130,
+      "days_left": 129,
       "findings": [
         "NO_FORWARD_SECRECY",
         "NO_HSTS"
@@ -178,7 +177,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Entrust Limited",
-      "days_left": 3,
+      "days_left": 2,
       "findings": [
         "CERT_EXPIRING",
         "NO_HSTS"
@@ -186,17 +185,17 @@
       "reachable": true
     },
     {
-      "host": "nic.in",
-      "grade": "F",
-      "score": 0,
-      "version": null,
-      "cipher": null,
-      "issuer": null,
-      "days_left": null,
+      "host": "www.nic.in",
+      "grade": "A",
+      "score": 90,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "issuer": "Let's Encrypt",
+      "days_left": 77,
       "findings": [
-        "UNREACHABLE"
+        "NO_HSTS"
       ],
-      "reachable": false
+      "reachable": true
     },
     {
       "host": "india.gov.in",
@@ -232,7 +231,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Sectigo Limited",
-      "days_left": 94,
+      "days_left": 93,
       "findings": [],
       "reachable": true
     },
@@ -243,7 +242,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 89,
+      "days_left": 88,
       "findings": [],
       "reachable": true
     },
@@ -268,7 +267,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 35,
+      "days_left": 34,
       "findings": [
         "TLS_BELOW_12"
       ],
@@ -318,7 +317,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "DigiCert Inc",
-      "days_left": 65,
+      "days_left": 64,
       "findings": [],
       "reachable": true
     },
@@ -397,7 +396,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Amazon",
-      "days_left": 196,
+      "days_left": 195,
       "findings": [
         "NO_HSTS"
       ],
@@ -410,7 +409,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "DigiCert Inc",
-      "days_left": 103,
+      "days_left": 102,
       "findings": [
         "SHORT_HSTS"
       ],
@@ -423,7 +422,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "SSL Corporation",
-      "days_left": 56,
+      "days_left": 55,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -431,64 +430,64 @@
       "reachable": true
     }
   ],
-  "elapsed_s": 4.4,
+  "elapsed_s": 4.5,
   "history": {
-    "runs": 10,
+    "runs": 12,
     "per_check": {
       "TLS_BELOW_12": {
-        "runs_fired": 10,
-        "runs": 10,
-        "last_fired": "2026-12-28T22:40:04Z"
+        "runs_fired": 12,
+        "runs": 12,
+        "last_fired": "2026-12-29T00:20:01Z"
       },
       "WEAK_CIPHER": {
         "runs_fired": 0,
-        "runs": 10,
+        "runs": 12,
         "last_fired": null
       },
       "NO_FORWARD_SECRECY": {
-        "runs_fired": 10,
-        "runs": 10,
-        "last_fired": "2026-12-28T22:40:04Z"
+        "runs_fired": 12,
+        "runs": 12,
+        "last_fired": "2026-12-29T00:20:01Z"
       },
       "CERT_EXPIRED": {
         "runs_fired": 0,
-        "runs": 10,
+        "runs": 12,
         "last_fired": null
       },
       "CERT_EXPIRING": {
-        "runs_fired": 10,
-        "runs": 10,
-        "last_fired": "2026-12-28T22:40:04Z"
+        "runs_fired": 12,
+        "runs": 12,
+        "last_fired": "2026-12-29T00:20:01Z"
       },
       "CHAIN_INVALID": {
         "runs_fired": 0,
-        "runs": 10,
+        "runs": 12,
         "last_fired": null
       },
       "WEAK_KEY": {
         "runs_fired": 0,
-        "runs": 10,
+        "runs": 12,
         "last_fired": null
       },
       "SHA1_SIGNATURE": {
         "runs_fired": 0,
-        "runs": 10,
+        "runs": 12,
         "last_fired": null
       },
       "NO_HSTS": {
-        "runs_fired": 10,
-        "runs": 10,
-        "last_fired": "2026-12-28T22:40:04Z"
+        "runs_fired": 12,
+        "runs": 12,
+        "last_fired": "2026-12-29T00:20:01Z"
       },
       "SHORT_HSTS": {
-        "runs_fired": 10,
-        "runs": 10,
-        "last_fired": "2026-12-28T22:40:04Z"
+        "runs_fired": 12,
+        "runs": 12,
+        "last_fired": "2026-12-29T00:20:01Z"
       },
       "HSTS_INCONSISTENT": {
-        "runs_fired": 2,
-        "runs": 10,
-        "last_fired": "2026-12-28T21:13:59Z"
+        "runs_fired": 3,
+        "runs": 12,
+        "last_fired": "2026-12-29T00:19:16Z"
       }
     },
     "stopped_firing": [
@@ -496,17 +495,17 @@
     ],
     "regression": [],
     "host_changes": {
-      "compared_with": "2026-12-28T22:36:03Z",
+      "compared_with": "2026-12-29T00:19:16Z",
       "changed": [],
       "newly_unreachable": [],
-      "newly_reachable": []
+      "newly_reachable": [],
+      "added": [],
+      "dropped": []
     }
   },
   "silent": {
-    "hosts": [
-      "nic.in"
-    ],
-    "runs": 7,
+    "hosts": [],
+    "runs": 9,
     "note": "hosts in the fixed set that did not answer in any run that recorded which host was silent"
   }
 }

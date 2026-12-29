@@ -240,9 +240,16 @@
         (ch.newly_reachable || []).forEach(function (h) {
           moves.push("<code>" + esc(h) + "</code> did not answer last run, answered this run");
         });
-        parts.push(moves.length
+        var setNote = "";
+        if ((ch.added || []).length || (ch.dropped || []).length) {
+          var bits = [];
+          if ((ch.added || []).length) bits.push("added " + ch.added.map(function (h) { return "<code>" + esc(h) + "</code>"; }).join(", "));
+          if ((ch.dropped || []).length) bits.push("dropped " + ch.dropped.map(function (h) { return "<code>" + esc(h) + "</code>"; }).join(", ") + " (a dropped host is not a host that recovered)");
+          setNote = " The measured set changed: " + bits.join("; ") + ".";
+        }
+        parts.push((moves.length
           ? "Since the previous run (" + esc(String(ch.compared_with).slice(0, 16)) + "Z): " + moves.join("; ") + "."
-          : "No host changed grade or reachability since the previous run (" + esc(String(ch.compared_with).slice(0, 16)) + "Z).");
+          : "No host changed grade or reachability since the previous run (" + esc(String(ch.compared_with).slice(0, 16)) + "Z).") + setNote);
       }
       box.innerHTML = parts.join(" ");
     }

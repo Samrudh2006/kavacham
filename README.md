@@ -90,18 +90,18 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 
 ## Measured on real hosts
 
-`measure.py`, 2026-12-28T22:40:04Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
+`measure.py`, 2026-12-29T00:20:01Z, 24 public hosts each audited twice, eight hosts in flight, 4.5 s:
 
 | | |
 | --- | --- |
-| hosts that completed a handshake | 23 of 24 (`nic.in` did not) |
-| grades | A+ 13 of 23 graded, A 4, B 3, C 3 |
-| findings | 17 across 12 hosts |
+| hosts that completed a handshake | 24 of 24 |
+| grades | A+ 13 of 24 graded, A 5, B 3, C 3 |
+| findings | 18 across 13 hosts |
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) |
 | spot check on `github.com` | A+ 100/100, no findings, TLSv1.3 (this run's `spot_check`) |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
-| `nic.in` | has not answered in any of the 7 runs that recorded which host was silent |
-| runs recorded | 10, in `results/history.json` |
+| the host set | `nic.in` was replaced by `www.nic.in` on 2026-12-29: the bare name has no DNS record at all, so it had never been a host that could answer |
+| runs recorded | 12, in `results/history.json` |
 | MISP export | 34 attributes, read back 8/8 |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md), and every figure published here is an entry in
@@ -189,7 +189,7 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 ## What next
 
 - `WEAK_CIPHER` on a legacy family: the local control proves it on NULL-family suites, and this interpreter's OpenSSL builds no 3DES or RC4, so those families are named as untested rather than proven. Proving them needs an OpenSSL that still offers them, and a control that is skipped for lack of one has to say so in red, not pass quietly.
-- A host that has never answered is counted across runs now; the next step is retiring it from the fixed set, or replacing it with one that answers, so "23 of 24" does not carry a host that has never once been audited.
+- The host set is 24 fixed names and a name that stops resolving leaves a permanent "did not answer" that says nothing about anyone's TLS. The set-change record now reports added and dropped names separately from a host that recovered, so a substitution cannot read as a recovery; the next step is a periodic check that every name in the set still resolves before a run counts it as a host.
 - The two-pass determinism check compares a run with itself. Comparing a host's grade with its grade in the previous run is recorded, but only for the hosts that answered both times.
 
 ## Licence
