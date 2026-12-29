@@ -203,9 +203,15 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 ## Committing
 
 Commits go through `scripts/commit.sh -m "..."`. It stages, then runs `scripts/check_staged.py --intends-all`, which
-compares `git hash-object` against `HEAD`'s blob for every changed file: after a sandbox restart a restored file can keep
-an older mtime, so `git add` skips it and `git status` reports a clean tree while the commit ships without the edit. The
-check prints what `core.checkStat` is set to, because that setting is what makes a same-size edit invisible.
+compares `git hash-object` against `HEAD`'s blob for every file that differs from `HEAD`: after a sandbox restart a
+restored file can keep an older mtime, so `git add` skips it and `git status` reports a clean tree while the commit ships
+without the edit. The check prints what `core.checkStat` is set to, because that setting is what makes a same-size edit
+invisible, and it fails on an empty list rather than passing.
+
+There is also `.githooks/pre-commit` doing the same thing, and this clone has `core.hooksPath` set to it. It does not
+run in the sandbox that builds this repository: every git command there is passed `-c core.hooksPath=/dev/null`, which
+outranks the local setting. The explicit call in `commit.sh` is what gates commits here; the hook is for a clone that
+runs hooks.
 
 ## Licence
 

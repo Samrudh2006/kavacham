@@ -31,7 +31,7 @@ jobs:
       - name: Every text colour is readable on its ground
         run: python3 scripts/check_contrast.py
       - name: Every number in the README's measured table comes from the file its row names
-        run: python3 scripts/check_readme_numbers.py --repo . --ref HEAD
+        run: python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD
 
   controls:
     # Network job: badssl.com serves hosts with a known defect, so this proves
