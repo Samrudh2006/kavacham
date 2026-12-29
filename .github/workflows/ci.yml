@@ -28,6 +28,8 @@ jobs:
         run: python3 measure.py --selfcheck
       - name: Every published figure still matches the file it cites
         run: python3 scripts/render_figures.py --check
+      - name: The page can name the build it was made from
+        run: python3 scripts/check_build_stamp.py
       - name: Every text colour is readable on its ground
         run: python3 scripts/check_contrast.py
       - name: Every number in the README's measured table comes from the file its row names

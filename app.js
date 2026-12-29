@@ -4,6 +4,8 @@
 (function () {
   "use strict";
 
+  showBuild();
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -178,6 +180,26 @@
         '<span class="chart-value">' + r.days_left + '</span></div>';
     }).join("");
     growBars(box);
+  }
+
+  // Which build is this page? The stamp is written at deploy, so a measurement can name the
+  // commit it measured instead of arguing about which deploy it read.
+  function showBuild() {
+    var link = document.getElementById("build-sha");
+    var at = document.getElementById("build-at");
+    if (!link) return;
+    fetch("build.json", {cache: "no-store"}).then(function (r) {
+      if (!r.ok) throw new Error("no build.json");
+      return r.json();
+    }).then(function (b) {
+      if (!b || !b.sha) throw new Error("empty build.json");
+      link.textContent = "commit " + (b.short || b.sha.slice(0, 7));
+      link.href = b.commit || link.href;
+      if (at && b.written_at) at.textContent = ", stamped " + b.written_at;
+    }).catch(function () {
+      link.textContent = "an unstamped build";
+      link.removeAttribute("href");
+    });
   }
 
   function renderHstsChart(doc) {

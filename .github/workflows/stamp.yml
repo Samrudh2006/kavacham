@@ -1,0 +1,52 @@
+name: build stamp
+
+# GitHub Pages serves HTML with max-age=600, so for ten minutes after a deploy the page you
+# can read is the previous one. This writes the commit the page was built from into
+# build.json, and the page prints it. A measurement can then say which build it measured, and
+# a stale crawl is one line instead of an argument.
+#
+# The stamp commit itself is skipped, or this would run forever.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  stamp:
+    if: "!contains(github.event.head_commit.message, '[stamp]')"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Write build.json for this commit
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          sha = os.environ["GITHUB_SHA"]
+          doc = {
+              "sha": sha,
+              "short": sha[:7],
+              "commit": "https://github.com/%s/commit/%s" % (os.environ["GITHUB_REPOSITORY"], sha),
+              "branch": os.environ.get("GITHUB_REF_NAME", "main"),
+              "written_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "run": "%s/%s/actions/runs/%s" % (os.environ["GITHUB_SERVER_URL"], os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"]),
+          }
+          with open("build.json", "w") as fh:
+              json.dump(doc, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+          print("stamped", doc["short"])
+          PY
+      - name: Commit the stamp
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
+          git add build.json
+          if git diff --cached --quiet; then
+            echo "build.json already names this commit; nothing to do"
+            exit 0
+          fi
+          git commit -m "chore: build stamp for ${GITHUB_SHA:0:7} [stamp]"
+          git push

@@ -585,3 +585,7 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
 .now-saved { color: var(--muted-2); font-size: 0.82rem; }
 .now-clear { color: var(--muted); font-size: 0.82rem; text-decoration: underline; text-underline-offset: 2px; }
 .now-clear:hover { color: var(--accent-text); }
+
+.build { color: var(--muted-2); font-size: 0.78rem; margin-top: 10px; line-height: 1.6; }
+.build a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.build a:hover { color: var(--accent-text); }
