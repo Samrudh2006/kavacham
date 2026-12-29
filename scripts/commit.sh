@@ -13,6 +13,14 @@
 # .githooks/pre-commit never runs here. The call below is what gates commits in this
 # environment; the hook is there for a clone that runs hooks.
 set -e
+# The commits carry the repo owner, never the agent. /etc/gitconfig on this box says
+# "Instinct Agent", and `git commit --amend` keeps the old author, so pin both sides here
+# and read them back before anything is pushed.
+GIT_AUTHOR_NAME="Venkata Satya Samrudh Dwivedula"
+GIT_AUTHOR_EMAIL="samrudhdwivedula12@gmail.com"
+GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 git add -A
 python3 "$(dirname "$0")/check_staged.py" --intends-all
 git commit "$@"
