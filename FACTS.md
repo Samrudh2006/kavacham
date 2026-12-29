@@ -1,12 +1,12 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-29; the measurement below was generated at `2026-12-29T00:20:01Z` and took
-4.5 s, with eight hosts in flight and one host's probes run in parallel.
+2026-12-29; the measurement below was generated at `2026-12-29T00:25:41Z` and took
+4.4 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T00:20Z. All 24 completed
+24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T00:25Z. All 24 completed
 a handshake. The reachability count is true as of that run, not as a property of the set.
 
 `nic.in` was in the set until 2026-12-29 and never answered. The reason was not its TLS:
@@ -171,9 +171,12 @@ scanner reports whichever it hit; kavacham reports `HSTS_INCONSISTENT`.
 
 ## Interop
 
-The MISP export carries 30 attributes (15 `hostname`, 15 `text`) covering the 15
-findings on 11 hosts, and is read back before it is counted: 8 of 8 structural checks
-pass.
+The MISP export carries 36 attributes (18 `hostname`, 18 `text`) covering the 18
+findings on 13 hosts, and is read back before it is counted: 8 of 8 structural checks
+pass. `measure.py` writes it from the run it just measured, and its summary names that
+run (`source_measurement`); `scripts/render_figures.py --check` fails if the export and
+the measurement beside it come from different runs, which they did until this was fixed
+- the export was two runs stale and the page showed both.
 
 ```
 python3 kavacham.py misp --from results/measurement.json --out results/misp-event.json --summary results/misp.json
@@ -301,9 +304,9 @@ jq '.history' results/measurement.json
 jq '.runs | length' results/history.json
 ```
 
-Twelve runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
-`NO_HSTS` and `SHORT_HSTS` fired in all twelve. `HSTS_INCONSISTENT` fired in three of the
-twelve (`paypal.com`, whose edge answers the header read differently per connection),
+Fourteen runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
+`NO_HSTS` and `SHORT_HSTS` fired in all fourteen. `HSTS_INCONSISTENT` fired in five of the
+fourteen (`paypal.com`, whose edge answers the header read differently per connection),
 which is why it is reported as intermittent rather than as a clean result. `CERT_EXPIRED`,
 `CHAIN_INVALID`, `WEAK_KEY`, `SHA1_SIGNATURE` and `WEAK_CIPHER` fired in none of them,
 which is expected on a clean internet and is exactly why each of those has a control

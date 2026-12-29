@@ -728,21 +728,25 @@ def verify_misp(event):
     return checks
 
 
-def cmd_misp(args):
-    with open(args.source, "r", encoding="utf-8") as fh:
-        doc = json.load(fh)
-    results = doc.get("results", doc if isinstance(doc, list) else [])
+def write_misp(results, out_path, source_name, source_generated=None):
+    """Export a run to MISP, read it back, and return the summary.
+
+    One function so the CLI and measure.py cannot produce two different exports
+    of the same run: the summary names the measurement it was built from, and a
+    reader can check the two files are the same run rather than two neighbours.
+    """
     event = to_misp(results)
-    with open(args.out, "w", encoding="utf-8") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(event, fh, indent=2)
         fh.write("\n")
-    back = json.load(open(args.out, encoding="utf-8"))
+    back = json.load(open(out_path, encoding="utf-8"))
     checks = verify_misp(back)
     passed = sum(1 for _, ok in checks if ok)
     attrs = back["Event"]["Attribute"]
-    summary = {
+    return {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "source": os.path.basename(args.source),
+        "source": os.path.basename(source_name),
+        "source_measurement": source_generated,
         "event_info": back["Event"]["info"],
         "attributes": len(attrs),
         "attributes_by_type": {t: sum(1 for a in attrs if a["type"] == t) for t in sorted({a["type"] for a in attrs})},
@@ -751,15 +755,22 @@ def cmd_misp(args):
         "checks_passed": passed,
         "checks_total": len(checks),
     }
+
+
+def cmd_misp(args):
+    with open(args.source, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    results = doc.get("results", doc if isinstance(doc, list) else [])
+    summary = write_misp(results, args.out, args.source, doc.get("generated"))
     if args.summary:
         with open(args.summary, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)
             fh.write("\n")
-    for name, ok in checks:
-        print(("ok   " if ok else "FAIL ") + name)
-    print(f"{passed}/{len(checks)} checks, {len(attrs)} attributes, {len(summary['hosts_with_findings'])} hosts")
-    return 0 if passed == len(checks) else 1
-
+    for check in summary["checks"]:
+        print(("ok   " if check["ok"] else "FAIL ") + check["check"])
+    print(f"{summary['checks_passed']}/{summary['checks_total']} checks, "
+          f"{summary['attributes']} attributes, {len(summary['hosts_with_findings'])} hosts")
+    return 0 if summary["checks_passed"] == summary["checks_total"] else 1
 
 
 def score_from(findings):

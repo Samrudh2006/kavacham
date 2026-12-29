@@ -366,6 +366,16 @@ def main():
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2)
 
+    # the MISP export is built from this run, not from whatever measurement.json
+    # held last time: two artifacts of one run must not be two different runs
+    misp_summary = kavacham.write_misp(out["results"], os.path.join(HERE, "results", "misp-event.json"),
+                                       args.out, out["generated"])
+    with open(os.path.join(HERE, "results", "misp.json"), "w", encoding="utf-8") as fh:
+        json.dump(misp_summary, fh, indent=2)
+        fh.write("\n")
+    print(f"misp: {misp_summary['attributes']} attributes, "
+          f"{misp_summary['checks_passed']}/{misp_summary['checks_total']} read-back checks, "
+          f"{len(misp_summary['hosts_with_findings'])} hosts")
     print(f"hosts: {len(HOSTS)} listed, {len(reachable)} reachable")
     print(f"grades: {grades}")
     print(f"legacy TLS accepted: {len(legacy)} {legacy[:6]}")

@@ -263,6 +263,11 @@ def main():
         if committed != out:
             print("figures.json is stale: run python3 scripts/render_figures.py and commit the result")
             return 1
+        if misp.get("source_measurement") != m["generated"]:
+            print("results/misp.json was built from a different run "
+                  f"({misp.get('source_measurement')}) than the measurement it sits beside "
+                  f"({m['generated']}): run python3 measure.py")
+            return 1
         problem = check_hostset(m)
         if problem:
             print("results/hostset.json does not match the set that was measured: " + problem)

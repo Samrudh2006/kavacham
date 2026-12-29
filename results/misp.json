@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-28T22:02:35Z",
+  "generated": "2026-12-29T00:25:41Z",
   "source": "measurement.json",
-  "event_info": "kavacham TLS audit: 17 findings on 12 hosts",
-  "attributes": 34,
+  "source_measurement": "2026-12-29T00:25:41Z",
+  "event_info": "kavacham TLS audit: 18 findings on 13 hosts",
+  "attributes": 36,
   "attributes_by_type": {
-    "hostname": 17,
-    "text": 17
+    "hostname": 18,
+    "text": 18
   },
   "hosts_with_findings": [
     "adityauniversity.in",
@@ -19,7 +20,8 @@
     "nist.gov",
     "paypal.com",
     "sbi.co.in",
-    "uidai.gov.in"
+    "uidai.gov.in",
+    "www.nic.in"
   ],
   "checks": [
     {

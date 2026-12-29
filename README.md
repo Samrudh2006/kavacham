@@ -90,7 +90,7 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 
 ## Measured on real hosts
 
-`measure.py`, 2026-12-29T00:20:01Z, 24 public hosts each audited twice, eight hosts in flight, 4.5 s:
+`measure.py`, 2026-12-29T00:25:41Z, 24 public hosts each audited twice, eight hosts in flight, 4.4 s:
 
 | | |
 | --- | --- |
@@ -101,8 +101,8 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | spot check on `github.com` | A+ 100/100, no findings, TLSv1.3 (this run's `spot_check`) |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts |
 | the host set | `nic.in` was replaced by `www.nic.in` on 2026-12-29: the bare name has no DNS record at all, so it had never been a host that could answer |
-| runs recorded | 12, in `results/history.json` |
-| MISP export | 34 attributes, read back 8/8 |
+| runs recorded | 14, in `results/history.json` |
+| MISP export | 36 attributes, read back 8/8 |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md), and every figure published here is an entry in
 [`results/figures.json`](results/figures.json) - the file, the key inside it, and the value read back from that file.
