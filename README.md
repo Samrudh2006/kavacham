@@ -111,7 +111,9 @@ The host list has a history, and a rate computed today was not computed over the
 [`results/hostset.json`](results/hostset.json) records every change with its date, the names added and dropped, why, and the
 evidence, and the page prints the newest entry beside the run. `scripts/render_figures.py --check` fails if that record and
 the measured set disagree - a name recorded as dropped that is still being measured, or a change dated after the run.
-CI runs `scripts/render_figures.py --check`, so a number that stops matching its own source fails the build. `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
+CI runs `scripts/render_figures.py --check`, so a number that stops matching its own source fails the build. It also runs
+`scripts/check_readme_numbers.py`, which reads the table above row by row against the file each row names - a row whose
+number its own source does not carry fails, and a row that names no source is reported as unowned rather than passed. `paypal.com` is the one host that can go either way between runs: its edge answers the HSTS read differently per connection, which is the behaviour `HSTS_INCONSISTENT` exists to name.
 
 ## Every check proved on an input built to fire it
 
@@ -197,6 +199,13 @@ It is a public endpoint that opens outbound connections, so it is fenced:
 - `WEAK_CIPHER` on a legacy family: the local control proves it on NULL-family suites, and this interpreter's OpenSSL builds no 3DES or RC4, so those families are named as untested rather than proven. Proving them needs an OpenSSL that still offers them, and a control that is skipped for lack of one has to say so in red, not pass quietly.
 - The host set is 24 fixed names. A name that does not resolve is now counted apart from a host that refused (`hosts.unresolved`), the set-change record reports added and dropped names separately from a host that recovered, and the page carries the newest change with its date. What is still missing is a periodic re-check of the whole list against the DNS, so a name that dies between runs is noticed by the run that follows rather than by a reader.
 - The two-pass determinism check compares a run with itself. Comparing a host's grade with its grade in the previous run is recorded, but only for the hosts that answered both times.
+
+## Committing
+
+Commits go through `scripts/commit.sh -m "..."`. It stages, then runs `scripts/check_staged.py --intends-all`, which
+compares `git hash-object` against `HEAD`'s blob for every changed file: after a sandbox restart a restored file can keep
+an older mtime, so `git add` skips it and `git status` reports a clean tree while the commit ships without the edit. The
+check prints what `core.checkStat` is set to, because that setting is what makes a same-size edit invisible.
 
 ## Licence
 
