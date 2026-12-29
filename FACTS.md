@@ -1,8 +1,15 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-29; the measurement below was generated at `2026-12-29T03:42:15Z` and took
-4.4 s, with eight hosts in flight and one host's probes run in parallel.
+2026-12-29; the measurement below was generated at `2026-12-29T03:42:15Z` by the tool as recorded in
+`results/measurement.json` in commit `3d83540`, and took 4.4 s, with eight hosts in flight and one host's probes run in parallel.
+
+**Two kinds of line live here, and they are marked as they appear.** A line whose command you
+can run today reproduces its number from the host it names. A line that records a read of a live
+host - `paypal.com`'s alternating HSTS header, `uidai.gov.in`'s grade, a certificate's days left -
+is a record of that read and will not reproduce: those are marked *recorded*, and each cites the
+file in `results/` that holds the run it came from. Where the two disagree, the file wins and this
+page is wrong.
 
 ## The host list
 
@@ -39,7 +46,7 @@ jq '.hosts' results/measurement.json
 
 ## Grade distribution
 
-A+ 13, A 4, B 3, C 3 over the 23 hosts that answered. Unreachable hosts are not graded.
+A+ 13, A 5, B 3, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.
 
 ```
 jq '.grades' results/measurement.json
@@ -55,12 +62,12 @@ jq '.silent' results/measurement.json                            # empty now: ev
 
 ## Findings
 
-17 findings across 12 hosts.
+18 findings across 13 hosts.
 
 | check | fired on | cost each |
 | --- | --- | --- |
 | `TLS_BELOW_12` | 4 hosts | -30 |
-| `NO_HSTS` | 9 hosts | -10 |
+| `NO_HSTS` | 10 hosts | -10 |
 | `SHORT_HSTS` | 2 hosts | -5 |
 | `CERT_EXPIRING` | 1 host | -10 |
 | `NO_FORWARD_SECRECY` | 1 host (`uidai.gov.in`) | -15 |

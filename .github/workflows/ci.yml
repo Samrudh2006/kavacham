@@ -28,6 +28,8 @@ jobs:
         run: python3 measure.py --selfcheck
       - name: Every published figure still matches the file it cites
         run: python3 scripts/render_figures.py --check
+      - name: The numbers in FACTS.md match the run they document
+        run: python3 scripts/check_facts_numbers.py
       - name: Every number in the page prose is a stated constant or derived
         run: python3 scripts/check_page_numbers.py
       - name: Every image the page and README point at exists
