@@ -8,7 +8,7 @@
 <meta property="og:title" content="kavacham - TLS grading you can recompute">
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261229f">
+<link rel="stylesheet" href="style.css?v=20261229g">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -116,6 +116,12 @@
       older count of 22 of 24 was a fact about the tool, not about the internet.
     </p>
     <div class="stats" id="stats"></div>
+    <figure class="chart">
+      <figcaption>Certificate lifetime, in days left, for every host that answered. Shortest first: the two at the
+        left are the ones a run will notice first, and <code>sbi.co.in</code> is why <code>CERT_EXPIRING</code> fired.
+        Drawn from <code>days_left</code> in the same file as the table below.</figcaption>
+      <div class="chart-rows" id="expiry-chart"></div>
+    </figure>
     <div class="panel" style="padding:6px 6px 2px">
       <table class="findings-table" id="hosts-table"></table>
     </div>
@@ -172,6 +178,12 @@
     </p>
     <div class="bars" id="grades"></div>
     <p class="sub" id="grades-line"></p>
+    <figure class="chart">
+      <figcaption>How often each check has fired, across every recorded run. A check that fired once and stopped is
+        named as intermittent rather than read as clean; the row for <code>HSTS_INCONSISTENT</code> is the one that
+        does that. From <code>history.per_check</code> in the same run file.</figcaption>
+      <div class="chart-rows" id="fire-chart"></div>
+    </figure>
     <div class="panel" style="padding:6px 6px 2px">
       <table class="findings-table" id="rubric-table"></table>
     </div>
@@ -269,7 +281,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
-<script src="app.js?v=20261229n"></script>
+<script src="app.js?v=20261229o"></script>
 <script src="workspace.js?v=20261229d"></script>
 </body>
 </html>

@@ -134,6 +134,54 @@
         : "");
   }
 
+  // A bar that grows from zero once it is in the page. The value is in the DOM
+  // before the animation starts, so a reader with animations off, a print, or a
+  // full-page screenshot sees the number rather than an empty track.
+  function growBars(root) {
+    var fills = root.querySelectorAll(".chart-fill");
+    Array.prototype.forEach.call(fills, function (fill) {
+      var target = fill.getAttribute("data-w");
+      fill.style.width = "0%";
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { fill.style.width = target + "%"; });
+      });
+    });
+  }
+
+  function renderExpiryChart(m) {
+    var box = document.getElementById("expiry-chart");
+    if (!box) return;
+    var rows = m.results.filter(function (r) { return r.reachable && r.days_left !== null && r.days_left !== undefined; })
+      .sort(function (x, y) { return x.days_left - y.days_left; });
+    if (!rows.length) { box.textContent = "no certificate lifetime in this run"; return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.days_left; }).concat([1]));
+    box.innerHTML = rows.map(function (r) {
+      var w = Math.max(1, Math.round((r.days_left / max) * 100));
+      var soon = r.days_left <= 14;
+      return '<div class="chart-row">' +
+        '<span class="chart-label">' + esc(r.host) + '</span>' +
+        '<span class="chart-track"><span class="chart-fill' + (soon ? " soon" : "") + '" data-w="' + w + '"></span></span>' +
+        '<span class="chart-value">' + r.days_left + '</span></div>';
+    }).join("");
+    growBars(box);
+  }
+
+  function renderFireChart(m) {
+    var box = document.getElementById("fire-chart");
+    if (!box || !m.history || !m.history.per_check) return;
+    var per = m.history.per_check;
+    var names = Object.keys(per).sort(function (x, y) { return (per[y].runs_fired / per[y].runs) - (per[x].runs_fired / per[x].runs); });
+    box.innerHTML = names.map(function (name) {
+      var row = per[name];
+      var w = Math.round((row.runs_fired / row.runs) * 100);
+      return '<div class="chart-row">' +
+        '<span class="chart-label">' + esc(name) + '</span>' +
+        '<span class="chart-track"><span class="chart-fill' + (row.runs_fired ? "" : " none") + '" data-w="' + w + '"></span></span>' +
+        '<span class="chart-value">' + row.runs_fired + "/" + row.runs + '</span></div>';
+    }).join("");
+    growBars(box);
+  }
+
   function renderGrades(m) {
     var order = ["A+", "A", "B", "C", "D", "F"];
     // the two numbers the hub publishes as sentences, printed from the same file
@@ -287,6 +335,8 @@
       if (stamp) stamp.textContent = String(m.generated || "").slice(0, 16) + "Z";
       renderStats(m);
       renderGrades(m);
+      renderExpiryChart(m);
+      renderFireChart(m);
       renderHosts(m);
       renderRubric(m);
       // counts in the prose come from the files, not from a sentence someone has
