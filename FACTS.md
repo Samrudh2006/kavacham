@@ -20,6 +20,18 @@ with a figure has no row and when a row points at a line that is gone, so the ta
 behind this file. It prints the split every run rather than a pass: most lines are unchecked
 today, and that number is in the summary rather than in nobody's head.
 
+The unchecked rows are sorted into two kinds. *Reproducible but not wired* is a line whose
+command runs offline today and would print the same number - a guard could check it and does not.
+*Recorded or live* is a line whose number depends on a host's current answer, a certificate's days
+left, or a header that alternates: those can only ever be cited to the run that saw them, never
+re-checked. The first kind is deliberately left unwired for now: there are a handful of them, and
+a guard over a handful costs more to keep than the drift it would catch. That is a judgement, and
+it is written here so a later pass can revisit it with the count in hand.
+
+One warning about this file: the figures hide in the commands too. A `# 13, 24` comment at the end
+of a `jq` line is a figure nobody re-reads, and one of those was wrong by the time it was found.
+Check the comments, not only the prose.
+
 ## The host list
 
 24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T03:42Z. All 24 completed

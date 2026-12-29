@@ -16,7 +16,8 @@
     "24"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "by `www.nic.in`, which is audited like any other host and grades A 90/100 with `NO_HSTS`.",
@@ -25,7 +26,8 @@
     "100"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "openssl s_client -connect uidai.gov.in:443 -servername uidai.gov.in",
@@ -33,7 +35,8 @@
     "443"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "openssl s_client -tls1_2 -cipher 'AES128-SHA:AES256-SHA:@SECLEVEL=0' -connect uidai.gov.in:443",
@@ -42,7 +45,8 @@
     "443"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "It offers no ephemeral suite and no TLS 1.3, so the audit used to stop at the failed",
@@ -50,7 +54,8 @@
     "1.3"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "probe, reaches it, and grades it B with `NO_FORWARD_SECRECY` (-15) and `NO_HSTS` (-10).",
@@ -59,7 +64,8 @@
     "10"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "A+ 13, A 5, B 3, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.",
@@ -106,7 +112,8 @@
     "443"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "openssl s_client -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' -connect google.com:443 -servername google.com",
@@ -115,7 +122,8 @@
     "443"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "level fails, which is OpenSSL 3 refusing to offer those versions, not the servers refusing",
@@ -123,7 +131,8 @@
     "3"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "The four hosts that still completed a TLS 1.1 handshake:",
@@ -131,7 +140,8 @@
     "1.1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "it offered 18 weak suites, all from the NULL family. The families it could not offer are",
@@ -139,7 +149,8 @@
     "18"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "Ubuntu's OpenSSL 3 is compiled without RC4 and 3DES, so a probe here cannot offer",
@@ -147,7 +158,8 @@
     "3"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "24 of 24 in this snapshot. `paypal.com` is the host that can go either way: its edge",
@@ -156,7 +168,8 @@
     "24"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "Grades: A+ at 95+, A at 85+, B at 70+, C at 55+, D at 40+, F below. A score is",
@@ -168,7 +181,8 @@
     "40"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "`100 - sum(deductions)`, floored at 0.",
@@ -176,7 +190,8 @@
     "0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "Five hosts, each offered TLS 1.0, 1.1 and 1.2 one version at a time, at",
@@ -186,7 +201,8 @@
     "1.2"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "- 3 of 5 completed a handshake at TLS 1.0 and 1.1: `google.com`, `cloudflare.com`, `example.org`",
@@ -197,7 +213,8 @@
     "1.1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "- 2 of 5 refused both with a protocol_version alert: `wikipedia.org`, `github.com`",
@@ -206,7 +223,8 @@
     "5"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "- 5 of 5 completed TLS 1.2, so a refusal below it is the server's answer, not a broken client",
@@ -216,7 +234,8 @@
     "1.2"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "- `paypal.com`: 4 reads with `max-age=300`, 2 reads with no header at all",
@@ -225,7 +244,8 @@
     "2"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "- `github.com` and `cloudflare.com`: identical on all 3 reads each",
@@ -233,7 +253,8 @@
     "3"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "The MISP export carries 36 attributes (18 `hostname`, 18 `text`) covering the 18",
@@ -244,7 +265,8 @@
     "18"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "findings on 13 hosts, and is read back before it is counted: 8 of 8 structural checks",
@@ -254,7 +276,8 @@
     "8"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "The TLS 1.0/1.1 probe runs with OpenSSL `SECLEVEL=0` and `minimum_version=TLSv1`,",
@@ -263,7 +286,8 @@
     "1.1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "`maximum_version=TLSv1_1`, because a default OpenSSL 3 client refuses to offer those",
@@ -271,7 +295,8 @@
     "3"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "completes at TLS 1.0 or 1.1 and the negotiated version is reported back. The cost of",
@@ -280,7 +305,8 @@
     "1.1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "python3 kavacham.py audit --json example.org | jq '.results[0] | {tls10_11_accepted, legacy_version}'",
@@ -288,7 +314,8 @@
     "0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "verification made the audit return early as `unreachable`, score 0, grade F, so the",
@@ -296,7 +323,8 @@
     "0,"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "`expired.badssl.com` grades F 20/100 with `CERT_EXPIRED -40` (certificate expired",
@@ -305,7 +333,8 @@
     "100"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "4278 days ago). `self-signed.badssl.com` grades F 10/100 with `CHAIN_INVALID -50`.",
@@ -315,7 +344,8 @@
     "100"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "Before the fix both printed `unreachable`, score 0.",
@@ -323,7 +353,8 @@
     "0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "24-host run went from 65 s to 3.7 s. A single dead host went from about 40 s to 8 s:",
@@ -335,7 +366,8 @@
     "8"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "time python3 kavacham.py audit 10.255.255.1",
@@ -343,7 +375,8 @@
     "10.255"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "The 24-host measurement says what real hosts look like. `controls.py` says whether a",
@@ -351,7 +384,8 @@
     "24"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "14 of 14 controls pass and 11 of 11 checks are proven, in 1.5 s. Most controls are",
@@ -371,7 +405,8 @@
     "3.13"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "\"chain_visible\": true, \"chain_links\": 1",
@@ -379,7 +414,8 @@
     "1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "SHA1_SIGNATURE: chain link 1 (COMODO SSL CA) sha1WithRSAEncryption",
@@ -387,7 +423,8 @@
     "1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "21 runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,",
@@ -395,7 +432,8 @@
     "21"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "python3 -c \"import measure, kavacham; print(measure.not_resolves(kavacham.audit('nic.in', 443, 5)))\"   # True",
@@ -404,7 +442,8 @@
     "5"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "python3 kavacham.py audit nope.invalid --fail-on F; echo \"exit $?\"   # 1: below every floor",
@@ -412,7 +451,8 @@
     "1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "Until 2026-12-29 this printed `grade F  score 0/100` and exited 0. Two things were",
@@ -420,7 +460,8 @@
     "0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "measured makes it exit 1 with \"google.com is recorded as dropped and is still in the",
@@ -428,7 +469,8 @@
     "1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "python3 -c \"import ssl;print(ssl.OPENSSL_VERSION);c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);c.set_ciphers('ALL:@SECLEVEL=0');print([x['name'] for x in c.get_ciphers() if 'DES' in x",
@@ -436,7 +478,8 @@
     "0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "The third command is the honest measure of the limit: on OpenSSL 3.0.2 and on",
@@ -444,7 +487,8 @@
     "3.0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "Debian's OpenSSL 1.1.1w it prints an empty list, so no local server can offer 3DES",
@@ -452,7 +496,8 @@
     "1.1"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "recorded-live"
   },
   {
    "line": "python3 -c \"import server; print(server.check_host('127.0.0.1'))\"     # refused: not an IP",
@@ -460,7 +505,8 @@
     "127.0"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "print(kavacham.tls_connect('example.org', 443, 5, addresses=['127.0.0.1'])[2])\"  # connection refused, not DNS",
@@ -471,7 +517,8 @@
     "2"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "The regression test is `chaincheck.py`, run by CI on 3.13+ in both directions: a SHA-1",
@@ -479,7 +526,8 @@
     "3.13"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "Where the runtime cannot do it, the script exits 2 and the job raises a warning saying",
@@ -487,7 +535,8 @@
     "2"
    ],
    "status": "unchecked",
-   "covered_by": null
+   "covered_by": null,
+   "group": "reproducible-unwired"
   },
   {
    "line": "29 figures: 25 derivable from a file, 4 stated with their source.",

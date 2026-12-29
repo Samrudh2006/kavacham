@@ -72,12 +72,16 @@ def main() -> int:
         return 1
 
     counts = {"reproducible": 0, "recorded": 0, "unchecked": 0}
+    groups = {"reproducible-unwired": 0, "recorded-live": 0}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
+        if r["status"] == "unchecked":
+            groups[r.get("group", "recorded-live")] = groups.get(r.get("group", "recorded-live"), 0) + 1
     print(
-        "facts coverage: %d figure line(s) in FACTS.md, %d row(s) in the table - "
-        "%d reproducible by a command here, %d recorded in a committed run, %d unchecked"
-        % (len(lines), len(rows), counts["reproducible"], counts["recorded"], counts["unchecked"])
+        "facts coverage: %d figure line(s) in FACTS.md, %d row(s) - %d checked by a command here, "
+        "%d recorded in a committed run, %d unchecked (%d reproducible but not wired, %d recorded or live)"
+        % (len(lines), len(rows), counts["reproducible"], counts["recorded"], counts["unchecked"],
+           groups["reproducible-unwired"], groups["recorded-live"])
     )
     return 0
 
