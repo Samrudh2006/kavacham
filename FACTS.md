@@ -11,6 +11,15 @@ is a record of that read and will not reproduce: those are marked *recorded*, an
 file in `results/` that holds the run it came from. Where the two disagree, the file wins and this
 page is wrong.
 
+## What is checked in this file, and what is not
+
+`docs/facts-coverage.json` carries one row for every line here that states a figure, and says for
+each whether a command in this repository re-derives it, whether a committed run in `results/`
+holds it, or whether nobody checks it yet. `scripts/check_facts_coverage.py` fails when a line
+with a figure has no row and when a row points at a line that is gone, so the table cannot drift
+behind this file. It prints the split every run rather than a pass: most lines are unchecked
+today, and that number is in the summary rather than in nobody's head.
+
 ## The host list
 
 24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T03:42Z. All 24 completed
@@ -55,7 +64,7 @@ jq '.grades' results/measurement.json
 The A+ count with its denominator, and the one host checked by hand:
 
 ```
-jq '.grades["A+"] , .hosts.reachable' results/measurement.json   # 13, 23
+jq '.grades["A+"] , .hosts.reachable' results/measurement.json   # 13, 24
 jq '.spot_check' results/measurement.json                        # github.com, A+, 100, no findings, TLSv1.3
 jq '.silent' results/measurement.json                            # empty now: every name in the set answers
 ```
