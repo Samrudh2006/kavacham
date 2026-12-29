@@ -1,12 +1,12 @@
 # FACTS
 
 Every number on the page, with the command that reproduces it. Run from a clone on
-2026-12-29; the measurement below was generated at `2026-12-29T00:25:41Z` and took
+2026-12-29; the measurement below was generated at `2026-12-29T02:33:07Z` and took
 4.4 s, with eight hosts in flight and one host's probes run in parallel.
 
 ## The host list
 
-24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T00:25Z. All 24 completed
+24 public hosts, fixed in `measure.py`, audited live on 2026-12-29T02:33Z. All 24 completed
 a handshake. The reachability count is true as of that run, not as a property of the set.
 
 `nic.in` was in the set until 2026-12-29 and never answered. The reason was not its TLS:
@@ -304,13 +304,25 @@ jq '.history' results/measurement.json
 jq '.runs | length' results/history.json
 ```
 
-Fourteen runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
-`NO_HSTS` and `SHORT_HSTS` fired in all fourteen. `HSTS_INCONSISTENT` fired in five of the
-fourteen (`paypal.com`, whose edge answers the header read differently per connection),
+Sixteen runs are recorded so far. `TLS_BELOW_12`, `NO_FORWARD_SECRECY`, `CERT_EXPIRING`,
+`NO_HSTS` and `SHORT_HSTS` fired in all sixteen. `HSTS_INCONSISTENT` fired in five of the
+sixteen (`paypal.com`, whose edge answers the header read differently per connection),
 which is why it is reported as intermittent rather than as a clean result. `CERT_EXPIRED`,
 `CHAIN_INVALID`, `WEAK_KEY`, `SHA1_SIGNATURE` and `WEAK_CIPHER` fired in none of them,
 which is expected on a clean internet and is exactly why each of those has a control
 that makes it fire on purpose.
+
+## A name with no DNS record is not a host that refused
+
+```
+python3 -c "import measure, kavacham; print(measure.not_resolves(kavacham.audit('nic.in', 443, 5)))"   # True
+```
+
+The measurement counts these apart, in `hosts.unresolved` rather than `hosts.unreachable`, because
+the fix is different: a host that refuses is a fact about the host, a name that does not resolve is a
+defect in the fixed list. `nic.in` sat in that list for seven runs before anyone asked which of the two
+it was. `measure.py --selfcheck` proves the classification on the three error strings it must separate:
+no such name, a timeout, and a refused connection.
 
 ## What an unreachable host reports now
 

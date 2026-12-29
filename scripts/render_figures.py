@@ -123,6 +123,9 @@ def main():
          ["hosts.reachable"], m["hosts"]["reachable"], "true as of measurement_generated, not as a property of the set", True),
         ("Hosts that did not answer", ", ".join(m["hosts"]["unreachable"]) or "none", "results/measurement.json",
          ["hosts.unreachable"], len(m["hosts"]["unreachable"]), "listed by name so the count is checkable", True),
+        ("Names with no DNS record", ", ".join(m["hosts"].get("unresolved") or []) or "none", "results/measurement.json",
+         ["hosts.unresolved"], len(m["hosts"].get("unresolved") or []),
+         "counted apart from a host that refused: one is a defect in the list, the other is a fact about the host", True),
         ("Grade A+ hosts", str(m["grades"].get("A+", 0)), "results/measurement.json",
          ["grades.A+"], m["grades"].get("A+", 0), "grades counted only over hosts that answered", True),
         ("Grade A hosts", str(m["grades"].get("A", 0)), "results/measurement.json",
@@ -185,6 +188,7 @@ def main():
     # count, not as the raw collection
     MODE = {
         "Hosts that did not answer": "len",
+        "Names with no DNS record": "len",
         "Hosts carrying at least one finding": "len",
         "Hosts that still accept TLS 1.1": "len",
         "Weak-cipher families this OpenSSL cannot offer": "len",

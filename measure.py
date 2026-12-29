@@ -99,6 +99,14 @@ def record_history(record):
 GRADE_ORDER = ["F", "D", "C", "B", "A", "A+"]
 
 
+def not_resolves(result):
+    """Did this host fail because the name itself does not exist?"""
+    reason = str(result.get("error") or result.get("not_graded") or "").lower()
+    return any(marker in reason for marker in
+               ("name or service not known", "nodename nor servname", "temporary failure in name resolution",
+                "no address associated with hostname"))
+
+
 def host_changes(previous, current):
     """What moved since the previous run, per host.
 
@@ -210,6 +218,14 @@ def selfcheck():
     check("the first run has nothing to compare with",
           host_changes(None, current)["compared_with"] is None)
 
+    # a name with no DNS record is a defect in the list, not a host outage
+    check("a name that does not resolve is counted apart from a host that refused",
+          not_resolves({"error": "connection error: [Errno -2] Name or service not known"}), True)
+    check("a host that timed out is not called unresolved",
+          not not_resolves({"error": "connection error: timed out (tried 2 addresses)"}))
+    check("a host that refused is not called unresolved",
+          not not_resolves({"error": "connection error: [Errno 111] Connection refused"}))
+
     # a check that fired once and not again is intermittent; one that fired on
     # every recent run and stopped is a regression
     intermittent = [
@@ -291,7 +307,12 @@ def main():
         "hosts": {
             "listed": len(HOSTS),
             "reachable": len(reachable),
-            "unreachable": [r["host"] for r in first if not r.get("reachable")],
+            # a name with no DNS record is a defect in the list, not a host having
+            # a bad day: it can never answer, so it is counted apart from a host
+            # that resolved and then refused or timed out
+            "unresolved": sorted(r["host"] for r in first if not r.get("reachable") and not_resolves(r)),
+            "unreachable": sorted(r["host"] for r in first
+                                  if not r.get("reachable") and not not_resolves(r)),
         },
         "grades": grades,
         # the one host a reader is most likely to check by hand, kept as its own
@@ -340,7 +361,10 @@ def main():
         "elapsed_s": round(time.time() - started, 1),
     }
     per_host = {r["host"]: r["grade"] for r in reachable}
-    per_host["_unreachable"] = out["hosts"]["unreachable"]
+    # the change detector compares whole sets, so a name that does not resolve
+    # counts as not answering, the same as a host that refused: both mean the run
+    # has no grade for it
+    per_host["_unreachable"] = out["hosts"]["unreachable"] + out["hosts"]["unresolved"]
     runs = record_history({
         "generated": out["generated"],
         "listed": out["hosts"]["listed"],
@@ -348,7 +372,8 @@ def main():
         "grades": grades,
         "by_check": by_check,
         "hosts": {k: v for k, v in per_host.items() if k != "_unreachable"},
-        "unreachable": out["hosts"]["unreachable"],
+        "unreachable": out["hosts"]["unreachable"] + out["hosts"]["unresolved"],
+        "unresolved": out["hosts"]["unresolved"],
     })
     out["history"] = history_report(runs, by_check, per_host)
     # A host that has never answered is not a one-run fact. Count the runs that
@@ -377,6 +402,9 @@ def main():
           f"{misp_summary['checks_passed']}/{misp_summary['checks_total']} read-back checks, "
           f"{len(misp_summary['hosts_with_findings'])} hosts")
     print(f"hosts: {len(HOSTS)} listed, {len(reachable)} reachable")
+    if out["hosts"]["unresolved"]:
+        print("UNRESOLVED: these names have no DNS record, which is a defect in the list rather than a host outage: "
+              + ", ".join(out["hosts"]["unresolved"]))
     print(f"grades: {grades}")
     print(f"legacy TLS accepted: {len(legacy)} {legacy[:6]}")
     print(f"weak cipher accepted: {len(weak)} {weak}")

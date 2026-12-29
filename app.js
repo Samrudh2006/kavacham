@@ -110,6 +110,10 @@
       "Every host is probed for TLS 1.0/1.1 acceptance and for weak cipher suites from the client side, its " +
       "certificate chain is read against the system trust store, and its HSTS header is read twice. " +
       "Unreachable: " + (m.hosts.unreachable.length ? m.hosts.unreachable.map(esc).join(", ") : "none") +
+      ((m.hosts.unresolved || []).length
+        ? " Names with no DNS record: " + m.hosts.unresolved.map(esc).join(", ") +
+          " - that is a defect in the host list, not a host that refused."
+        : "") +
       ". Grades are counted only over hosts that answered. " +
       (probe.suites_offered
         ? "The weak-cipher probe offered " + probe.suites_offered + " weak suites" +
