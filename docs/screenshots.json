@@ -1,0 +1,17 @@
+{
+ "note": "A picture is a claim nobody's guard can read: no text-node check sees numbers in a raster. Every image in docs/ has an entry here naming what it is a picture of, when it was taken, and which commit the service was serving at that moment, so a reader can tell a current picture from an old one.",
+ "screenshots": [
+  {
+   "file": "docs/workspace.png",
+   "what": "the page's own workspace, two audits side by side",
+   "hosts": ["expired.badssl.com", "github.com"],
+   "taken_at": "2026-12-29T03:55:19Z",
+   "serving_commit": "7480d86b69e6",
+   "kept_from": {"expired.badssl.com": "2026-12-29T03:55:55Z", "github.com": "2026-12-29T03:55:54Z"},
+   "drawn": {"expired.badssl.com": "F 20/100", "github.com": "A+ 100/100"},
+   "is": "a picture of one run, taken after the visitor typed both hosts; the grade was computed then, not pre-rendered",
+   "is_not": "a measurement any guard reads. The numbers beside it on the page come from results/measurement.json; this image is a second, older statement and is only current for the run named here.",
+   "stale_when": "the workspace's cards show a different grade, or the service is serving a commit other than the one above"
+  }
+ ]
+}

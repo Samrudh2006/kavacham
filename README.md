@@ -8,6 +8,11 @@ Most TLS scanners hand you a letter and keep the arithmetic. kavacham prints its
 
 ![The kavacham workspace: expired.badssl.com grading F 20/100 beside github.com grading A+ 100/100](docs/workspace.png)
 
+*A picture of one run, taken 2026-12-29T03:55Z while the service was serving commit `7480d86b69e6`: two hosts typed into
+the page's own workspace, each card stamped with the commit that graded it. It is not a measurement any guard reads -
+the numbers in the table below come from `results/measurement.json` - and [`docs/screenshots.json`](docs/screenshots.json)
+records what it is a picture of, so a stale one can be told from a current one.*
+
 Two hosts audited from the page in the same session: the left one fires three checks and shows the arithmetic that lands on 20, the right one fires none and lands on 100. Both cards are stamped with the commit the service was serving.
 
 ---
