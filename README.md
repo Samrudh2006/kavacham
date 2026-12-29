@@ -6,7 +6,7 @@ Most TLS scanners hand you a letter and keep the arithmetic. kavacham prints its
 
 [**Audit a host now →**](https://samrudh2006.github.io/kavacham/) · [rubric](#the-rubric) · [measured numbers](#measured-on-real-hosts) · [controls](#every-check-proved-on-an-input-built-to-fire-it) · [API](#the-public-endpoint)
 
-![The kavacham workspace: expired.badssl.com grading F 20/100 beside github.com grading A+ 100/100](docs/workspace.png)
+![The kavacham workspace: github.com graded A+ 100/100 above expired.badssl.com graded F 20/100](docs/workspace-600.png)
 
 *A picture of one run, taken 2026-12-29T03:55Z while the service was serving commit `7480d86b69e6`: two hosts typed into
 the page's own workspace, each card stamped with the commit that graded it. It is not a measurement any guard reads -
