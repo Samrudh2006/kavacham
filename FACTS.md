@@ -312,6 +312,23 @@ which is why it is reported as intermittent rather than as a clean result. `CERT
 which is expected on a clean internet and is exactly why each of those has a control
 that makes it fire on purpose.
 
+## What an unreachable host reports now
+
+```
+python3 kavacham.py audit this-host-does-not-exist-9x.invalid; echo "exit $?"
+#   not graded
+#   no TLS handshake completed: connection error: [Errno -2] Name or service not known
+#   exit 2
+python3 kavacham.py audit nope.invalid --fail-on F; echo "exit $?"   # 1: below every floor
+```
+
+Until 2026-12-29 this printed `grade F  score 0/100` and exited 0. Two things were
+wrong with that: a grade was being published about a host the tool never measured, and
+the synthetic `UNREACHABLE` finding was not in the rubric, so the page's promise that a
+grade can be re-added from the published checks did not hold for it. The old behaviour
+is left in the sections above as history, because the entries that describe it are about
+checks that used to fail, not about what the tool prints today.
+
 ## The host set's own record
 
 ```

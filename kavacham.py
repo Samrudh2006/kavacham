@@ -548,9 +548,15 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["reachable"] = ok
     result["error"] = error if not ok else None
     if not ok:
-        result["score"] = 0
-        result["grade"] = "F"
-        result["findings"] = [{"check": "UNREACHABLE", "title": "Could not complete a TLS handshake", "points": 100, "detail": error or weak_err or legacy_err or ""}]
+        # A grade is a statement about a configuration this tool saw. When no
+        # handshake completed there is no configuration to grade, and printing F
+        # 0/100 said "this host is bad at TLS" about a host that may not exist.
+        # The honest result is that nothing was measured, with the reason.
+        result["graded"] = False
+        result["score"] = None
+        result["grade"] = None
+        result["not_graded"] = "no TLS handshake completed: " + (error or weak_err or legacy_err or "no reason given")
+        result["findings"] = []
         return result
 
     result["version"] = info["version"]
@@ -630,6 +636,7 @@ def audit(host, port=443, timeout=8, addresses=None):
     score = score_from(findings)
     result["score"] = score
     result["grade"] = grade_for(score)
+    result["graded"] = True
     result["findings"] = findings
     return result
 
@@ -641,9 +648,11 @@ def audit(host, port=443, timeout=8, addresses=None):
 
 def render_text(results, stream=sys.stdout):
     for r in results:
-        stream.write(f"\n{r['host']}:{r['port']}  grade {r['grade']}  score {r['score']}/100\n")
-        if not r.get("reachable"):
-            stream.write(f"  unreachable: {r.get('error')}\n")
+        if r.get("graded"):
+            stream.write(f"\n{r['host']}:{r['port']}  grade {r['grade']}  score {r['score']}/100\n")
+        else:
+            stream.write(f"\n{r['host']}:{r['port']}  not graded\n")
+            stream.write(f"  {r.get('not_graded') or 'nothing was measured'}\n")
             continue
         cert = r.get("cert", {})
         stream.write(f"  {r['version']} {r['cipher']} {r['bits']} bits, cert {cert.get('subject')} from {cert.get('issuer')}, {cert.get('days_left')} days left\n")
@@ -979,10 +988,12 @@ def cmd_audit(args):
     if args.csv:
         with open(args.csv, "w", encoding="utf-8", newline="") as fh:
             writer = csv.writer(fh)
-            writer.writerow(["host", "port", "grade", "score", "version", "cipher", "days_left", "findings"])
+            writer.writerow(["host", "port", "grade", "score", "version", "cipher", "days_left", "findings", "not_graded"])
             for r in results:
-                writer.writerow([r["host"], r["port"], r["grade"], r["score"], r.get("version", ""), r.get("cipher", ""),
-                                 (r.get("cert") or {}).get("days_left", ""), ";".join(f["check"] for f in r["findings"])])
+                writer.writerow([r["host"], r["port"], r.get("grade") or "", r.get("score") if r.get("score") is not None else "",
+                                 r.get("version", ""), r.get("cipher", ""),
+                                 (r.get("cert") or {}).get("days_left", ""), ";".join(f["check"] for f in r["findings"]),
+                                 r.get("not_graded", "")])
     if args.json:
         json.dump({"tool": f"kavacham {VERSION}", "results": results}, sys.stdout, indent=2)
         sys.stdout.write("\n")
@@ -991,8 +1002,13 @@ def cmd_audit(args):
     if args.fail_on:
         order = ["F", "D", "C", "B", "A", "A+"]
         floor = order.index(args.fail_on)
-        if any(order.index(r["grade"]) < floor for r in results):
+        # a host nothing could be measured on is below every floor: a script
+        # asking "fail if worse than B" must not pass because the host was down
+        if any(not r.get("graded") or order.index(r["grade"]) < floor for r in results):
             return 1
+    # 2 means nothing was measured at all, which is different from a graded host
+    if results and not any(r.get("graded") for r in results):
+        return 2
     return 0
 
 
