@@ -1,17 +1,63 @@
 {
- "note": "A picture is a claim nobody's guard can read: no text-node check sees numbers in a raster. Every image in docs/ has an entry here naming what it is a picture of, when it was taken, and which commit the service was serving at that moment, so a reader can tell a current picture from an old one.",
+ "note": "A picture is a claim nobody's guard can read: no text-node check sees numbers in a raster. Every image in docs/ has an entry here naming what it is a picture of, when it was taken, which commit the service was serving, and the scale it is displayed at - rendered width over natural width - so a reader can tell a current picture from an old one and a readable one from a shrunk one.",
  "screenshots": [
   {
-   "file": "docs/workspace.png",
-   "what": "the page's own workspace, two audits side by side",
-   "hosts": ["expired.badssl.com", "github.com"],
-   "taken_at": "2026-12-29T03:55:19Z",
-   "serving_commit": "7480d86b69e6",
-   "kept_from": {"expired.badssl.com": "2026-12-29T03:55:55Z", "github.com": "2026-12-29T03:55:54Z"},
-   "drawn": {"expired.badssl.com": "F 20/100", "github.com": "A+ 100/100"},
-   "is": "a picture of one run, taken after the visitor typed both hosts; the grade was computed then, not pre-rendered",
-   "is_not": "a measurement any guard reads. The numbers beside it on the page come from results/measurement.json; this image is a second, older statement and is only current for the run named here.",
-   "stale_when": "the workspace's cards show a different grade, or the service is serving a commit other than the one above"
+   "file": "docs/workspace-600.png",
+   "what": "the page's own workspace, two audits stacked, captured at a 600px layout width and stitched from two scroll positions",
+   "hosts": [
+    "github.com",
+    "expired.badssl.com"
+   ],
+   "taken_at": "2026-12-29T04:55:33Z",
+   "natural_px": [
+    585,
+    965
+   ],
+   "captured_at_css_width": 600,
+   "rendered_at_1440": {
+    "width": 537,
+    "scale": 0.92
+   },
+   "serving_commit": {
+    "github.com": "56bcb98",
+    "expired.badssl.com": "7480d86"
+   },
+   "drawn": {
+    "expired.badssl.com": "F 20/100",
+    "github.com": "A+ 100/100"
+   },
+   "is": "a picture of real runs, taken after the visitor typed both hosts; the grades were computed then, not pre-rendered",
+   "is_not": "a measurement any guard reads. The numbers beside it on the page come from results/measurement.json.",
+   "stale_when": "the workspace's cards show a different grade, or the service is serving a commit other than the ones above"
+  },
+  {
+   "file": "docs/workspace-390.png",
+   "what": "the same workspace at a real 390px layout width, captured at that width and stitched from two scroll positions",
+   "hosts": [
+    "github.com",
+    "expired.badssl.com"
+   ],
+   "taken_at": "2026-12-29T04:55:57Z",
+   "natural_px": [
+    376,
+    1050
+   ],
+   "captured_at_css_width": 390,
+   "rendered_at_390": {
+    "width": 343,
+    "scale": 0.91
+   },
+   "serving_commit": {
+    "github.com": "56bcb98",
+    "expired.badssl.com": "7480d86"
+   },
+   "drawn": {
+    "expired.badssl.com": "F 20/100",
+    "github.com": "A+ 100/100"
+   },
+   "is": "a picture of real runs at phone width, where the cards stack and every label is readable at 1:1",
+   "is_not": "a downscale of the wide file. It was rendered at 390 and captured at 390.",
+   "stale_when": "the workspace's cards show a different grade, or the service is serving a commit other than the ones above"
   }
  ]
 }

@@ -8,7 +8,7 @@
 <meta property="og:title" content="kavacham - TLS grading you can recompute">
 <meta property="og:description" content="A grade is a published rule, not an opinion.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=20261229f">
+<link rel="stylesheet" href="style.css?v=20261229g">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -35,8 +35,15 @@
       <p class="hero-cta"><a class="cta" href="#now">Use now: audit a host</a><a class="cta-quiet" href="FACTS.md">every number, with its command</a></p>
     </div>
     <figure class="hero-shot">
-      <img src="docs/workspace.png" alt="The kavacham workspace: expired.badssl.com grading F 20/100 beside github.com grading A+ 100/100, each card stamped with the commit that graded it">
-      <figcaption>Two hosts audited from this page in one session, each card stamped with the commit that graded it. A picture of that run (2026-12-29T03:55Z, serving <code>7480d86</code>), not a rendering: <a href="docs/screenshots.json">its provenance</a>.</figcaption>
+      <picture>
+        <source media="(max-width: 640px)" srcset="docs/workspace-390.png">
+        <img src="docs/workspace-600.png" width="585" height="965"
+             alt="The kavacham workspace: github.com grading A+ 100/100 above expired.badssl.com grading F 20/100, each card stamped with the commit that graded it">
+      </picture>
+      <figcaption>Two hosts audited from this page, each card stamped with the commit that graded it. Captured at the
+        width it is shown, not shrunk from a wide shot: the phone file is 376px of real 390px rendering, the wide one
+        585px of a 600px one. A picture of those runs (04:55Z and 03:55Z, serving <code>56bcb98</code> and
+        <code>7480d86</code>), not a rendering: <a href="docs/screenshots.json">its provenance</a>.</figcaption>
     </figure>
   </section>
 
