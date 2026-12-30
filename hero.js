@@ -32,6 +32,30 @@
       });
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
     items.forEach(function (el) { io.observe(el); });
+
+    /* The first screen is not waiting on a scroll. An item already inside the viewport when the
+       page settles reveals then, with its own delay, and the -12% margin keeps governing
+       everything that comes into view later.
+
+       The band under the hero needed this: at 1440x780 its top is 671 and the observer's box
+       ends at 686.4, so 15.4px of a 210.5px band was inside against the 25.3px its threshold
+       wants, and the space under the call to action stayed empty until the reader moved. Two
+       frames, because the first is still the paint that shows the item at opacity 0 - adding
+       the class before that paint would skip the fade instead of starting it. */
+    window.addEventListener('load', function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var h = window.innerHeight;
+          items.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top < h && r.bottom > 0) {
+              el.classList.add('in');
+              io.unobserve(el);
+            }
+          });
+        });
+      });
+    });
   } else {
     items.forEach(function (el) { el.classList.add('in'); });
   }
