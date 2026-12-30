@@ -169,7 +169,7 @@
     if (!box) return;
     var rows = m.results.filter(function (r) { return r.reachable && r.days_left !== null && r.days_left !== undefined; })
       .sort(function (x, y) { return x.days_left - y.days_left; });
-    if (!rows.length) { box.textContent = "no certificate lifetime in this run"; return; }
+    if (!rows.length) { box.innerHTML = '<p class="chart-empty">no certificate lifetime in this run</p>'; return; }
     var max = Math.max.apply(null, rows.map(function (r) { return r.days_left; }).concat([1]));
     box.innerHTML = rows.map(function (r) {
       var w = Math.max(1, Math.round((r.days_left / max) * 100));
@@ -211,7 +211,7 @@
         rows.push({host: h.host, n: i + 1, value: read.value || "", status: read.status});
       });
     });
-    if (!rows.length) { box.textContent = "no header reads in this file"; return; }
+    if (!rows.length) { box.innerHTML = '<p class="chart-empty">no header reads in this file</p>'; return; }
     box.innerHTML = rows.map(function (r) {
       var present = !!r.value;
       return '<div class="chart-row">' +

@@ -116,8 +116,29 @@ h1 {
 
 .chart { margin: 16px 0 18px; }
 .chart figcaption { color: var(--muted-2); font-size: var(--fs-small); line-height: 1.5; margin-bottom: 8px; max-width: 90ch; }
-.chart-rows { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 10px 14px; }
-.chart-row { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 56px; align-items: center; gap: 10px; padding: 2px 0; }
+.chart-rows { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 10px 14px; display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) minmax(56px, max-content); column-gap: 10px; row-gap: 4px; align-items: center; }
+/* One grid for the whole chart rather than one per row, so the value column is as wide as the
+   longest value the chart holds and every bar starts and ends on the same line down the panel.
+
+   The column used to be a flat 56px, which the HSTS header value - "max-age=31536000;
+   includeSubdomains; preload", 118.8px as a single unbreakable token - could not fit into. It
+   spilled 47.8px past the panel at every width, and between 781 and 1249px, where nothing clips
+   it, that spill was the page scrolling sideways by 24px. max-content sizes the column to the
+   value and the bar gives up the width; the 56px floor keeps the short values - "2", "3/4" - where
+   they were.
+
+   Below 781 the page already clips sideways overflow (html, body overflow-x hidden), so the value
+   column goes back to a flat 56px there and the layout is what it was; sizing it to the value on a
+   324px panel would take the bar to zero and a bar chart with no bars is worse than a clipped
+   string. */
+.chart-row { display: contents; }
+@media (max-width: 780px) {
+  .chart-rows { display: block; }
+  .chart-row { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 56px; align-items: center; column-gap: 10px; padding: 2px 0; }
+}
+/* the empty state is one line across the chart, not a label-sized cell: the rows above are grid
+   items of .chart-rows, and a bare text node would land in the label column and wrap there. */
+.chart-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .chart-label { font-family: var(--mono); font-size: var(--fs-micro); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-track { background: var(--panel-2); border-radius: 2px; height: 12px; overflow: hidden; }
 .chart-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 520ms cubic-bezier(.2,.7,.2,1); }
