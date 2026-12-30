@@ -38,6 +38,7 @@ CONSTANTS = {
     "03": "a section number",
     "04": "a section number",
     "05": "a section number",
+    "06": "a section number",
     "09": "an hour in a dated provenance line",
     "00": "a minute in a dated provenance line",
 }

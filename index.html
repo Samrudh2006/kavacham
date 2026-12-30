@@ -12,6 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316231b'/%3E%3Cpath d='M16 6 l8 3 v7 c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10 v-7 z' stroke='%23b4692f' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16 l2.5 2.5 4.5-5' stroke='%231f6f4a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
+  <div class="scroll-rail" aria-hidden="true"><span class="scroll-fill"></span></div>
 <div class="wrap">
 
   <header class="top">
@@ -45,9 +46,40 @@
         585px of a 600px one. The expired certificate that graded F 20/100 is in <a href="#stage-verdict">the
         verdict</a>. Provenance, including the scale each file is displayed at: <a href="docs/screenshots.json">docs/screenshots.json</a>.</figcaption>
     </figure>
+    <figure class="stage-band reveal" style="--i:1">
+      <div class="band-static">
+      <svg viewBox="0 0 900 120" role="img" aria-labelledby="stages-title stages-desc">
+        <title id="stages-title">The five checks this audit reports, run against a host</title>
+        <desc id="stages-desc">A host is the input. Against it the audit runs five checks in this order: handshake, certificate, chain, header, and the verdict that scores them. The order is the order the card above the drawing reports, and the walk stops on the verdict because that is where the audit stops.</desc>
+        <g class="stage-links" fill="none" stroke="#c9bda9" stroke-width="1.5">
+          <path d="M74 60 h16"/>
+          <path d="M240 60 h12"/>
+          <path d="M402 60 h12"/>
+          <path d="M564 60 h12"/>
+          <path d="M726 60 h12"/>
+        </g>
+        <g class="stage-nodes" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+          <rect x="0" y="42" width="74" height="36" rx="3" fill="none" stroke="#c9bda9" stroke-dasharray="3 3"/>
+          <text class="st-host" x="37" y="64" text-anchor="middle">host</text>
+          <rect x="90" y="33" width="150" height="54" rx="3" fill="#ffffff" stroke="#c9bda9"/>
+          <text class="st-name" x="165" y="66" text-anchor="middle">handshake</text>
+          <rect x="252" y="33" width="150" height="54" rx="3" fill="#ffffff" stroke="#c9bda9"/>
+          <text class="st-name" x="327" y="66" text-anchor="middle">certificate</text>
+          <rect x="414" y="33" width="150" height="54" rx="3" fill="#ffffff" stroke="#c9bda9"/>
+          <text class="st-name" x="489" y="66" text-anchor="middle">chain</text>
+          <rect x="576" y="33" width="150" height="54" rx="3" fill="#ffffff" stroke="#c9bda9"/>
+          <text class="st-name" x="651" y="66" text-anchor="middle">header</text>
+          <rect x="738" y="33" width="150" height="54" rx="3" fill="#b4692f" stroke="#b4692f"/>
+          <text class="st-name" x="813" y="66" text-anchor="middle" fill="#fff7ec">verdict</text>
+        </g>
+      </svg>
+        <canvas id="stage-canvas" width="900" height="120" aria-hidden="true"></canvas>
+      </div>
+      <figcaption>a host, and the five checks the audit runs against it in the order the card above reports them: handshake, certificate, chain, header, verdict. The walk stops on the verdict because the audit stops there.</figcaption>
+    </figure>
   </section>
 
-  <section class="diff" id="differs">
+  <section class="reveal diff" id="differs">
     <h2>Where this differs from the reference free tester</h2>
     <p class="sub"><a href="https://www.ssllabs.com/ssltest/">SSL Labs</a> is the reference free TLS tester and this does not replace it: it probes more, from many
       vantage points, with a history this tool does not keep. These are the three things it does not give you, and each
@@ -78,7 +110,7 @@
     </div>
   </section>
 
-  <section class="now" id="now">
+  <section class="reveal now" id="now">
     <div class="now-head">
       <h2>Use now: audit a host</h2>
       <p class="now-sub">
@@ -105,8 +137,8 @@
   </section>
 
 
-  <section class="stage-block" id="stage-host">
-    <div class="stage-head"><span class="stage-no">01</span><h2>The host</h2></div>
+  <section class="reveal stage-block" id="stage-host">
+    <div class="stage-head"><span class="stage-no">01</span><h2>The host it was run against</h2></div>
     <p class="sub">
       The chain is walked in order and everything below is one of its points: the host, the handshake it allowed,
       the certificate it presented, the chain behind that certificate, the header it sent, and the verdict those add
@@ -137,7 +169,7 @@
     </div>
   </section>
 
-  <section class="stage-block" id="stage-handshake">
+  <section class="reveal stage-block" id="stage-handshake">
     <div class="stage-head"><span class="stage-no">02</span><h2>The handshake it allowed</h2></div>
     <p class="sub">
       A refusal is recorded as a refusal, never as a finding: a client that cannot ask is not a server that said no.
@@ -156,7 +188,7 @@
     </p>
   </section>
 
-  <section class="stage-block" id="stage-certificate">
+  <section class="reveal stage-block" id="stage-certificate">
     <div class="stage-head"><span class="stage-no">03</span><h2>The certificate it presented</h2></div>
     <p class="sub">
       Expiry is a date with a deadline attached. The three shortest-lived certificates in the run, measured when the
@@ -169,8 +201,34 @@
     </div>
   </section>
 
-  <section class="stage-block" id="stage-header">
-    <div class="stage-head"><span class="stage-no">04</span><h2>The header it sent</h2></div>
+  <section class="reveal stage-block" id="stage-chain">
+    <div class="stage-head"><span class="stage-no">04</span><h2>The chain it was signed by</h2></div>
+    <p class="sub">
+      A certificate is a leaf on a tree, and the grade depends on the whole tree. <code>CHAIN_INVALID</code> is the
+      deduction for a chain the default trust store will not accept - a self-signed leaf, an expired intermediate, a
+      link that does not sign the one below it. It is the one deduction on this page that is not about a single
+      certificate, so it gets its own section: the certificate section above reads the leaf and the chain the server
+      actually sent, and this one is what the tool does with it. Where the runtime cannot hand over the chain at all,
+      the result says so rather than implying the chain was clean, and the deduction is not raised on a chain that was
+      never read. The cost of the deduction is a fixed point value in the rubric, printed with every other cost by
+      <code>kavacham rubric</code> and listed in the rubric table above.
+    </p>
+    <div class="panel chain-fields" style="padding:6px 6px 2px">
+      <table class="findings-table">
+        <caption>What the chain read records, and what each field is for</caption>
+        <thead><tr><th>field</th><th>what it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>chain_visible</code></td><td>whether the runtime handed over the chain the server actually sent</td></tr>
+          <tr><td><code>chain_links</code></td><td>how many links came back after the leaf</td></tr>
+          <tr><td><code>chain_note</code></td><td>why the chain could not be read, when it could not be: the note is reported rather than an empty chain being read as a clean one</td></tr>
+          <tr><td><code>chain_valid</code></td><td>whether the default trust store accepted the chain, which is the field <code>CHAIN_INVALID</code> is raised on</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reveal stage-block" id="stage-header">
+    <div class="stage-head"><span class="stage-no">05</span><h2>The header it sent</h2></div>
     <p class="sub">
       One connection is not an answer when an edge answers differently on the next one. This is why the header is
       read twice, and what a single read would have missed.
@@ -186,8 +244,8 @@
     </div>
   </section>
 
-  <section class="stage-block" id="stage-verdict">
-    <div class="stage-head"><span class="stage-no">05</span><h2>The verdict</h2></div>
+  <section class="reveal stage-block" id="stage-verdict">
+    <div class="stage-head"><span class="stage-no">06</span><h2>The verdict</h2></div>
     <p class="sub">
       Grades over the hosts that answered, and the rubric the grades come from. Printed by the tool, not by this page:
       <code>python3 kavacham.py rubric</code>.
@@ -245,7 +303,7 @@
     </figure>
 </section>
 
-  <section id="limits">
+  <section class="reveal" id="limits">
     <h2>What this does not catch</h2>
     <p class="sub">A security tool that does not say what it misses reads as one that has not thought about it. This
       is the list, and it is short on purpose: every item is something you would have to check somewhere else.</p>
@@ -294,7 +352,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="reveal">
     <h2>Interop</h2>
     <p class="sub">
       Findings convert to a <a href="https://www.misp-project.org/">MISP</a> event and the export is parsed back before it is counted.
@@ -305,7 +363,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="reveal">
     <h2>Run it</h2>
 <pre class="code">git clone https://github.com/Samrudh2006/kavacham
 cd kavacham
@@ -360,6 +418,7 @@ python3 controls.py</pre>
   if (el) el.scrollIntoView({ block: "start" });
 })();
 </script>
+<script src="hero.js?v=450377b9" defer></script>
 <script src="app.js?v=20261229t"></script>
 <script src="workspace.js?v=20261229b"></script>
 </body>

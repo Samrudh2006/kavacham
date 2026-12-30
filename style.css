@@ -596,3 +596,87 @@ table.mini td:last-child, table.mini th:last-child { padding-left: 8px; }
    layout stability, not a floor. At 390 the verdict card was rendering 585px wide in a 375px
    page, and the picture element had already chosen the 376px file - it was being upscaled. */
 figure.chart img, .stage-block figure img { max-width: 100%; height: auto; }
+
+/* ---- design pass: the grid, the reveal, the rail, the hero band ---------- */
+
+/* 1. the grid. The hero's two halves sit on twelve tracks at 1000px and up; below that they keep the
+   two-track split the page already had. */
+@media (min-width: 1000px) {
+  .hero { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .hero-copy { grid-column: span 7; }
+  .hero-shot { grid-column: span 5; }
+}
+
+/* 2. the reveal. Hidden only once the script has set html.js, so a reader whose browser never runs it
+   gets the whole page rather than an empty one. The delay steps by index, capped in the script so a
+   late section never waits on a queue it cannot see. */
+html.js .reveal { opacity: 0; transform: translateY(10px); }
+html.js .reveal.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity .5s ease, transform .5s ease;
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* 3. the rail: one hairline across the top that fills as the page is read. */
+.scroll-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+}
+.scroll-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal { opacity: 1; transform: none; transition: none; }
+  .scroll-fill { transition: none; }
+}
+
+/* 4. the hero band: the five stages the audit runs, with the walk carried by the canvas and the
+   drawing itself in SVG, so a reader with scripts off sees the whole thing. */
+.stage-band {
+  margin: 26px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  padding: 10px 12px 6px;
+}
+@media (min-width: 1000px) { .stage-band { grid-column: span 12; } }
+.band-static { position: relative; }
+.band-static svg { width: 100%; height: auto; display: block; }
+.band-static canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+.band-static canvas.drawn { opacity: 1; }
+.st-no { font-size: 11px; fill: var(--muted); }
+.st-host { font-size: 12px; fill: var(--muted); }
+.st-name { font-size: 13px; fill: var(--text); }
+.stage-band figcaption {
+  color: var(--muted-2);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  margin: 6px 0 0;
+}
+@media (max-width: 640px) {
+  /* the labels are set in the drawing's own units: at 390 the 900-wide viewBox would shrink 13 units
+     to under six pixels, so they are raised here rather than hidden. */
+  .st-no { font-size: 20px; }
+  .st-name { font-size: 22px; }
+  .st-host { font-size: 18px; }
+  /* the phone keeps the static drawing and never initialises the canvas */
+  .stage-band canvas { display: none; }
+}
