@@ -35,6 +35,19 @@ def main() -> int:
                 problems.append("build.json has no %s" % key)
         if doc.get("short") and sha and doc["short"] != sha[:7]:
             problems.append("build.json short %r does not match its sha" % doc["short"])
+        # The commit field was only required to be non-empty, so it could name one commit while
+        # sha named another - the page prints the link and the tooling trusts the sha, and the two
+        # would disagree with nothing failing. This repository writes it as a URL (stamp.yml), so
+        # both forms are accepted and each is held to the sha beside it.
+        commit = str(doc.get("commit") or "")
+        if commit and SHA.match(sha):
+            if commit.startswith("http"):
+                if not commit.rstrip("/").endswith("/" + sha):
+                    problems.append("build.json commit %r does not point at its own sha %s"
+                                    % (commit, sha[:7]))
+            elif SHA.match(commit) and commit != sha:
+                problems.append("build.json commit %r is not its sha %s"
+                                % (commit[:7], sha[:7]))
         if SHA.match(sha):
             # Only meaningful in a full clone; a shallow CI checkout simply does not have it.
             found = subprocess.run(
