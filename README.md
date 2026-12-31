@@ -109,7 +109,7 @@ The certificate is parsed from its DER bytes, not from `getpeercert()`, because 
 | still accept TLS 1.1 | 4 (`adityauniversity.in`, `google.com`, `cloudflare.com`, `example.org`) | `results/measurement.json` -> `hosts_with.legacy_tls` |
 | determinism | 0 grade mismatches, 0 finding mismatches across 24 hosts | `results/measurement.json` -> `determinism` |
 | runs recorded | 21 | `results/measurement.json` -> `history.runs` |
-| MISP export | 36 attributes, read back 8/8 | `results/misp.json` -> `attributes` |
+| MISP export | 36 attributes, read back 8/8 | `results/misp.json` -> `attributes`, `results/misp.json` -> `checks_passed` |
 | the host set | `nic.in` was replaced by `www.nic.in` on 2026-12-29: the bare name has no DNS record at all | `results/hostset.json` -> `changes` |
 
 Every figure has its reproducing command in [FACTS.md](FACTS.md), and every figure published here is an entry in

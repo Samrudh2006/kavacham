@@ -156,7 +156,8 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ref = "HEAD" if os.path.abspath(repo) == here else "origin/main"
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -221,6 +222,13 @@ def rows_of(text: str):
 
 
 def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+    # This repository's own rows are read at HEAD, never at origin/main: a commit that fixes a
+    # stale row could not pass the guard that checks it, because the fix was invisible to the
+    # check until it had already been pushed. Rows drawn from another repository are still read
+    # at that repository's pin, which is what the pin is for.
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if os.path.abspath(repo) == here:
+        ref = "HEAD"
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
