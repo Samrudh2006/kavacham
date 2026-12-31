@@ -124,6 +124,21 @@ def unverified_exit_returns_zero(root: str) -> None:
     commit(root, "case: a check that could not run reports success")
 
 
+def a_number_typed_into_the_page(root: str) -> None:
+    edit(root, "index.html", "</body>", "<p>424242</p>\n</body>")
+    commit(root, "case: a number typed into the page with no reason")
+
+
+def a_text_colour_below_contrast(root: str) -> None:
+    edit(root, "style.css", "--text: #16231b;", "--text: #d8ded8;")
+    commit(root, "case: a text colour below WCAG AA on its own ground")
+
+
+def a_figure_facts_contradicts(root: str) -> None:
+    edit(root, "FACTS.md", "18 findings across 13 hosts.", "19 findings across 13 hosts.")
+    commit(root, "case: a figure in FACTS.md the run does not support")
+
+
 CASES = [
     ("check_assets.py", "an image the page asks for is not in the repository",
      missing_image, "no-such-card"),
@@ -133,6 +148,12 @@ CASES = [
      readme_row_states_a_figure_its_source_lacks, "STALE"),
     ("check_unverified_exit.py", "a check that could not run reports success",
      unverified_exit_returns_zero, "unverified"),
+    ("check_page_numbers.py", "a number typed into the page with no reason",
+     a_number_typed_into_the_page, "typed into the page"),
+    ("check_contrast.py", "a text colour below WCAG AA on its own ground",
+     a_text_colour_below_contrast, "below"),
+    ("check_facts_numbers.py", "a figure in FACTS.md the run does not support",
+     a_figure_facts_contradicts, "the run says"),
 ]
 
 

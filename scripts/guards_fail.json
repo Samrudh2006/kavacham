@@ -1,4 +1,4 @@
 {
-  "floor": 4,
+  "floor": 7,
   "note": "floor: the number of cases check_guards_fail.py declares; it must equal that number, so deleting a case is a red build rather than a quieter run."
 }
