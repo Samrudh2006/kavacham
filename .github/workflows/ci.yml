@@ -14,10 +14,16 @@ jobs:
       matrix:
         python-version: ["3.9", "3.12"]
     steps:
+      # fetch-depth: 0, because the identity guard reads the whole history and refuses a shallow
+      # clone rather than answering about the one commit it can see.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Every commit on this repository is his
+        run: python3 scripts/check_commit_identity.py
       - name: Grading arithmetic
         run: python3 kavacham.py selftest
       - name: Rubric prints
