@@ -40,6 +40,10 @@ EXCEPTIONS = {
     "check_commit_identity.py":
         "reads the real repository's whole history; a copy's history is the copy's, so a planted "
         "identity proves nothing about the commits that are published",
+    "check_svg_claims.py":
+        "this repository has no SVG and no docs/svg-claims.json, so the guard examines nothing "
+        "here and a planted fault has nowhere to land; it reports ADVISORY and runs in the sweep, "
+        "not in ci",
     "check_staged.py":
         "reads the real index - which paths are staged, and against which HEAD; a copy has an "
         "index of its own and no staging to inspect",
@@ -139,6 +143,32 @@ def a_figure_facts_contradicts(root: str) -> None:
     commit(root, "case: a figure in FACTS.md the run does not support")
 
 
+def a_claim_the_page_no_longer_carries(root: str) -> None:
+    edit(root, "index.html", 'id="limits"', 'id="limits-removed"')
+    commit(root, "case: the page no longer carries a claim its history makes")
+
+
+def a_figure_with_no_coverage_row(root: str) -> None:
+    path = os.path.join(root, "docs", "facts-coverage.json")
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    doc["rows"] = doc["rows"][1:]
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(doc, handle, indent=2)
+    commit(root, "case: a figure line with no row saying who checks it")
+
+
+def a_rubric_the_run_did_not_use(root: str) -> None:
+    path = os.path.join(root, "results", "measurement.json")
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    check = sorted(doc["rubric"])[0]
+    doc["rubric"][check]["points"] += 1
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(doc, handle, indent=2)
+    commit(root, "case: the rubric in the record differs from the rubric the tool prints")
+
+
 CASES = [
     ("check_assets.py", "an image the page asks for is not in the repository",
      missing_image, "no-such-card"),
@@ -154,6 +184,12 @@ CASES = [
      a_text_colour_below_contrast, "below"),
     ("check_facts_numbers.py", "a figure in FACTS.md the run does not support",
      a_figure_facts_contradicts, "the run says"),
+    ("check_page_claims.py", "the page no longer carries a claim its history makes",
+     a_claim_the_page_no_longer_carries, "not found"),
+    ("check_facts_coverage.py", "a figure line with no row saying who checks it",
+     a_figure_with_no_coverage_row, "no coverage row"),
+    ("check_facts_commands.py", "the rubric in the record differs from the rubric the tool prints",
+     a_rubric_the_run_did_not_use, "the run used"),
 ]
 
 
