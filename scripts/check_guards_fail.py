@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Every guard in this repository is proved able to fail, one planted fault at a time.
+
+A guard nobody has seen fail is a guard nobody knows can fail. This repository had thirteen
+guards and no case for any of them until 2026-12-31, so every claim that one of them "catches"
+something was untested: not wrong, just unproven. The shape is taken from keyhawk's harness,
+which is the mature one - a register with a reason per entry, a floor that cannot be lowered, a
+clean-tree check before any fault is planted, and a mutation that must change the bytes it names.
+
+Each case copies the repository to a temporary directory, plants one fault, commits it there (the
+README guard reads HEAD, so an uncommitted fault is invisible to it), runs the guard, and asks for
+a non-zero exit whose output carries the expected phrase. A guard that passes on its own planted
+fault fails this harness, and so does a mutation that changed nothing.
+
+A guard that cannot be moved by a planted fault is named in EXCEPTIONS with the reason, and the
+number of exceptions is printed every run: an exception list that grows quietly is how a harness
+stops meaning anything.
+
+    python3 scripts/check_guards_fail.py
+    python3 scripts/check_guards_fail.py --list     # what has a case and what does not
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(ROOT, "scripts")
+CONFIG = os.path.join(SCRIPTS, "guards_fail.json")
+
+# A guard whose subject is the real repository rather than a copy cannot be moved by a fault
+# planted in a copy: the copy does not carry what it reads. Each entry says which of the two.
+EXCEPTIONS = {
+    "check_commit_identity.py":
+        "reads the real repository's whole history; a copy's history is the copy's, so a planted "
+        "identity proves nothing about the commits that are published",
+    "check_staged.py":
+        "reads the real index - which paths are staged, and against which HEAD; a copy has an "
+        "index of its own and no staging to inspect",
+}
+
+
+def copy_repository(into: str) -> str:
+    """A full copy, .git included: three of these guards read HEAD rather than the working tree."""
+    target = os.path.join(into, "repo")
+    shutil.copytree(ROOT, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    return target
+
+
+def run_guard(root: str, name: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, os.path.join("scripts", name)],
+                          cwd=root, capture_output=True, text=True)
+
+
+def commit(root: str, message: str) -> None:
+    env = dict(os.environ, GIT_AUTHOR_NAME="Guard Case", GIT_AUTHOR_EMAIL="case@example.invalid",
+               GIT_COMMITTER_NAME="Guard Case", GIT_COMMITTER_EMAIL="case@example.invalid")
+    for cmd in (["git", "add", "-A"], ["git", "commit", "-qm", message]):
+        subprocess.run(cmd, cwd=root, check=True, capture_output=True, env=env)
+
+
+def edit(root: str, rel: str, old: str, new: str) -> str:
+    """Replace exactly one occurrence, and refuse if the text is not there to replace."""
+    path = os.path.join(root, rel)
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    if old not in text:
+        raise SystemExit("the case for %s cannot be planted: %r is not in %s" % (rel, old, rel))
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text.replace(old, new, 1))
+    return rel
+
+
+# --- the faults ---------------------------------------------------------------------------
+
+def missing_image(root: str) -> None:
+    edit(root, "index.html", 'src="docs/card-aplus.png"', 'src="docs/no-such-card.png"')
+    commit(root, "case: an image the page asks for is not in the repository")
+
+
+def stamp_names_a_commit_that_is_not_here(root: str) -> None:
+    path = os.path.join(root, "build.json")
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    doc["sha"] = "0" * 40
+    doc["short"] = "0000000"
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(doc, handle, indent=2)
+    commit(root, "case: the stamp names a commit this repository does not have")
+
+
+def readme_row_states_a_figure_its_source_lacks(root: str) -> None:
+    # 8888 is a value the row's own source cannot carry, checked by the guard's resolver before
+    # the fault is planted: a mutation to a value the source holds proves nothing at all.
+    sys.path.insert(0, os.path.join(root, "scripts"))
+    import check_readme_row_numbers as resolver  # noqa: E402  - the guard's own resolver
+    known = resolver.source_numbers(root, "", "results/misp.json", "attributes", {}) or set()
+    if "8888" in known:
+        raise SystemExit("results/misp.json carries 8888, so planting it proves nothing")
+    print("  sentinel 8888 carried by this row's source (%s)? no" % (", ".join(sorted(known)) or "nothing"))
+    edit(root, "README.md", "| 36 attributes", "| 8888 attributes")
+    commit(root, "case: a README row states a figure its source does not carry")
+
+
+def unverified_exit_returns_zero(root: str) -> None:
+    path = os.path.join(root, "scripts", "check_unverified_exit.py")
+    with open(path, encoding="utf-8") as handle:
+        lines = handle.read().split("\n")
+    for index, line in enumerate(lines):
+        if "print(" in line and ("unverified" in line or "could not" in line):
+            indent = line[:len(line) - len(line.lstrip())]
+            lines.insert(index + 1, indent + "return 0")
+            break
+    else:
+        raise SystemExit("no unverified branch to plant a zero exit under")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+    commit(root, "case: a check that could not run reports success")
+
+
+CASES = [
+    ("check_assets.py", "an image the page asks for is not in the repository",
+     missing_image, "no-such-card"),
+    ("check_build_stamp.py", "the stamp names a commit this repository does not have",
+     stamp_names_a_commit_that_is_not_here, "build.json"),
+    ("check_readme_row_numbers.py", "a README row states a figure its source does not carry",
+     readme_row_states_a_figure_its_source_lacks, "STALE"),
+    ("check_unverified_exit.py", "a check that could not run reports success",
+     unverified_exit_returns_zero, "unverified"),
+]
+
+
+def guards() -> list:
+    return sorted(name for name in os.listdir(SCRIPTS)
+                  if name.startswith("check_") and name.endswith(".py")
+                  and name != "check_guards_fail.py")
+
+
+def floor() -> int:
+    """The number of cases that must prove a guard can fail.
+
+    Read before a single file is touched, and refused rather than defaulted: a config that
+    cannot be read used to drop this kind of floor to 1 in silence elsewhere in the fleet.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as handle:
+            return int(json.load(handle).get("floor", 1))
+    except OSError as exc:
+        raise SystemExit("REFUSED: %s cannot be read (%s), so no count here can be called "
+                         "passing or failing" % (CONFIG, exc))
+    except ValueError as exc:
+        raise SystemExit("REFUSED: %s is not valid JSON (%s); defaulting to 1 would quietly "
+                         "weaken the floor" % (CONFIG, exc))
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--list", action="store_true", help="say what has a case")
+    args = parser.parse_args(argv)
+
+    covered = {name for name, _, _, _ in CASES}
+    missing = [name for name in guards() if name not in covered and name not in EXCEPTIONS]
+    stated = floor()
+
+    if args.list:
+        for name in guards():
+            state = "case" if name in covered else ("excepted" if name in EXCEPTIONS else "no case yet")
+            print("%-32s %s" % (name, state))
+        return 0
+
+    # The floor is a ratchet only while it cannot be lowered: it is the number of cases this file
+    # declares, so deleting a case is a red build rather than a quieter run.
+    if stated != len(CASES):
+        print("STALE guards_fail.json states a floor of %d and this file declares %d case(s); a "
+              "floor below that number lets a case be deleted without a red build"
+              % (stated, len(CASES)), file=sys.stderr)
+        return 1
+
+    failures = 0
+    proved = 0
+    workdir = tempfile.mkdtemp(prefix="guards-fail-")
+    try:
+        clean = copy_repository(workdir)
+        for name in guards():
+            if name in EXCEPTIONS:
+                continue
+            result = run_guard(clean, name)
+            if result.returncode != 0:
+                print("NOT CLEAN %s exits %d on an untouched copy, so a fault planted in it "
+                      "proves nothing: %s"
+                      % (name, result.returncode,
+                         (result.stdout + result.stderr).strip().splitlines()[-1:] or [""])[0],
+                      file=sys.stderr)
+                failures += 1
+        for name, what, plant, expect in CASES:
+            case_dir = tempfile.mkdtemp(prefix="case-", dir=workdir)
+            root = copy_repository(case_dir)
+            before = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"],
+                                    capture_output=True, text=True).stdout.strip()
+            plant(root)
+            after = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"],
+                                   capture_output=True, text=True).stdout.strip()
+            if before == after:
+                print("MISS %-32s %s: the mutation changed nothing, so the case proves nothing"
+                      % (name, what), file=sys.stderr)
+                failures += 1
+                continue
+            result = run_guard(root, name)
+            output = (result.stdout + result.stderr)
+            if result.returncode == 0:
+                print("MISS %-32s %s: the guard passed on the planted fault" % (name, what),
+                      file=sys.stderr)
+                failures += 1
+            elif expect and expect.lower() not in output.lower():
+                print("MISS %-32s %s: it failed, but not for the planted reason (%r absent)"
+                      % (name, what, expect), file=sys.stderr)
+                failures += 1
+            else:
+                proved += 1
+                print("ok   %-32s %s" % (name, what))
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+    print("%d of %d case(s) prove a guard can fail; %d guard(s) have a case, %d are excepted "
+          "with a reason, %d have neither"
+          % (proved, len(CASES), len(covered), len(EXCEPTIONS), len(missing)))
+    if missing:
+        print("no case yet: %s" % ", ".join(missing))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

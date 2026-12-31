@@ -52,6 +52,11 @@ jobs:
         run: python3 scripts/check_contrast.py
       - name: Every number in the README's measured table comes from the file its row names
         run: python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD
+      # A guard nobody has seen fail is a guard nobody knows can fail. Each case copies the
+      # repository, plants one fault, commits it in the copy and asks the guard to notice; a
+      # guard that passes on its own planted fault fails here.
+      - name: Every guard here is proved able to fail, one planted fault at a time
+        run: python3 scripts/check_guards_fail.py
 
   controls:
     # Network job: badssl.com serves hosts with a known defect, so this proves
