@@ -55,6 +55,8 @@ jobs:
       # A guard nobody has seen fail is a guard nobody knows can fail. Each case copies the
       # repository, plants one fault, commits it in the copy and asks the guard to notice; a
       # guard that passes on its own planted fault fails here.
+      - name: The checkout is byte-exact, so every comparison here compares content
+        run: python3 scripts/check_checkout_bytes.py
       - name: Every guard here is proved able to fail, one planted fault at a time
         run: python3 scripts/check_guards_fail.py
 

@@ -169,6 +169,20 @@ def a_rubric_the_run_did_not_use(root: str) -> None:
     commit(root, "case: the rubric in the record differs from the rubric the tool prints")
 
 
+def a_crlf_in_a_tracked_file(root: str) -> None:
+    path = os.path.join(root, "README.md")
+    with open(path, "rb") as handle:
+        data = handle.read()
+    with open(path, "wb") as handle:
+        handle.write(data.replace(b"\n", b"\r\n", 1))
+    commit(root, "case: a tracked text file holds CRLF")
+
+
+def a_checkout_that_converts(root: str) -> None:
+    edit(root, ".gitattributes", "* -text", "* text")
+    commit(root, "case: the checkout converts line endings")
+
+
 CASES = [
     ("check_assets.py", "an image the page asks for is not in the repository",
      missing_image, "no-such-card"),
@@ -190,6 +204,10 @@ CASES = [
      a_figure_with_no_coverage_row, "no coverage row"),
     ("check_facts_commands.py", "the rubric in the record differs from the rubric the tool prints",
      a_rubric_the_run_did_not_use, "the run used"),
+    ("check_checkout_bytes.py", "a tracked text file holds CRLF",
+     a_crlf_in_a_tracked_file, "CRLF"),
+    ("check_checkout_bytes.py", "the checkout converts line endings",
+     a_checkout_that_converts, "does not carry"),
 ]
 
 
