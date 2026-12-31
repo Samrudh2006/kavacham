@@ -1,14 +1,15 @@
 {
-  "generated": "2026-12-28T17:35:28Z",
+  "generated": "2026-12-29T02:33:31Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
   },
   "controls_passed": 14,
   "controls_total": 14,
+  "controls_skipped": 1,
   "checks_proven": 11,
   "checks_total": 11,
-  "elapsed_s": 2.0,
+  "elapsed_s": 2.6,
   "checks": {
     "TLS_BELOW_12": {
       "proven": true,
@@ -41,7 +42,7 @@
       "proven": true,
       "reason": "fires on 1 control(s), quiet on 2",
       "fired_on": [
-        "badssl: certificate expired in 2015"
+        "local: certificate that expired in 2015"
       ],
       "quiet_on": [
         "local: a 90-day self-signed certificate",
@@ -128,7 +129,7 @@
   "controls": [
     {
       "control": "local: server pinned below TLS 1.2",
-      "target": "127.0.0.1:45063",
+      "target": "127.0.0.1:36613",
       "expected_to_fire": [
         "TLS_BELOW_12"
       ],
@@ -145,7 +146,7 @@
     },
     {
       "control": "local: server pinned at TLS 1.2",
-      "target": "127.0.0.1:43185",
+      "target": "127.0.0.1:40119",
       "expected_to_fire": [],
       "must_stay_quiet": [
         "TLS_BELOW_12"
@@ -162,7 +163,7 @@
     },
     {
       "control": "local: no HSTS header",
-      "target": "127.0.0.1:40929",
+      "target": "127.0.0.1:44575",
       "expected_to_fire": [
         "NO_HSTS"
       ],
@@ -179,7 +180,7 @@
     },
     {
       "control": "local: HSTS max-age=100",
-      "target": "127.0.0.1:43449",
+      "target": "127.0.0.1:37457",
       "expected_to_fire": [
         "SHORT_HSTS"
       ],
@@ -196,7 +197,7 @@
     },
     {
       "control": "local: HSTS header on one connection and not the next",
-      "target": "127.0.0.1:46387",
+      "target": "127.0.0.1:42251",
       "expected_to_fire": [
         "HSTS_INCONSISTENT"
       ],
@@ -213,7 +214,7 @@
     },
     {
       "control": "local: HSTS max-age one year",
-      "target": "127.0.0.1:35115",
+      "target": "127.0.0.1:42949",
       "expected_to_fire": [],
       "must_stay_quiet": [
         "NO_HSTS",
@@ -231,7 +232,7 @@
     },
     {
       "control": "local: RSA-1024 certificate",
-      "target": "127.0.0.1:40243",
+      "target": "127.0.0.1:44271",
       "expected_to_fire": [
         "WEAK_KEY"
       ],
@@ -249,7 +250,7 @@
     },
     {
       "control": "local: certificate expiring in five days",
-      "target": "127.0.0.1:44075",
+      "target": "127.0.0.1:37291",
       "expected_to_fire": [
         "CERT_EXPIRING"
       ],
@@ -267,7 +268,7 @@
     },
     {
       "control": "local: SHA-1 signed leaf",
-      "target": "127.0.0.1:43781",
+      "target": "127.0.0.1:39537",
       "expected_to_fire": [
         "SHA1_SIGNATURE"
       ],
@@ -285,7 +286,7 @@
     },
     {
       "control": "local: static-RSA suite only",
-      "target": "127.0.0.1:41393",
+      "target": "127.0.0.1:37389",
       "expected_to_fire": [
         "NO_FORWARD_SECRECY"
       ],
@@ -302,7 +303,7 @@
     },
     {
       "control": "local: a server that only speaks a NULL cipher",
-      "target": "127.0.0.1:33641",
+      "target": "127.0.0.1:40739",
       "expected_to_fire": [
         "WEAK_CIPHER"
       ],
@@ -319,7 +320,7 @@
     },
     {
       "control": "local: a 90-day self-signed certificate",
-      "target": "127.0.0.1:40649",
+      "target": "127.0.0.1:39897",
       "expected_to_fire": [
         "CHAIN_INVALID"
       ],
@@ -339,19 +340,19 @@
       "false_positives": []
     },
     {
-      "control": "badssl: certificate expired in 2015",
-      "target": "expired.badssl.com:443",
+      "control": "local: certificate that expired in 2015",
+      "target": "127.0.0.1:44509",
       "expected_to_fire": [
         "CERT_EXPIRED"
       ],
       "must_stay_quiet": [],
       "fired": [
         "CERT_EXPIRED",
-        "NO_HSTS",
-        "TLS_BELOW_12"
+        "CHAIN_INVALID",
+        "NO_HSTS"
       ],
       "grade": "F",
-      "score": 20,
+      "score": 0,
       "pass": true,
       "missing": [],
       "false_positives": []
@@ -375,6 +376,21 @@
       "grade": "A+",
       "score": 100,
       "pass": true,
+      "missing": [],
+      "false_positives": []
+    },
+    {
+      "control": "local: a server that only speaks 3DES",
+      "target": "",
+      "expected_to_fire": [
+        "WEAK_CIPHER"
+      ],
+      "must_stay_quiet": [],
+      "fired": [],
+      "grade": null,
+      "score": null,
+      "pass": null,
+      "skipped": "this OpenSSL (OpenSSL 3.0.2 15 Mar 2022) builds no 3DES suite, so the legacy family cannot be offered here",
       "missing": [],
       "false_positives": []
     }

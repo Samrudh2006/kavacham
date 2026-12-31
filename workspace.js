@@ -14,7 +14,52 @@
   ];
 
   var slots = ["slot-a", "slot-b"];
-  var next = 0;
+  var STORE = "kavacham.audits.v1";
+  var KEEP = 6;
+  // the page states this number in prose; it comes from here rather than from a
+  // sentence someone has to remember to edit when the number changes
+  var keepLabel = document.getElementById("keep-count");
+  if (keepLabel) keepLabel.textContent = String(KEEP);
+  var audits = [];
+
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      var saved = raw ? JSON.parse(raw) : [];
+      return Array.isArray(saved) ? saved.slice(0, KEEP) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveAll() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(audits.slice(0, KEEP)));
+    } catch (err) {
+      // a full or blocked store is not a reason to lose the result on screen
+    }
+  }
+
+  function paint() {
+    slots.forEach(function (id, index) {
+      var slot = document.getElementById(id);
+      if (!slot) return;
+      var record = audits[index];
+      if (record) {
+        slot.innerHTML = card(record);
+      } else {
+        slot.innerHTML = index === 0
+          ? "<p class='slot-empty'>Run a host and its chain appears here: handshake, certificate, chain, header, verdict.</p>"
+          : "<p class='slot-empty'>A second host sits beside the first, so two results can be compared without losing either.</p>";
+      }
+    });
+    var note = document.getElementById("now-saved");
+    if (note) {
+      note.textContent = audits.length
+        ? audits.length + " saved in this browser, newest first" + (audits.length > 2 ? " - the two newest are shown" : "")
+        : "nothing saved yet";
+    }
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -52,11 +97,7 @@
     return "HSTS header consistent across two reads";
   }
 
-  function render(result) {
-    var id = slots[next % slots.length];
-    next += 1;
-    var slot = document.getElementById(id);
-    if (!slot) return;
+  function card(result) {
     var fired = findingsFor(result);
     var cert = result.cert || {};
     var verdict = result.reachable === false
@@ -67,8 +108,7 @@
           ? result.findings.map(function (f) { return "- " + f.points; }).join(" ") + " = " + result.score
           : "and nothing deducted") + "</p></div>";
 
-    slot.innerHTML =
-      "<header class='slot-head'><span class='slot-host'>" + esc(result.host) + "</span>" +
+    return "<header class='slot-head'><span class='slot-host'>" + esc(result.host) + "</span>" +
       "<span class='slot-meta'>" + esc(result.version || "-") + " · " + esc(result.cipher || "-") + "</span></header>" +
       "<ol class='chain'>" + STAGES.map(function (s) {
         var certFired = ["CERT_EXPIRED", "CERT_EXPIRING", "WEAK_KEY", "SHA1_SIGNATURE"].some(function (c) { return fired[c]; });
@@ -78,13 +118,22 @@
       "<span class='node-name'>Verdict</span>" + verdict + "</div></li></ol>" +
       "<footer class='slot-foot'>" + esc(cert.subject || "") + (cert.issuer ? " · issued by " + esc(cert.issuer) : "") +
       (cert.days_left != null ? " · " + cert.days_left + " days left" : "") +
-      "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) + "</span></footer>";
+      (result.portNote ? "<br><span class='slot-src'>" + esc(result.portNote) + "</span>" : "") +
+      (result.typedNote ? "<br><span class='slot-src'>" + esc(result.typedNote) + "</span>" : "") +
+      "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) +
+      (result.savedAt ? " · kept from " + esc(String(result.savedAt).slice(0, 16)) + "Z" : "") + "</span></footer>";
+  }
+
+  function render(result) {
+    result.savedAt = new Date().toISOString();
+    audits.unshift(result);
+    audits = audits.slice(0, KEEP);
+    saveAll();
+    paint();
   }
 
   function fail(message) {
-    var id = slots[next % slots.length];
-    next += 1;
-    var slot = document.getElementById(id);
+    var slot = document.getElementById("slot-a");
     if (slot) slot.innerHTML = "<p class='slot-error'>" + esc(message) + "</p>";
   }
 
@@ -98,19 +147,48 @@
 
   var form = document.getElementById("now-form");
   if (!form) return;
+
+  audits = loadSaved();
+  paint();
+
+  var clear = document.getElementById("now-clear");
+  if (clear) {
+    clear.addEventListener("click", function (event) {
+      event.preventDefault();
+      audits = [];
+      try { localStorage.removeItem(STORE); } catch (err) { /* nothing to clear */ }
+      paint();
+      setHint("cleared what this browser had saved", false);
+    });
+  }
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var input = document.getElementById("now-host");
     var host = (input && input.value || "").trim();
     if (!host) { input && input.focus(); return; }
-    setHint("probing " + host + " — the first request after a quiet period can take up to a minute", true);
+    // A host typed as name:port is audited on 443 whatever the port says. Saying so is the
+    // difference between a card the reader can trust and one that quietly answers a different
+    // question from the one asked.
+    var portMatch = host.match(/^([^:]+):(\d{1,5})$/);
+    var portNote = portMatch ? "port " + portMatch[2] + " ignored - this audits 443 only" : "";
+    if (portMatch) host = portMatch[1];
+    setHint("probing " + host + (portNote ? " (" + portNote + ")" : "") +
+      " — the first request after a quiet period can take up to a minute", true);
     var started = Date.now();
     fetch(API + "/audit?host=" + encodeURIComponent(host))
       .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
       .then(function (res) {
         if (!res.ok) { fail(res.body.error || "the auditor refused that host"); setHint("refused: " + (res.body.error || "no reason given"), false); return; }
+        if (portNote) res.body.portNote = portNote;
+        // The engine answers for the name it resolved, which is not always the name typed:
+        // an internationalised name comes back as punycode and a name is lowercased. Say which
+        // name the grade belongs to rather than leaving the reader to work it out.
+        if (res.body && res.body.host && res.body.host.toLowerCase() !== host.toLowerCase()) {
+          res.body.typedNote = "you typed " + host + " - audited as " + res.body.host;
+        }
         render(res.body);
-        setHint("probed in " + ((Date.now() - started) / 1000).toFixed(1) + " s · the host is not logged", false);
+        var limits = res.body && res.body.limits ? " · " + res.body.limits : "";
+        setHint("probed in " + ((Date.now() - started) / 1000).toFixed(1) + " s" + limits + " · the host is not logged", false);
       })
       .catch(function () {
         fail("the auditor did not answer. If it was asleep, try once more: the first request wakes it.");

@@ -1,0 +1,14 @@
+{
+ "note": "Every change to the fixed host list, newest first. A rate computed today is not computed over the names that were there before a change, so the page prints the newest entry beside the run.",
+ "changes": [
+  {
+   "date": "2026-12-29",
+   "added": ["www.nic.in"],
+   "dropped": ["nic.in"],
+   "why": "the bare name has no DNS record at all, so it was never a host that could answer; www.nic.in is the name that does",
+   "evidence": "socket.getaddrinfo('nic.in', 443) raises gaierror; www.nic.in completes TLSv1.3 and grades A 90/100",
+   "reproduce": "python3 -c \"import socket; socket.getaddrinfo('nic.in', 443)\"",
+   "correction": true
+  }
+ ]
+}

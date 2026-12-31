@@ -7,8 +7,10 @@ the request carries a host, the response carries what the probe saw, and the
 host is not logged.
 
 Guard rails, because this is a public endpoint that opens outbound connections:
-  * only port 443, only a hostname or IP literal the visitor typed
-  * the name is resolved first and refused if it points anywhere private
+  * only port 443, and only a hostname: IP literals are refused, so a visitor
+    cannot aim the auditor at an address directly
+  * the name is resolved once, refused if any address is private, and the probes
+    then connect to those checked addresses rather than resolving again
   * per-client rate limits, plus a cap on audits running at once
   * the host is never written to a log line
 
@@ -52,10 +54,21 @@ _hits: dict[str, deque] = {}
 _hits_lock = threading.Lock()
 
 
+MAX_CLIENTS = 4096
+
+
 def rate_limited(client: str) -> str | None:
     """Return a reason when this client has had enough, else None."""
     now = time.time()
     with _hits_lock:
+        if len(_hits) > MAX_CLIENTS:
+            # the forwarded address is a header the client can set, so the table
+            # is attacker-growable: drop the clients with nothing in the last
+            # hour instead of carrying them for the life of the process
+            for key in [k for k, v in _hits.items() if not v or now - v[-1] > 3600]:
+                del _hits[key]
+            if len(_hits) > MAX_CLIENTS:
+                _hits.clear()
         q = _hits.setdefault(client, deque())
         while q and now - q[0] > 3600:
             q.popleft()
@@ -68,23 +81,31 @@ def rate_limited(client: str) -> str | None:
     return None
 
 
-def resolve_public(host: str) -> str | None:
-    """None when the name is safe to probe, else why it is not."""
+def resolve_public(host: str) -> tuple[list[str] | None, str | None]:
+    """The checked addresses to probe, or why this name is not safe to probe.
+
+    The addresses are returned, not just approved: the probes connect to these
+    and never resolve the name again, so a name that answers with a public
+    address here and a private one a moment later gets nothing probed at all.
+    """
     if host.lower() in ("localhost",) or host.lower().endswith((".local", ".internal", ".localhost")):
-        return "that name is not a public host"
+        return None, "that name is not a public host"
     try:
         infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
     except socket.gaierror:
-        return "that name does not resolve"
+        return None, "that name does not resolve"
+    addresses = []
     for info in infos:
         address = info[4][0]
         try:
             ip = ipaddress.ip_address(address)
         except ValueError:
-            return "that name resolved to something unreadable"
+            return None, "that name resolved to something unreadable"
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified:
-            return "that name resolves to a private address, which this endpoint will not probe"
-    return None
+            return None, "that name resolves to a private address, which this endpoint will not probe"
+        if address not in addresses:
+            addresses.append(address)
+    return (addresses, None) if addresses else (None, "that name does not resolve")
 
 
 def check_host(raw: str) -> tuple[str | None, str | None]:
@@ -106,10 +127,29 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):  # the submitted host is never written to a log
         pass
 
+    def _client_key(self) -> str:
+        """Who to rate limit.
+
+        Behind Render's proxy every connection comes from the same internal
+        address, so keying on client_address would put every visitor in one
+        bucket: the sixth audit of the minute by anyone would lock out
+        everybody. The forwarded address is the visitor; it is only trusted
+        because this process is meant to sit behind that proxy, which
+        KAVACHAM_BEHIND_PROXY=0 turns off for a direct run.
+        """
+        if os.environ.get("KAVACHAM_BEHIND_PROXY", "1") == "1":
+            forwarded = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+            if forwarded:
+                return forwarded
+        return self.client_address[0]
+
     def _send(self, code: int, body: dict):
-        payload = json.dumps(body, indent=1).encode()
+        # 204 carries no body; sending one is a spec violation a proxy is
+        # entitled to reject
+        payload = b"" if code == 204 else json.dumps(body, indent=1).encode()
         self.send_response(code)
-        self.send_header("Content-Type", "application/json")
+        if payload:
+            self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Access-Control-Allow-Origin", ORIGIN)
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
@@ -154,21 +194,24 @@ class Handler(BaseHTTPRequestHandler):
         host, problem = check_host(raw_host)
         if problem:
             return self._send(400, {"error": problem, "serving_commit": COMMIT})
-        reason = rate_limited(self.client_address[0])
+        reason = rate_limited(self._client_key())
         if reason:
             return self._send(429, {"error": f"rate limited: {reason}", "serving_commit": COMMIT})
-        blocked = resolve_public(host)
+        addresses, blocked = resolve_public(host)
         if blocked:
             return self._send(400, {"error": blocked, "serving_commit": COMMIT})
         if not _slots.acquire(blocking=False):
             return self._send(503, {"error": "the auditor is busy, try again in a moment", "serving_commit": COMMIT})
         try:
-            result = kavacham.audit(host, 443, AUDIT_TIMEOUT)
+            result = kavacham.audit(host, 443, AUDIT_TIMEOUT, addresses=addresses)
         except Exception as exc:  # noqa: BLE001 - the visitor gets the reason, not a stack trace
             return self._send(500, {"error": f"audit failed: {type(exc).__name__}", "serving_commit": COMMIT})
         finally:
             _slots.release()
         result["serving_commit"] = COMMIT
+        # the page quotes a limit; let it quote the one this process is running
+        # with rather than the default it was written against
+        result["limits"] = f"{PER_MINUTE} audits a minute, {PER_HOUR} an hour, port 443 only"
         result["rubric"] = {k: {"points": v["points"], "title": v["title"]} for k, v in kavacham.RUBRIC.items()}
         return self._send(200, result)
 

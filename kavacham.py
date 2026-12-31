@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import calendar
 import csv
 import json
@@ -92,7 +93,39 @@ def build_cipher_spec(ciphers=None, seclevel=None):
     return f"{base}:@SECLEVEL={seclevel}"
 
 
-def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False):
+def open_socket(host, port, timeout, addresses=None):
+    """Open a TCP connection, optionally to addresses already checked.
+
+    A caller that has resolved a name and decided the addresses are safe needs
+    the connection to go to those addresses, not to whatever the name resolves
+    to a second time: a name whose answer changes between the check and the
+    connect is how a public endpoint gets talked into probing a private one.
+    """
+    if not addresses:
+        return socket.create_connection((host, port), timeout=timeout)
+    # Try each checked address, and report the first one's failure when all fail:
+    # the first is the address an ordinary client would have used, so its error is
+    # the one that explains the host. Reporting the last attempt instead told a
+    # visitor "Network is unreachable" (a route-less IPv6 attempt) about a host
+    # whose real answer was that its primary address timed out.
+    first_error = None
+    tried = 0
+    for address in addresses:
+        tried += 1
+        try:
+            return socket.create_connection((address, port), timeout=timeout)
+        except OSError as exc:
+            if first_error is None:
+                first_error = exc
+    if first_error is None:
+        raise OSError("no address to connect to")
+    if tried > 1:
+        raise OSError(f"{first_error} (tried {tried} addresses)")
+    raise first_error
+
+
+def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False,
+                addresses=None):
     """Return (ok, info, error). One connection, nothing kept open."""
     ctx = ssl.create_default_context()
     if insecure or minimum is not None:
@@ -109,7 +142,7 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
         except ssl.SSLError as exc:
             return False, {}, f"cipher list rejected: {exc}"
     try:
-        with socket.create_connection((host, port), timeout=timeout) as sock:
+        with open_socket(host, port, timeout, addresses) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ss:
                 der = ss.getpeercert(binary_form=True) or b""
                 info = {
@@ -119,6 +152,8 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
                     "cert": ss.getpeercert(),
                     "der": der,
                     "der_len": len(der),
+                    "chain": peer_chain(ss)[0],
+                    "chain_note": peer_chain(ss)[1],
                 }
                 return True, info, None
     except ssl.SSLCertVerificationError as exc:
@@ -129,7 +164,23 @@ def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, s
         return False, {}, f"connection error: {exc}"
 
 
-def fetch_headers(host, port, timeout, insecure=False):
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    """HTTPSConnection that connects to a checked address and still sends the name.
+
+    The name goes in SNI and in certificate verification; only the TCP connect
+    uses the pinned address.
+    """
+
+    def __init__(self, host, port, timeout, context, addresses):
+        super().__init__(host, port, timeout=timeout, context=context)
+        self._addresses = addresses
+
+    def connect(self):
+        sock = open_socket(self.host, self.port, self.timeout, self._addresses)
+        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+def fetch_headers(host, port, timeout, insecure=False, addresses=None):
     """One HTTPS GET, headers only, to see what the server sends.
 
     The header read does not verify the chain on purpose: the chain verdict is
@@ -138,14 +189,13 @@ def fetch_headers(host, port, timeout, insecure=False):
     verifying context would turn "this certificate is bad" into a false
     NO_HSTS.
     """
-    import http.client
-
     ctx = ssl.create_default_context()
     if insecure:
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
     try:
-        conn = http.client.HTTPSConnection(host, port, timeout=timeout, context=ctx)
+        conn = (http.client.HTTPSConnection(host, port, timeout=timeout, context=ctx)
+                if not addresses else _PinnedHTTPSConnection(host, port, timeout, ctx, addresses))
         conn.request("GET", "/", headers={"User-Agent": "kavacham/1.0"})
         resp = conn.getresponse()
         headers = {k.lower(): v for k, v in resp.getheaders()}
@@ -154,6 +204,39 @@ def fetch_headers(host, port, timeout, insecure=False):
         return headers, None
     except Exception as exc:  # noqa: BLE001 - one network call, any failure is data
         return {}, str(exc)
+
+
+def peer_chain(ss):
+    """The certificates the server sent, leaf first, as DER.
+
+    Empty on an interpreter that does not expose them (get_unverified_chain
+    arrived in Python 3.13). An empty list means "this runtime cannot see the
+    chain", which is reported as such rather than read as "there is no chain".
+    The reason travels back with it so a runtime that half-supports this is
+    diagnosable instead of silently leaf-only.
+    """
+    getter = getattr(ss, "get_unverified_chain", None)
+    if getter is None:
+        return [], "this interpreter has no get_unverified_chain"
+    try:
+        certs = getter() or []
+    except Exception as exc:  # noqa: BLE001 - a runtime that will not answer is not a crash
+        return [], f"get_unverified_chain raised {type(exc).__name__}: {exc}"
+    if not certs:
+        return [], "the runtime returned no chain"
+    out, note = [], None
+    for cert in certs:
+        # some builds hand back DER bytes, others hand back certificate objects
+        if isinstance(cert, (bytes, bytearray)):
+            out.append(bytes(cert))
+            continue
+        try:
+            encoding = getattr(getattr(ssl, "_ssl", ssl), "ENCODING_DER", 2)
+            out.append(cert.public_bytes(encoding))
+        except Exception as exc:  # noqa: BLE001
+            note = f"public_bytes raised {type(exc).__name__}: {exc}"
+            continue
+    return out, note
 
 
 def classify_verify(error):
@@ -215,6 +298,18 @@ OID_CN = "2.5.4.3"
 OID_O = "2.5.4.10"
 OID_SAN = "2.5.29.17"
 WEAK_MARKERS = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
+
+
+def weak_cipher_name(name):
+    """Is this negotiated suite name one the rubric calls weak?
+
+    One function, used both to count what the probe can offer and to decide the
+    finding, so a test of the naming is a test of the verdict. The families that
+    a distro OpenSSL no longer builds still have to be classified here: a suite
+    name is what the server negotiated, and an old server will still negotiate
+    DES-CBC3-SHA even though no modern client offers it.
+    """
+    return any(marker in (name or "").upper() for marker in WEAK_MARKERS)
 
 
 def _tlv(data, pos):
@@ -336,6 +431,27 @@ def parse_certificate(der):
     return facts
 
 
+WEAK_FAMILIES = ("RC4", "3DES", "DES-CBC", "NULL", "EXPORT", "MD5")
+
+
+def weak_probe_detail():
+    """What the weak-cipher probe can actually ask, and what it cannot.
+
+    "Untested" is not good enough: the reader should see which families this
+    interpreter can offer and which are simply not built into it.
+    """
+    ctx = ssl.create_default_context()
+    spec = build_cipher_spec(WEAK_CIPHERS, 0)
+    try:
+        ctx.set_ciphers(spec)
+    except ssl.SSLError:
+        return {"offered": 0, "suites": [], "absent": list(WEAK_FAMILIES), "error": "cipher list rejected"}
+    names = [c["name"] for c in ctx.get_ciphers()]
+    offered = sorted({name for name in names if any(m in name.upper() for m in WEAK_FAMILIES)})
+    absent = [f for f in WEAK_FAMILIES if not any(f in name.upper() for name in names)]
+    return {"offered": len(offered), "suites": offered[:12], "absent": absent}
+
+
 def weak_suites_offered():
     """How many weak suites this interpreter's OpenSSL can even offer.
 
@@ -349,7 +465,7 @@ def weak_suites_offered():
         ctx.set_ciphers(spec)
     except ssl.SSLError:
         return 0
-    return sum(1 for c in ctx.get_ciphers() if any(m in c["name"].upper() for m in WEAK_MARKERS))
+    return sum(1 for c in ctx.get_ciphers() if weak_cipher_name(c["name"]))
 
 
 def normalize_target(target):
@@ -372,10 +488,18 @@ def normalize_target(target):
             host = text
     else:
         host = text
-    return host.lower(), port
+    host = host.lower()
+    # a pasted internationalised name is a hostname, not a typo: DNS takes the
+    # punycode form, so encode it here rather than letting a validator refuse it
+    if not host.isascii():
+        try:
+            host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            pass  # left as typed; the caller's validation refuses it with a reason
+    return host, port
 
 
-def audit(host, port=443, timeout=8):
+def audit(host, port=443, timeout=8, addresses=None):
     findings = []
     result = {
         "host": host,
@@ -386,14 +510,14 @@ def audit(host, port=443, timeout=8):
     # the three handshakes are independent, so a host that blackholes the port
     # costs one timeout, not three
     with ThreadPoolExecutor(max_workers=4) as pool:
-        first = pool.submit(tls_connect, host, port, timeout)
+        first = pool.submit(tls_connect, host, port, timeout, None, None, None, None, False, addresses)
         weak_f = pool.submit(tls_connect, host, port, timeout,
-                             ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0)
+                             ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0, False, addresses)
         legacy_f = pool.submit(tls_connect, host, port, timeout,
-                               ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0)
+                               ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0, False, addresses)
         static_f = pool.submit(tls_connect, host, port, timeout,
                                ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_2,
-                               "AES128-SHA:AES256-SHA", 0)
+                               "AES128-SHA:AES256-SHA", 0, False, addresses)
         # 1. the handshake a normal client makes, with the trust store switched on
         ok, info, error = first.result()
         weak_ok, weak_info, weak_err = weak_f.result()
@@ -410,14 +534,14 @@ def audit(host, port=443, timeout=8):
             result["chain_valid"] = False
             result["verify_error"] = error
             result["verify_class"] = verify_class
-            ok2, info2, _ = tls_connect(host, port, timeout, insecure=True)
+            ok2, info2, _ = tls_connect(host, port, timeout, insecure=True, addresses=addresses)
             if ok2:
                 ok, info = True, info2
 
     # 2. a weak cipher only counts if the server actually negotiated one: the
     # weak probe offers the weak list and nothing else
     weak_cipher = (weak_info.get("cipher") or "")
-    weak_accepted = bool(weak_ok) and any(m in weak_cipher.upper() for m in WEAK_MARKERS)
+    weak_accepted = bool(weak_ok) and weak_cipher_name(weak_cipher)
     # TLS 1.0 and 1.1 are probed as a ceiling, not as a minimum
     legacy_version = (legacy_info.get("version") or "")
 
@@ -436,9 +560,15 @@ def audit(host, port=443, timeout=8):
     result["reachable"] = ok
     result["error"] = error if not ok else None
     if not ok:
-        result["score"] = 0
-        result["grade"] = "F"
-        result["findings"] = [{"check": "UNREACHABLE", "title": "Could not complete a TLS handshake", "points": 100, "detail": error or weak_err or legacy_err or ""}]
+        # A grade is a statement about a configuration this tool saw. When no
+        # handshake completed there is no configuration to grade, and printing F
+        # 0/100 said "this host is bad at TLS" about a host that may not exist.
+        # The honest result is that nothing was measured, with the reason.
+        result["graded"] = False
+        result["score"] = None
+        result["grade"] = None
+        result["not_graded"] = "no TLS handshake completed: " + (error or weak_err or legacy_err or "no reason given")
+        result["findings"] = []
         return result
 
     result["version"] = info["version"]
@@ -447,8 +577,13 @@ def audit(host, port=443, timeout=8):
     facts = parse_certificate(info.get("der") or b"")
     result["cert"] = facts
     result["key"] = {"key_type": facts["key_type"], "key_bits": facts["key_bits"], "sig_alg": facts["sig_alg"]}
-    result["weak_suites_offered"] = weak_suites_offered()
-    result["weak_cipher_tested"] = result["weak_suites_offered"] > 0
+    result["chain_links"] = max(0, len(info.get("chain") or []) - 1)
+    result["chain_visible"] = bool(info.get("chain"))
+    result["chain_note"] = info.get("chain_note")
+    probe = weak_probe_detail()
+    result["weak_suites_offered"] = probe["offered"]
+    result["weak_cipher_tested"] = probe["offered"] > 0
+    result["weak_probe"] = probe
 
     result["weak_cipher_accepted"] = weak_accepted
     result["weak_cipher"] = weak_cipher if weak_accepted else None
@@ -463,8 +598,8 @@ def audit(host, port=443, timeout=8):
     # which is why this check exists. They run at the same time but on separate
     # connections, so neither read sees the other's socket.
     with ThreadPoolExecutor(max_workers=2) as pool:
-        h1 = pool.submit(fetch_headers, host, port, timeout, True)
-        h2 = pool.submit(fetch_headers, host, port, timeout, True)
+        h1 = pool.submit(fetch_headers, host, port, timeout, True, addresses)
+        h2 = pool.submit(fetch_headers, host, port, timeout, True, addresses)
         headers, header_error = h1.result()
         headers2, header_error2 = h2.result()
     both_reads_ok = header_error is None and header_error2 is None
@@ -496,7 +631,15 @@ def audit(host, port=443, timeout=8):
     if bits is not None and ((key_type == "RSA" and bits < 2048) or (key_type == "EC" and bits < 224)):
         add("WEAK_KEY", f"{bits}-bit {key_type}")
     if "sha1" in (facts.get("sig_alg") or "").lower():
-        add("SHA1_SIGNATURE", facts["sig_alg"])
+        add("SHA1_SIGNATURE", f"leaf {facts['sig_alg']}")
+    else:
+        # a SHA-1 intermediate is the same weakness one link up, and it is only
+        # visible when the runtime hands over the chain the server actually sent
+        for position, cert_der in enumerate((info.get("chain") or [])[1:], start=1):
+            link = parse_certificate(cert_der)
+            if "sha1" in (link.get("sig_alg") or "").lower():
+                add("SHA1_SIGNATURE", f"chain link {position} ({link.get('subject') or 'unnamed'}) {link['sig_alg']}")
+                break
     hsts = headers.get("strict-transport-security", "")
     hsts2 = headers2.get("strict-transport-security", "")
     for check, detail in hsts_findings(hsts, hsts2, both_reads_ok):
@@ -505,6 +648,7 @@ def audit(host, port=443, timeout=8):
     score = score_from(findings)
     result["score"] = score
     result["grade"] = grade_for(score)
+    result["graded"] = True
     result["findings"] = findings
     return result
 
@@ -516,9 +660,11 @@ def audit(host, port=443, timeout=8):
 
 def render_text(results, stream=sys.stdout):
     for r in results:
-        stream.write(f"\n{r['host']}:{r['port']}  grade {r['grade']}  score {r['score']}/100\n")
-        if not r.get("reachable"):
-            stream.write(f"  unreachable: {r.get('error')}\n")
+        if r.get("graded"):
+            stream.write(f"\n{r['host']}:{r['port']}  grade {r['grade']}  score {r['score']}/100\n")
+        else:
+            stream.write(f"\n{r['host']}:{r['port']}  not graded\n")
+            stream.write(f"  {r.get('not_graded') or 'nothing was measured'}\n")
             continue
         cert = r.get("cert", {})
         stream.write(f"  {r['version']} {r['cipher']} {r['bits']} bits, cert {cert.get('subject')} from {cert.get('issuer')}, {cert.get('days_left')} days left\n")
@@ -603,21 +749,25 @@ def verify_misp(event):
     return checks
 
 
-def cmd_misp(args):
-    with open(args.source, "r", encoding="utf-8") as fh:
-        doc = json.load(fh)
-    results = doc.get("results", doc if isinstance(doc, list) else [])
+def write_misp(results, out_path, source_name, source_generated=None):
+    """Export a run to MISP, read it back, and return the summary.
+
+    One function so the CLI and measure.py cannot produce two different exports
+    of the same run: the summary names the measurement it was built from, and a
+    reader can check the two files are the same run rather than two neighbours.
+    """
     event = to_misp(results)
-    with open(args.out, "w", encoding="utf-8") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(event, fh, indent=2)
         fh.write("\n")
-    back = json.load(open(args.out, encoding="utf-8"))
+    back = json.load(open(out_path, encoding="utf-8"))
     checks = verify_misp(back)
     passed = sum(1 for _, ok in checks if ok)
     attrs = back["Event"]["Attribute"]
-    summary = {
+    return {
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "source": os.path.basename(args.source),
+        "source": os.path.basename(source_name),
+        "source_measurement": source_generated,
         "event_info": back["Event"]["info"],
         "attributes": len(attrs),
         "attributes_by_type": {t: sum(1 for a in attrs if a["type"] == t) for t in sorted({a["type"] for a in attrs})},
@@ -626,15 +776,22 @@ def cmd_misp(args):
         "checks_passed": passed,
         "checks_total": len(checks),
     }
+
+
+def cmd_misp(args):
+    with open(args.source, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    results = doc.get("results", doc if isinstance(doc, list) else [])
+    summary = write_misp(results, args.out, args.source, doc.get("generated"))
     if args.summary:
         with open(args.summary, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)
             fh.write("\n")
-    for name, ok in checks:
-        print(("ok   " if ok else "FAIL ") + name)
-    print(f"{passed}/{len(checks)} checks, {len(attrs)} attributes, {len(summary['hosts_with_findings'])} hosts")
-    return 0 if passed == len(checks) else 1
-
+    for check in summary["checks"]:
+        print(("ok   " if check["ok"] else "FAIL ") + check["check"])
+    print(f"{summary['checks_passed']}/{summary['checks_total']} checks, "
+          f"{summary['attributes']} attributes, {len(summary['hosts_with_findings'])} hosts")
+    return 0 if summary["checks_passed"] == summary["checks_total"] else 1
 
 
 def score_from(findings):
@@ -722,6 +879,79 @@ def cmd_selftest(args):
     check("hsts: short max-age", [c for c, _ in hsts_findings("max-age=100", "max-age=100", True)], ["SHORT_HSTS"])
     check("hsts: a good header", hsts_findings("max-age=31536000", "max-age=31536000", True), [])
 
+    # what people paste: a URL, a bare host, a port, a trailing dot, an IDN
+    check("target: a pasted URL", normalize_target("https://github.com/x/y"), ("github.com", 443))
+    check("target: host:port", normalize_target("example.org:8443"), ("example.org", 8443))
+    check("target: trailing dot", normalize_target("GitHub.com."), ("github.com", 443))
+    check("target: an IPv6 literal with a port", normalize_target("[2606:4700::1]:8443"), ("2606:4700::1", 8443))
+    check("target: a userinfo prefix", normalize_target("user@github.com"), ("github.com", 443))
+    check("target: an internationalised name becomes punycode",
+          normalize_target("MÜNCHEN.DE"), ("xn--mnchen-3ya.de", 443))
+
+    # the weak-cipher verdict is a naming decision, and the families a distro
+    # OpenSSL no longer builds still have to be named: this is the half of the
+    # check that no local server can prove here
+    check("weak cipher: 3DES is named weak", weak_cipher_name("ECDHE-RSA-DES-CBC3-SHA"), True)
+    check("weak cipher: RC4 is named weak", weak_cipher_name("ECDHE-RSA-RC4-SHA"), True)
+    check("weak cipher: single DES is named weak", weak_cipher_name("DES-CBC-SHA"), True)
+    check("weak cipher: EXPORT is named weak", weak_cipher_name("EXP-RC4-MD5"), True)
+    check("weak cipher: MD5 is named weak", weak_cipher_name("AES128-MD5"), True)
+    check("weak cipher: an AEAD suite is not", weak_cipher_name("TLS_AES_256_GCM_SHA384"), False)
+    check("weak cipher: an empty name is not a weak suite", weak_cipher_name(""), False)
+
+    # a name is resolved once by the caller and the probe must use that answer:
+    # an unresolvable name with a pinned address must fail on the address, not
+    # on DNS, or the pin is decorative
+    def socket_error(**kwargs):
+        try:
+            open_socket("name-that-does-not-resolve.invalid", 9, 2, **kwargs).close()
+            return "connected"
+        except socket.gaierror:
+            return "dns"
+        except OSError:
+            return "address"
+
+    check("pinned address: the probe connects to it, not to the name",
+          socket_error(addresses=["127.0.0.1"]), "address")
+    check("no pinned address: the name is resolved as usual",
+          socket_error(), "dns")
+
+    # a pinned list falls through to the next address, and reports the first
+    # address's failure when they all fail
+    import threading
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    port = listener.getsockname()[1]
+    accepted = []
+
+    def accept_one():
+        try:
+            conn, _ = listener.accept()
+            accepted.append(True)
+            conn.close()
+        except OSError:
+            pass
+
+    thread = threading.Thread(target=accept_one, daemon=True)
+    thread.start()
+    connected = False
+    try:
+        sock = open_socket("pinned.example", port, 2, ["127.0.0.2", "127.0.0.1"])
+        connected = True
+        sock.close()
+    except OSError as exc:
+        connected = str(exc)
+    finally:
+        thread.join(timeout=2)  # the accept happens on the other thread; wait for it
+        listener.close()
+    check("a pinned list falls through to the address that answers",
+          (connected is True and bool(accepted)) or f"connected={connected} accepted={accepted}", True)
+
+    # the count is printed on the page and in the README, so adding a check has
+    # to be a deliberate act in three places, not a silent drift
+    check("rubric size matches the published count", len(RUBRIC), 11)
+
     # a target is whatever was pasted into the shell
     check("target: a pasted URL", normalize_target("https://example.org/path?x=1"), ("example.org", 443))
     check("target: host and port", normalize_target("example.org:8443"), ("example.org", 8443))
@@ -802,10 +1032,12 @@ def cmd_audit(args):
     if args.csv:
         with open(args.csv, "w", encoding="utf-8", newline="") as fh:
             writer = csv.writer(fh)
-            writer.writerow(["host", "port", "grade", "score", "version", "cipher", "days_left", "findings"])
+            writer.writerow(["host", "port", "grade", "score", "version", "cipher", "days_left", "findings", "not_graded"])
             for r in results:
-                writer.writerow([r["host"], r["port"], r["grade"], r["score"], r.get("version", ""), r.get("cipher", ""),
-                                 (r.get("cert") or {}).get("days_left", ""), ";".join(f["check"] for f in r["findings"])])
+                writer.writerow([r["host"], r["port"], r.get("grade") or "", r.get("score") if r.get("score") is not None else "",
+                                 r.get("version", ""), r.get("cipher", ""),
+                                 (r.get("cert") or {}).get("days_left", ""), ";".join(f["check"] for f in r["findings"]),
+                                 r.get("not_graded", "")])
     if args.json:
         json.dump({"tool": f"kavacham {VERSION}", "results": results}, sys.stdout, indent=2)
         sys.stdout.write("\n")
@@ -814,8 +1046,13 @@ def cmd_audit(args):
     if args.fail_on:
         order = ["F", "D", "C", "B", "A", "A+"]
         floor = order.index(args.fail_on)
-        if any(order.index(r["grade"]) < floor for r in results):
+        # a host nothing could be measured on is below every floor: a script
+        # asking "fail if worse than B" must not pass because the host was down
+        if any(not r.get("graded") or order.index(r["grade"]) < floor for r in results):
             return 1
+    # 2 means nothing was measured at all, which is different from a graded host
+    if results and not any(r.get("graded") for r in results):
+        return 2
     return 0
 
 

@@ -30,6 +30,28 @@ jobs:
         run: python3 kavacham.py rubric | head -3
       - name: CLI answers
         run: python3 kavacham.py --version
+      - name: The regression detector itself
+        run: python3 measure.py --selfcheck
+      - name: Every published figure still matches the file it cites
+        run: python3 scripts/render_figures.py --check
+      - name: Every figure line in FACTS.md is accounted for
+        run: python3 scripts/check_facts_coverage.py
+      - name: The commands in FACTS.md still print the values it claims
+        run: python3 scripts/check_facts_commands.py
+      - name: The numbers in FACTS.md match the run they document
+        run: python3 scripts/check_facts_numbers.py
+      - name: Every number in the page prose is a stated constant or derived
+        run: python3 scripts/check_page_numbers.py
+      - name: Every image the page and README point at exists
+        run: python3 scripts/check_assets.py
+      - name: Every claim a commit made about the page is in the page
+        run: python3 scripts/check_page_claims.py
+      - name: The page can name the build it was made from
+        run: python3 scripts/check_build_stamp.py
+      - name: Every text colour is readable on its ground
+        run: python3 scripts/check_contrast.py
+      - name: Every number in the README's measured table comes from the file its row names
+        run: python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD
 
   controls:
     # Network job: badssl.com serves hosts with a known defect, so this proves
@@ -43,3 +65,19 @@ jobs:
           python-version: "3.12"
       - name: Every certificate check fires on a host built to be wrong
         run: python3 controls.py
+
+  chain:
+    # The chain read only exists on 3.13+, so this job runs there. A skip has to
+    # be loud: it prints why and raises a warning, and it never reads as a pass.
+    runs-on: ubuntu-24.04
+    needs: selftest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The chain read, both directions
+        # A skip is red here on purpose: a green run has to mean the checks ran.
+        # If a runner genuinely cannot reach the internet, the job says why and
+        # fails; that is a decision for a human, not a silent pass.
+        run: python3 chaincheck.py

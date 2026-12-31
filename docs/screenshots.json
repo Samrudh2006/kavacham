@@ -1,0 +1,151 @@
+{
+ "note": "A picture is a claim nobody's guard can read: no text-node check sees numbers in a raster. Every image in docs/ has an entry here naming what it is a picture of, when it was taken, which commit the service was serving, and the scale it is displayed at - rendered width over natural width - so a reader can tell a current picture from an old one and a readable one from a shrunk one.",
+ "screenshots": [
+  {
+   "file": "docs/card-aplus.png",
+   "what": "the workspace card for github.com, captured at a 600px layout width",
+   "hosts": [
+    "github.com"
+   ],
+   "taken_at": "2026-12-29T04:55:33Z",
+   "natural_px": [
+    585,
+    472
+   ],
+   "captured_at_css_width": 600,
+   "rendered_at_1440": {
+    "width": 537,
+    "scale": 0.92
+   },
+   "serving_commit": {
+    "github.com": "56bcb98"
+   },
+   "drawn": {
+    "github.com": "A+ 100/100"
+   },
+   "is": "a picture of a real run, taken after the visitor typed the host",
+   "is_not": "a measurement any guard reads",
+   "stale_when": "the card shows a different grade, or the service serves another commit"
+  },
+  {
+   "file": "docs/card-aplus-390.png",
+   "what": "the same card at a real 390px layout width",
+   "hosts": [
+    "github.com"
+   ],
+   "taken_at": "2026-12-29T04:55:57Z",
+   "natural_px": [
+    376,
+    502
+   ],
+   "captured_at_css_width": 390,
+   "rendered_at_390": {
+    "width": 343,
+    "scale": 0.91
+   },
+   "serving_commit": {
+    "github.com": "56bcb98"
+   },
+   "drawn": {
+    "github.com": "A+ 100/100"
+   },
+   "is": "a picture of a real run at phone width, captured at 390 and not downscaled",
+   "is_not": "a downscale of the wide file",
+   "stale_when": "the card shows a different grade"
+  },
+  {
+   "file": "docs/card-expired.png",
+   "what": "the workspace card for expired.badssl.com, captured at a 600px layout width",
+   "hosts": [
+    "expired.badssl.com"
+   ],
+   "taken_at": "2026-12-29T04:55:33Z",
+   "natural_px": [
+    585,
+    488
+   ],
+   "captured_at_css_width": 600,
+   "serving_commit": {
+    "expired.badssl.com": "7480d86"
+   },
+   "drawn": {
+    "expired.badssl.com": "F 20/100"
+   },
+   "is": "a picture of a real run",
+   "is_not": "a measurement any guard reads",
+   "stale_when": "the card shows a different grade"
+  },
+  {
+   "file": "docs/card-expired-390.png",
+   "what": "the same card at a real 390px layout width",
+   "hosts": [
+    "expired.badssl.com"
+   ],
+   "taken_at": "2026-12-29T04:55:57Z",
+   "natural_px": [
+    376,
+    546
+   ],
+   "captured_at_css_width": 390,
+   "serving_commit": {
+    "expired.badssl.com": "7480d86"
+   },
+   "drawn": {
+    "expired.badssl.com": "F 20/100"
+   },
+   "is": "a picture of a real run at phone width",
+   "is_not": "a downscale of the wide file",
+   "stale_when": "the card shows a different grade"
+  },
+  {
+   "file": "docs/workspace-600.png",
+   "what": "both cards stacked, the stitched source the two card files were cut from",
+   "hosts": [
+    "github.com",
+    "expired.badssl.com"
+   ],
+   "taken_at": "2026-12-29T04:55:33Z",
+   "natural_px": [
+    585,
+    965
+   ],
+   "captured_at_css_width": 600,
+   "serving_commit": {
+    "github.com": "56bcb98",
+    "expired.badssl.com": "7480d86"
+   },
+   "drawn": {
+    "github.com": "A+ 100/100",
+    "expired.badssl.com": "F 20/100"
+   },
+   "is": "the source capture",
+   "is_not": "displayed on the page; the card files above are",
+   "stale_when": "either card changes"
+  },
+  {
+   "file": "docs/workspace-390.png",
+   "what": "both cards stacked at 390, the stitched source the two phone card files were cut from",
+   "hosts": [
+    "github.com",
+    "expired.badssl.com"
+   ],
+   "taken_at": "2026-12-29T04:55:57Z",
+   "natural_px": [
+    376,
+    1050
+   ],
+   "captured_at_css_width": 390,
+   "serving_commit": {
+    "github.com": "56bcb98",
+    "expired.badssl.com": "7480d86"
+   },
+   "drawn": {
+    "github.com": "A+ 100/100",
+    "expired.badssl.com": "F 20/100"
+   },
+   "is": "the source capture",
+   "is_not": "displayed on the page",
+   "stale_when": "either card changes"
+  }
+ ]
+}

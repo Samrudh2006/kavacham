@@ -1,13 +1,13 @@
 {
   "Event": {
-    "uuid": "9bda1a46-a738-4bcc-93e8-0454207f05df",
-    "info": "kavacham TLS audit: 17 findings on 12 hosts",
+    "uuid": "09e1b2c0-3bf2-489f-ae9e-a65cf3544652",
+    "info": "kavacham TLS audit: 18 findings on 13 hosts",
     "distribution": "0",
     "threat_level_id": "4",
     "analysis": "2",
     "Attribute": [
       {
-        "uuid": "b2079913-cebf-4eeb-8769-65036ed73a10",
+        "uuid": "0fd7a88e-27f8-4448-a046-aed6d4a75947",
         "category": "Network activity",
         "type": "hostname",
         "value": "uidai.gov.in",
@@ -20,7 +20,7 @@
         ]
       },
       {
-        "uuid": "dedd6208-37e0-46de-8afa-f9ce359d71aa",
+        "uuid": "f3ba9b22-b980-45c9-9155-34d6799c0408",
         "category": "Network activity",
         "type": "text",
         "value": "NO_FORWARD_SECRECY: No forward secrecy on the negotiated suite",
@@ -33,7 +33,7 @@
         ]
       },
       {
-        "uuid": "fb81d467-a168-4a28-b546-43752135c660",
+        "uuid": "d7338dba-1816-4e79-8b9d-151c8bca568d",
         "category": "Network activity",
         "type": "hostname",
         "value": "uidai.gov.in",
@@ -46,7 +46,7 @@
         ]
       },
       {
-        "uuid": "4aa29b68-a26b-4e44-98bc-d72effb45613",
+        "uuid": "b38418f5-5b57-481a-99bb-def3c66c537f",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -59,7 +59,7 @@
         ]
       },
       {
-        "uuid": "92416f74-0868-43ff-92bb-6495a64779bc",
+        "uuid": "0313a642-2201-48b9-a7ea-4ac57a3b5010",
         "category": "Network activity",
         "type": "hostname",
         "value": "sbi.co.in",
@@ -72,7 +72,7 @@
         ]
       },
       {
-        "uuid": "27ce7965-d2d8-4ac2-8dc7-4dffc5063cea",
+        "uuid": "86159e63-ee7a-472d-b68e-bf576097d2ee",
         "category": "Network activity",
         "type": "text",
         "value": "CERT_EXPIRING: Certificate expires within 14 days",
@@ -85,7 +85,7 @@
         ]
       },
       {
-        "uuid": "b216bff4-77a5-4e85-8d94-f454516d2af4",
+        "uuid": "96cbc45d-5639-4f05-a5eb-843f2ec0f55a",
         "category": "Network activity",
         "type": "hostname",
         "value": "sbi.co.in",
@@ -98,7 +98,7 @@
         ]
       },
       {
-        "uuid": "c24e97bc-e6b7-4c84-a6e0-e9a72b032b13",
+        "uuid": "7779e0be-d1cf-42f5-9e6b-b6dd6b49b80d",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -111,7 +111,33 @@
         ]
       },
       {
-        "uuid": "230fb773-aded-44db-aeac-57928f54a7a8",
+        "uuid": "ffebe446-0566-49a8-a90d-89fd5444c874",
+        "category": "Network activity",
+        "type": "hostname",
+        "value": "www.nic.in",
+        "to_ids": false,
+        "comment": "kavacham grade A (90/100)",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "ceedb86b-8d94-40f8-acaa-96c11989fa10",
+        "category": "Network activity",
+        "type": "text",
+        "value": "NO_HSTS: No Strict-Transport-Security header",
+        "to_ids": false,
+        "comment": "www.nic.in -10 No Strict-Transport-Security header",
+        "Tag": [
+          {
+            "name": "kavacham:NO_HSTS"
+          }
+        ]
+      },
+      {
+        "uuid": "e590c2ac-658b-4309-a8db-9c326f8d2d0f",
         "category": "Network activity",
         "type": "hostname",
         "value": "india.gov.in",
@@ -124,7 +150,7 @@
         ]
       },
       {
-        "uuid": "e9d0c30a-d037-490d-a7db-da1f9cc0d09f",
+        "uuid": "1667810a-bb69-4355-ab0d-9d2e0f504baf",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -137,7 +163,7 @@
         ]
       },
       {
-        "uuid": "f47e2c9a-0a55-453d-915f-18e730d8b4fa",
+        "uuid": "0db230e3-9208-4f60-be41-7f056a25279c",
         "category": "Network activity",
         "type": "hostname",
         "value": "adityauniversity.in",
@@ -150,7 +176,7 @@
         ]
       },
       {
-        "uuid": "2672eeef-9704-485b-8b6c-123dc8955737",
+        "uuid": "2c7a91e5-8fa2-4380-aef4-184cc9e932b4",
         "category": "Network activity",
         "type": "text",
         "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
@@ -163,7 +189,7 @@
         ]
       },
       {
-        "uuid": "6dfea3f0-1eb7-4c7b-b2ca-9e2c9b04a0d8",
+        "uuid": "3b72b30c-0419-42e0-a216-f0808b3ba4f9",
         "category": "Network activity",
         "type": "hostname",
         "value": "adityauniversity.in",
@@ -176,7 +202,7 @@
         ]
       },
       {
-        "uuid": "6293edc8-3761-4cfe-a94c-20a6045fce81",
+        "uuid": "66b5c34b-96f2-4060-87da-a18308f77b55",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -189,7 +215,7 @@
         ]
       },
       {
-        "uuid": "564110fc-3403-47aa-b654-3efa56043413",
+        "uuid": "3ed061d5-ada4-4079-b763-85d37d50ed3e",
         "category": "Network activity",
         "type": "hostname",
         "value": "google.com",
@@ -202,7 +228,7 @@
         ]
       },
       {
-        "uuid": "b1603763-7fed-43e1-816c-1a7c23ee530e",
+        "uuid": "6a5c4625-1bba-4bd6-b2e0-86f3cfaa73be",
         "category": "Network activity",
         "type": "text",
         "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
@@ -215,7 +241,7 @@
         ]
       },
       {
-        "uuid": "7cf041a5-ad2f-4a9d-83e4-ea1a267a44a7",
+        "uuid": "bb21c021-732f-40b2-83d5-0839d8c60874",
         "category": "Network activity",
         "type": "hostname",
         "value": "google.com",
@@ -228,7 +254,7 @@
         ]
       },
       {
-        "uuid": "00c4c258-c67b-4a32-88a9-058fa7accc6f",
+        "uuid": "66a013ff-944e-4cf6-9c80-c5c0c3ef2fc5",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -241,7 +267,7 @@
         ]
       },
       {
-        "uuid": "18822905-f687-40be-9bd9-375ad56288cb",
+        "uuid": "155a0548-0102-4ed2-a3e8-acb0951dd23a",
         "category": "Network activity",
         "type": "hostname",
         "value": "cloudflare.com",
@@ -254,7 +280,7 @@
         ]
       },
       {
-        "uuid": "aa0dcff2-dc86-4adc-a984-b38bf2797e05",
+        "uuid": "91b64118-3b18-4801-b306-284ffa51420a",
         "category": "Network activity",
         "type": "text",
         "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
@@ -267,7 +293,7 @@
         ]
       },
       {
-        "uuid": "7a2539a6-0b00-428e-a7f9-6d53b4c1026e",
+        "uuid": "a5e38b82-b737-4700-8a05-1cda71a00673",
         "category": "Network activity",
         "type": "hostname",
         "value": "mozilla.org",
@@ -280,7 +306,7 @@
         ]
       },
       {
-        "uuid": "09812328-86d7-4651-b0db-bbe8cfb04215",
+        "uuid": "14f0c21e-88fe-474c-8cd5-5cf132479d07",
         "category": "Network activity",
         "type": "text",
         "value": "SHORT_HSTS: HSTS max-age is under six months",
@@ -293,7 +319,7 @@
         ]
       },
       {
-        "uuid": "b5e2d184-6ac9-4f14-94ee-b27772feb43d",
+        "uuid": "327cd56b-4eee-427b-94d5-b9e157c9d763",
         "category": "Network activity",
         "type": "hostname",
         "value": "nist.gov",
@@ -306,7 +332,7 @@
         ]
       },
       {
-        "uuid": "e9ac9ac4-dc50-4ec5-8b0c-997d4dfd7c1c",
+        "uuid": "61fa3810-8048-4cc3-9c89-8ff7d9b2f6cc",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -319,7 +345,7 @@
         ]
       },
       {
-        "uuid": "5ff66fda-760b-4a60-b9df-6eba312d8bdd",
+        "uuid": "81a2130c-bf12-4648-9287-e489df70d231",
         "category": "Network activity",
         "type": "hostname",
         "value": "debian.org",
@@ -332,7 +358,7 @@
         ]
       },
       {
-        "uuid": "6faf6a1d-eaca-4ade-a092-f761667b0acf",
+        "uuid": "85a29d92-6903-430d-8836-13f3f047c814",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -345,7 +371,7 @@
         ]
       },
       {
-        "uuid": "13a558ea-636b-42df-ac01-9067d3c3bbf1",
+        "uuid": "0abb2cf7-8854-4ec9-87f4-be204e69f40e",
         "category": "Network activity",
         "type": "hostname",
         "value": "amazon.in",
@@ -358,7 +384,7 @@
         ]
       },
       {
-        "uuid": "a4a57406-a1f7-4fd1-918c-e4f20997725d",
+        "uuid": "67edf3c4-fe8d-4c01-9a02-56948a2bd352",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
@@ -371,7 +397,7 @@
         ]
       },
       {
-        "uuid": "77854a7e-05c1-4000-ac32-617dea1a67f0",
+        "uuid": "2d3e7f6d-ef9b-4acb-b1a4-78d8ce6b36f9",
         "category": "Network activity",
         "type": "hostname",
         "value": "paypal.com",
@@ -379,25 +405,25 @@
         "comment": "kavacham grade A+ (95/100)",
         "Tag": [
           {
-            "name": "kavacham:HSTS_INCONSISTENT"
+            "name": "kavacham:SHORT_HSTS"
           }
         ]
       },
       {
-        "uuid": "ef78ef82-1fb5-4fbe-ba0c-241dd1b4dfa3",
+        "uuid": "5e216c74-8a32-4503-8b65-e3cbba4cd02b",
         "category": "Network activity",
         "type": "text",
-        "value": "HSTS_INCONSISTENT: Two reads of the HSTS header disagreed",
+        "value": "SHORT_HSTS: HSTS max-age is under six months",
         "to_ids": false,
-        "comment": "paypal.com -5 Two reads of the HSTS header disagreed",
+        "comment": "paypal.com -5 HSTS max-age is under six months",
         "Tag": [
           {
-            "name": "kavacham:HSTS_INCONSISTENT"
+            "name": "kavacham:SHORT_HSTS"
           }
         ]
       },
       {
-        "uuid": "20b3bd88-f93f-4581-bf20-60706ca65da1",
+        "uuid": "f83ecb30-b7bc-4008-ae9f-2ec59e3c98ef",
         "category": "Network activity",
         "type": "hostname",
         "value": "example.org",
@@ -410,7 +436,7 @@
         ]
       },
       {
-        "uuid": "19776b75-4ec7-4816-bdc5-88d49c9c82b2",
+        "uuid": "bcacda30-9073-44fc-8bf7-2df90c6eb55a",
         "category": "Network activity",
         "type": "text",
         "value": "TLS_BELOW_12: TLS 1.0 or 1.1 accepted",
@@ -423,7 +449,7 @@
         ]
       },
       {
-        "uuid": "7322eba7-3c45-48da-9b42-298b47560274",
+        "uuid": "dd5c96e6-e272-4b61-b886-1e7f54b16af1",
         "category": "Network activity",
         "type": "hostname",
         "value": "example.org",
@@ -436,7 +462,7 @@
         ]
       },
       {
-        "uuid": "e1802c79-9cd6-49a5-9c24-1dd8454487f1",
+        "uuid": "aec4acae-8a98-44a2-a301-91db61bd36a8",
         "category": "Network activity",
         "type": "text",
         "value": "NO_HSTS: No Strict-Transport-Security header",
