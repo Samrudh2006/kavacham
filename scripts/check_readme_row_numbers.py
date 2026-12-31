@@ -39,7 +39,7 @@ import sys
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
-                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
+                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]#:-]+)`?)?")
 CELL = re.compile(r"^\|(.*)\|\s*$")
 POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
 SOURCE_HEADER = re.compile(r"read from|source", re.I)
@@ -185,12 +185,30 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if raw is None:
         cache[key] = None
         return None
+    if path.endswith(".json") and "#count:" in pointer:
+        # "labels#count:known-real" is a count of entries, not a path to a number.
+        label = pointer.split("#count:", 1)[1]
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            cache[key] = None
+            return None
+        entries = doc.get("labels") or {}
+        cache[key] = {str(sum(1 for value in entries.values()
+                              if (value.get("label") if isinstance(value, dict) else value) == label))}
+        return cache[key]
     if path.endswith(".json"):
         try:
             node = walk(json.loads(raw), pointer)
         except ValueError:
             cache[key] = None
             return None
+        if isinstance(node, list):
+            # A pointer that lands on a list is usually named by a row stating how many: "4
+            # (adityauniversity.in, ...)" against hosts_with.legacy_tls. The length is the figure
+            # the row is about, so it is accepted beside the numbers inside the list.
+            cache[key] = (numbers_of(node) or set()) | {str(len(node))}
+            return cache[key]
         cache[key] = numbers_of(node) if node is not None else None
     else:
         # In a CSV a comma separates fields, so it is not a thousands separator: reading
@@ -257,7 +275,15 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
-        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        # The first cell is the row's label and, on these pages, a cell a claim can sit in:
+        # "| **191** held-out modern legitimate messages | ... |". Dropping it meant the detail
+        # cells were compared and a claim stated first was never read. A year range and a protocol
+        # version in a label are names, not figures - "2024-2026 mail" and "TLS 1.1" were read as
+        # claims and reported against the wrong column.
+        YEAR_RANGE = re.compile(r"\b(?:19|20)\d{2}\s*[-–/]\s*(?:19|20)\d{2}\b")
+        VERSION = re.compile(r"\bTLS\s*\d+(?:\.\d+)*|\bv\d+(?:\.\d+)+", re.I)
+        body = [VERSION.sub(" ", YEAR_RANGE.sub(" ", c)) if i == 0 else c
+                for i, c in enumerate(cells) if i != column]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
         if label.lower() in not_figures:
@@ -268,7 +294,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+                  if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
