@@ -9,6 +9,11 @@ which is "cannot decide" rather than "the code is wrong".
 
     python3 scripts/check_commit_identity.py
     python3 scripts/check_commit_identity.py --limit 50   # newest fifty only
+
+The enforcement is here and in CI, not in a hook: this machine sets core.hooksPath=/dev/null
+in the environment, so no .git/hooks script runs anywhere. And a clone here is not
+unconfigured - the system config /etc/gitconfig sets "Instinct Agent <agent@instinct.com>",
+so a clone that never set its own identity would commit as the agent.
 """
 
 from __future__ import annotations
@@ -20,12 +25,21 @@ import sys
 ROOT = "."
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
+# His GitHub web-editor addresses: a commit made in the browser is written by the forge as
+# <handle>@users.noreply.github.com, and the owner counts those as his own. The rule is his
+# handle or his gmail, not his gmail only.
+NOREPLY = ("Samrudh2006@users.noreply.github.com", "samrudh2006@users.noreply.github.com")
+HIS_EMAILS = (EMAIL,) + NOREPLY
 # Names that are still him, valid only with EMAIL: the GitHub handle the web editor writes, and
 # his first name alone. The email check is unconditional, so any of these with another address
 # still fails.
 ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
 # The forge's own identity as committer, recorded on a pull-request merge made in the browser.
 WEB_FLOW = ("GitHub", "noreply@github.com")
+
+
+def _his_email(email: str) -> bool:
+    return (email or "").strip().lower() in {e.lower() for e in HIS_EMAILS}
 
 
 def shallow_clone(root: str = ROOT) -> bool:
@@ -51,16 +65,16 @@ def problems(rows: list) -> list:
     bad = []
     for sha, author, author_email, committer, committer_email in rows:
         short = sha[:7]
-        if author_email != EMAIL:
-            bad.append("%s: author email is %r, and every commit must be %s"
-                       % (short, author_email, EMAIL))
+        if not _his_email(author_email):
+            bad.append("%s: author email is %r, and every commit must be %s or his GitHub "
+                       "web-editor address %s" % (short, author_email, EMAIL, NOREPLY[0]))
         elif author not in (NAME,) + ALSO_HIS_NAMES:
             bad.append("%s: author name is %r, which is not his" % (short, author))
         if committer_email == WEB_FLOW[1] and committer == WEB_FLOW[0]:
             continue
-        if committer_email != EMAIL:
-            bad.append("%s: committer email is %r, and every commit must be %s"
-                       % (short, committer_email, EMAIL))
+        if not _his_email(committer_email):
+            bad.append("%s: committer email is %r, and every commit must be %s or his GitHub "
+                       "web-editor address %s" % (short, committer_email, EMAIL, NOREPLY[0]))
         elif committer not in (NAME,) + ALSO_HIS_NAMES:
             bad.append("%s: committer name is %r, which is not his" % (short, committer))
     return bad
