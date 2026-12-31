@@ -1,0 +1,12 @@
+{
+ "note": "The files a reader downloads. One list, read by scripts/stamp.py when it writes the stamp and by scripts/check_build_stamp.py when it holds the stamp to this list - two lists would be two answers. The patterns are matched against git ls-files, so a new served file is covered by adding a pattern here rather than by remembering this file. docs/ is deliberately not served as a whole: it holds both the images the page draws and the markdown this repository documents itself in, and treating a documentation commit as a page change would demand a stamp for prose.",
+ "patterns": [
+  "index.html",
+  "404.html",
+  "style.css",
+  "*.js",
+  "docs/*.png",
+  "docs/*.css",
+  "docs/*.js"
+ ]
+}

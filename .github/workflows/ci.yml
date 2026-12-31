@@ -50,6 +50,13 @@ jobs:
         run: python3 scripts/check_build_stamp.py
       - name: Every text colour is readable on its ground
         run: python3 scripts/check_contrast.py
+      # The stamp names the commit the served page was built from. It has to be at or after the
+      # newest commit that changed a served file, and an ancestor of HEAD: the first half catches
+      # a stamp left behind when the stamp workflow declined to push, which nothing caught before.
+      - name: The page's build stamp names a commit whose served content is this page
+        run: python3 scripts/stamp.py --check
+      - name: The stamp check is proved to decide, in both directions
+        run: python3 scripts/stamp.py --self-test
       - name: Every number in the README's measured table comes from the file its row names
         run: python3 scripts/check_readme_row_numbers.py --repo . --ref HEAD
       # A guard nobody has seen fail is a guard nobody knows can fail. Each case copies the
