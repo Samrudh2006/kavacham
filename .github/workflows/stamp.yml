@@ -49,4 +49,15 @@ jobs:
             exit 0
           fi
           git commit -m "chore: build stamp for ${GITHUB_SHA:0:7} [stamp]"
+          # A stamp workflow is a second writer on main, and a second writer races the lanes:
+          # three hand merges on 2026-12-31 were this step pushing over a landing that had
+          # happened while the job ran. If main has moved since this run started, the stamp is
+          # for a commit that is no longer the tip, so it is not pushed - the next landing
+          # carries a stamp for the commit it lands on.
+          git fetch -q origin main
+          current=$(git rev-parse origin/main)
+          if [ "$current" != "$GITHUB_SHA" ]; then
+            echo "main has moved to $current since this run started; not pushing a stamp for an older commit"
+            exit 0
+          fi
           git push
