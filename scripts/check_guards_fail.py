@@ -88,6 +88,19 @@ def missing_image(root: str) -> None:
     commit(root, "case: an image the page asks for is not in the repository")
 
 
+def a_drawn_number_with_no_claims_file(root: str) -> None:
+    """Draw a number into an SVG in a tree that has no docs/svg-claims.json.
+
+    That is cannot-decide, not nothing-to-check: the picture states a figure and no file
+    owns it. The guard used to call this an advisory and exit 0.
+    """
+    path = os.path.join(root, "docs", "planted.svg")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write('<svg xmlns="http://www.w3.org/2000/svg"><text>42 rules</text></svg>\n')
+    commit(root, "case: a number drawn with no claims file to own it")
+
+
 def a_guard_no_workflow_runs_that_fails(root: str) -> None:
     """Plant a guard on disk that no workflow names, and that fails when it runs.
 
@@ -197,6 +210,16 @@ def a_checkout_that_converts(root: str) -> None:
     commit(root, "case: the checkout converts line endings")
 
 
+# The other half of a verdict: a guard that must PASS, and must say why. A branch that
+# reports "nothing to check" and exits 0 is only honest if it is exercised, and a case
+# that requires the phrase is what keeps it from drifting back into "this is not a pass".
+PASSES = [
+    ("check_svg_claims.py",
+     "a tree whose pictures state no number passes, saying there is nothing to check",
+     "nothing to check"),
+]
+
+
 CASES = [
     ("check_assets.py", "an image the page asks for is not in the repository",
      missing_image, "no-such-card"),
@@ -224,6 +247,8 @@ CASES = [
      a_checkout_that_converts, "does not carry"),
     ("check_unnamed_guards.py", "a guard no workflow names, and it fails when it runs",
      a_guard_no_workflow_runs_that_fails, "check_planted_by_the_case"),
+    ("check_svg_claims.py", "a number drawn with no claims file to own it",
+     a_drawn_number_with_no_claims_file, "CANNOT DECIDE"),
 ]
 
 
@@ -289,6 +314,21 @@ def main(argv=None) -> int:
                          (result.stdout + result.stderr).strip().splitlines()[-1:] or [""])[0],
                       file=sys.stderr)
                 failures += 1
+        passing = 0
+        for name, what, expect in PASSES:
+            result = run_guard(clean, name)
+            output = (result.stdout + result.stderr)
+            if result.returncode != 0:
+                print("MISS %-32s %s: exits %d on a tree with nothing to check"
+                      % (name, what, result.returncode), file=sys.stderr)
+                failures += 1
+            elif expect.lower() not in output.lower():
+                print("MISS %-32s %s: it passed without saying %r"
+                      % (name, what, expect), file=sys.stderr)
+                failures += 1
+            else:
+                passing += 1
+                print("ok   %-32s %s" % (name, what))
         for name, what, plant, expect in CASES:
             case_dir = tempfile.mkdtemp(prefix="case-", dir=workdir)
             root = copy_repository(case_dir)
@@ -318,9 +358,9 @@ def main(argv=None) -> int:
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
-    print("%d of %d case(s) prove a guard can fail; %d guard(s) have a case, %d are excepted "
-          "with a reason, %d have neither"
-          % (proved, len(CASES), len(covered), len(EXCEPTIONS), len(missing)))
+    print("%d of %d case(s) prove a guard can fail, and %d prove one passes for the stated "
+          "reason; %d guard(s) have a case, %d are excepted with a reason, %d have neither"
+          % (proved, len(CASES), passing, len(covered), len(EXCEPTIONS), len(missing)))
     if missing:
         print("no case yet: %s" % ", ".join(missing))
     return 1 if failures else 0
