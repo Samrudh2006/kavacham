@@ -38,3 +38,18 @@ and guards with neither. A guard with neither is named rather than counted, and 
 carries the reason it cannot be moved by a planted fault. A guard whose subject is the real
 repository - its history, its index, a live host - cannot be moved by a fault planted in a copy,
 and says so rather than being quietly dropped.
+
+## The landing commit is red on one guard, on purpose
+
+Every landing that moves a published file fails `check_build_stamp` at its own commit, and that is
+expected: `build.json` names the commit whose served bytes match the page, and a file cannot carry
+its own commit's hash. The stamp workflow then commits the stamp naming the landing and pushes it,
+and *that* commit is the one that is green.
+
+Read the tip, not the landing. A red at the landing on `check_build_stamp` alone is the known shape;
+any other red there is not, and neither is a red at the stamp commit.
+
+The stamp push is made with `GITHUB_TOKEN`, and GitHub starts no workflow for a push made with it,
+so until 2027-01-01 the stamp commit was the one commit on main nothing verified - `55b9967` had no
+`ci` run at all. The stamp job now dispatches `ci` on the commit it pushed and fails if the run it
+started is not for that commit. A stamp commit without its own green run is a hole, not a detail.
