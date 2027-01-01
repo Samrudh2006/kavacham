@@ -1,0 +1,95 @@
+{
+  "tool": "kavacham 1.0.0",
+  "results": [
+    {
+      "host": "www.cloudflare.com",
+      "port": 443,
+      "checked_at": "2027-01-01T10:23:28Z",
+      "primary_attempts": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "chain_valid": true,
+      "reachable": true,
+      "error": null,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "bits": 256,
+      "cert": {
+        "subject": "www.cloudflare.com",
+        "issuer": "Let's Encrypt",
+        "not_before": 1798617685,
+        "not_after": 1806393684,
+        "days_left": 87,
+        "sans": [],
+        "san_count": 0,
+        "key_type": "EC",
+        "key_bits": 256,
+        "sig_alg": "ecdsa-with-SHA384",
+        "not_before_iso": "2026-12-30T08:01:25Z",
+        "not_after_iso": "2027-03-30T08:01:24Z"
+      },
+      "key": {
+        "key_type": "EC",
+        "key_bits": 256,
+        "sig_alg": "ecdsa-with-SHA384"
+      },
+      "chain_links": 0,
+      "chain_visible": false,
+      "chain_note": "this interpreter has no get_unverified_chain",
+      "weak_suites_offered": 18,
+      "weak_cipher_tested": true,
+      "weak_probe": {
+        "offered": 18,
+        "suites": [
+          "AECDH-NULL-SHA",
+          "DHE-PSK-NULL-SHA",
+          "DHE-PSK-NULL-SHA256",
+          "DHE-PSK-NULL-SHA384",
+          "ECDHE-ECDSA-NULL-SHA",
+          "ECDHE-PSK-NULL-SHA",
+          "ECDHE-PSK-NULL-SHA256",
+          "ECDHE-PSK-NULL-SHA384",
+          "ECDHE-RSA-NULL-SHA",
+          "NULL-MD5",
+          "NULL-SHA",
+          "NULL-SHA256"
+        ],
+        "absent": [
+          "RC4",
+          "3DES",
+          "DES-CBC",
+          "EXPORT"
+        ]
+      },
+      "weak_cipher_accepted": false,
+      "weak_cipher": null,
+      "weak_cipher_probe": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+      "legacy_attempts": [
+        "refused",
+        "refused",
+        "refused"
+      ],
+      "tls10_11_state": "refused",
+      "tls10_11_accepted": false,
+      "legacy_version": null,
+      "legacy_probe": "tls error: TLSV1_ALERT_PROTOCOL_VERSION",
+      "static_rsa_probe": "AES128-SHA",
+      "headers": {
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://static-staging.cloudflareinsights.com https://challenges.cloudflare.com https://*.onetrust.com https://cdn.cookielaw.org https://ot.www.cloudflare.com https://www.googletagmanager.com https://tagmanager.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://adservice.google.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://platform.twitter.com https://static.ads-twitter.com https://scripts.demandbase.com https://tag.demandbase.com https://*.6sc.co https://*.qualified.com https://snap.licdn.com https://bat.bing.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.doubleclick.net https://www.googleadservices.com https://translate.googleapis.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://ads-twitter.com https://analytics.twitter.com https://*.twimg.com https://api.demandbase.com https://scripts.demandbase.com https://tag.demandbase.com https://tag-logger.demandbase.com https://api.company-target.com https://*.6sc.co https://epsilon.6sense.com https://*.qualified.com https://*.ads.linkedin.com https://www.linkedin.com https://bat.bing.com https: wss://*.qualified.com wss://*.registrar.cloudflare.com; frame-src https://*.adsrvr.org https://*.cloudflare.com https://*.videodelivery.net https://*.cloudflarestream.com https://www.googletagmanager.com https://*.qualified.com https://td.doubleclick.net https://bid.g.doubleclick.net https://9309168.fls.doubleclick.net https://9973066.fls.doubleclick.net https://s.company-target.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; child-src 'self' blob:; upgrade-insecure-requests",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "strict-origin-when-cross-origin"
+      },
+      "header_error": null,
+      "header_error2": null,
+      "hsts_reads": 2,
+      "score": 100,
+      "grade": "A+",
+      "graded": true,
+      "findings": []
+    }
+  ]
+}

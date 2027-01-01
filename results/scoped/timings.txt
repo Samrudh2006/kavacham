@@ -1,0 +1,11 @@
+www.cloudflare.com exit=0 secs=90
+example.com exit=0 secs=72
+sha1-intermediate.badssl.com exit=246 secs=21
+tls-v1-1.badssl.com exit=124 secs=95
+tls-v1-0.badssl.com exit=124 secs=95
+no-common-name.badssl.com exit=124 secs=95
+expired.badssl.com exit=124 secs=95
+untrusted-root.badssl.com exit=124 secs=95
+self-signed.badssl.com exit=124 secs=95
+rc4.badssl.com exit=124 secs=95
+wrong.host.badssl.com exit=124 secs=95

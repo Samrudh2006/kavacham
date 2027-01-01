@@ -1,0 +1,11 @@
+github.com exit=0 secs=0
+example.com exit=0 secs=0
+www.cloudflare.com exit=0 secs=0
+expired.badssl.com exit=124 secs=16
+self-signed.badssl.com exit=0 secs=11
+wrong.host.badssl.com exit=0 secs=14
+tls-v1-0.badssl.com exit=124 secs=16
+tls-v1-1.badssl.com exit=0 secs=11
+sha1-intermediate.badssl.com exit=0 secs=13
+no-common-name.badssl.com exit=124 secs=16
+untrusted-root.badssl.com exit=124 secs=16

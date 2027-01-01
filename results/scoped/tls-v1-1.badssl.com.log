@@ -1,0 +1,18 @@
+
+[1mTesting all IPv4 addresses (port 443): [m104.154.89.105
+-----------------------------------------------------
+[7m Start 2027-01-01 15:49:23 (UTC offset: +0530)        -->> 104.154.89.105:443 (tls-v1-1.badssl.com) <<--[m
+
+[1m rDNS [m(104.154.89.105):  105.89.154.104.bc.googleusercontent.com.
+[1m DNS HTTPS RR[m (expt.):   --
+[1m Service detected[m:       HTTP
+
+[1m[4m Testing protocols [m[4mvia sockets except NPN+ALPN [m
+
+[1m SSLv2      [m[1;32mnot offered (OK)[m
+[1m SSLv3      [m[1;32mnot offered (OK)[m
+[1m TLS 1      [m[1;33moffered[m (deprecated)
+[1m TLS 1.1    [m[1;33moffered[m (deprecated)
+/tmp/testssl/testssl.sh: connect: Interrupted system call
+/tmp/testssl/testssl.sh: line 12715: /dev/tcp/104.154.89.105/443: Interrupted system call
+

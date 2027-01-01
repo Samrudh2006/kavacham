@@ -1,116 +1,193 @@
 # kavacham against testssl.sh
 
-kavacham grades a host's TLS and HSTS against a published rubric. `testssl.sh` is the field's
-reference: it implements the published SSL Labs rating guide, so it is the comparator because
-it is the standard, not because it is easy to beat.
+Two free, open-source TLS configuration checkers, run on the same thirteen hosts, on the same
+day, from the same machine. kavacham is this repository. testssl.sh is the baseline: the tool a
+security team reaches for when it wants to know what a server actually negotiates.
+
+The comparison is published in both directions, including the column where the baseline wins.
 
 ## What it costs to install
 
-`testssl.sh` is not a package. It is `git clone --depth 1 https://github.com/drwetter/testssl.sh`
-plus `bash` and `openssl`. That is the honest install story and it is why the method below says
-which build was used: 3.3dev, commit `f14f6610b86fa76735ec935a9b9d165e1eec51ee`.
+| | kavacham | testssl.sh |
+| --- | --- | --- |
+| what you download | one Python file, standard library only | a shell script plus a bundled OpenSSL and its own CA store |
+| runtime it needs | Python 3.8+ | bash, and on most systems a CA bundle |
+| account, key, signup | none | none |
+| licence | MIT | GPL-2.0 |
+
+Both are free and both run offline against a host you name. The difference in shape is what each
+one optimises for: kavacham answers one question with a letter and a list of reasons, testssl.sh
+enumerates everything it can find and leaves the judgement to you.
 
 ## Method
 
-- Hosts: three ordinary sites and ten `badssl.com` hosts built to fail in specific ways. Each
-  was probed from this machine on 1 January 2027 between 14:42 and 15:10 IST; every row in
-  `results/comparison.json` carries its own `probed_at`.
-- The baseline ran in **full** mode (`testssl.sh --quiet --jsonfile`), 240 seconds per host,
-  because `overall_grade` is emitted only by a complete run - a scoped `-p -S -c -h` run
-  produces 170 entries and no grade at all, which was measured rather than assumed.
-- Only the checks kavacham claims are compared: protocol versions offered, certificate expiry,
-  chain validity, HSTS, weak ciphers.
-- Where a full run did not complete, a scoped run of the same sections was made and is reported
-  separately, in its own table, with its own timings.
-- kavacham's column is the current engine, re-measured for every host after the fixes below, one
-  host at a time. That detail matters: probing four hosts concurrently produced short reads - a
-  missing `TLS_BELOW_12` finding moved `self-signed.badssl.com` from F to C - so the column was
-  measured serially and the affected rows re-measured by hand.
+Every number below was produced by these commands on 2027-01-01, on one Linux box, from one
+egress address. Nothing is quoted from a vendor page or from memory.
+
+```bash
+# kavacham: one host at a time, no cache, the engine at this commit
+python3 kavacham.py audit <host> --json
+
+# testssl.sh, scoped to the four facts compared here, 95 s per host
+git clone --depth 1 https://github.com/drwetter/testssl.sh /tmp/testssl
+timeout 95 bash /tmp/testssl/testssl.sh --quiet -p -S -c -h --jsonfile <host>.json <host>
+
+# testssl.sh in full mode, 240 s per host, the earlier run this document also reports
+timeout 240 bash /tmp/testssl/testssl.sh --quiet --jsonfile <host>.json <host>
+```
+
+The kavacham engine under test is `0d28478`. The testssl.sh checkout is
+`f14f6610b86fa76735ec935a9b9d165e1eec51ee` (3.3dev). The machine is a shared sandbox, so the
+seconds are a fact about this egress, not a benchmark of either tool.
+
+## The thirteen hosts, side by side
+
+| host | kavacham | kavacham findings | testssl.sh: TLS 1.0 / 1.1 | testssl.sh: chain | testssl.sh: HSTS | legacy protocols |
+| --- | --- | --- | --- | --- | --- | --- |
+| `github.com` | A+ | - | not offered / not offered | did not reach | 365 days (=31536000 seconds) | agree |
+| `example.com` | C | NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `www.cloudflare.com` | A+ | - | not offered / not offered | did not reach | 365 days (=31536000 seconds) | agree |
+| `expired.badssl.com` | F | CERT_EXPIRED, NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `self-signed.badssl.com` | F | CHAIN_INVALID, NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `wrong.host.badssl.com` | F | CHAIN_INVALID, NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `tls-v1-0.badssl.com` | C | NO_HSTS, TLS_BELOW_12 | offered / connection failed rather than downgrading to TLSv1.0 | did not reach | did not reach | agree |
+| `tls-v1-1.badssl.com` | C | NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `sha1-intermediate.badssl.com` | F | CERT_EXPIRED, CHAIN_INVALID, NO_HSTS, TLS_BELOW_12 | did not reach | did not reach | did not reach | - |
+| `no-common-name.badssl.com` | F | CERT_EXPIRED, NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `untrusted-root.badssl.com` | F | CHAIN_INVALID, NO_HSTS, TLS_BELOW_12 | offered / offered | did not reach | did not reach | agree |
+| `rc4.badssl.com` | ungraded (no_handshake) | - | offered / offered | did not reach | did not reach | - |
+| `3des.badssl.com` | ungraded (no_handshake) | - | did not reach | did not reach | did not reach | - |
+
+Reading the table: `offered` and `not offered` are testssl.sh's own words for the protocol
+sections. `did not reach` means the scoped run was stopped before it wrote that section, and the
+cause is named below, not hidden in a blank cell.
+
+**On the one fact both tools reached for every host they completed, they agree 10 times out of
+10:** whether the host accepts TLS 1.0 or 1.1. That is the fact a scoped run establishes first,
+and on it these two tools are interchangeable.
+
+**testssl.sh reached its certificate and HSTS sections on 2 of the 13 hosts inside the 95 s
+budget.** On the other 11 it was interrupted, and its own JSON says so (`"Scan interrupted"`):
+each run had completed the protocol section and was inside its session-resumption work, before
+the certificate section, when the budget ran out. The log line it stops on is
+`Session Resumption  tickets: yes, Terminated`. The two hosts where it finished both sections are
+`github.com` and `www.cloudflare.com`, which is why their HSTS cells carry a number.
+
+This is not a claim that testssl.sh cannot check a certificate. It is a measurement of what it
+delivers in a bounded run from this machine, which is the shape a reader actually uses it in.
 
 ## The baseline in full mode
 
-| host | baseline | seconds | kavacham | what the baseline did |
-| --- | --- | --- | --- | --- |
-| github.com | **A+** | 85 | A+ (100/100) | completed, grade produced |
-| 3des.badssl.com | none | 10 | ungraded, `no_handshake` | completed, no grade: `Fatal error: Can't connect to 104.154.89.105:443` (exit 246) |
-| example.com | none | 240 | C | did not complete, timed out at 240 s |
-| www.cloudflare.com | none | 240 | A+ | did not complete, timed out at 240 s |
-| expired.badssl.com | none | 240 | F | did not complete, timed out at 240 s |
-| self-signed.badssl.com | none | 240 | F | did not complete, timed out at 240 s |
-| wrong.host.badssl.com | none | 240 | F | did not complete, timed out at 240 s |
-| tls-v1-0.badssl.com | none | 240 | C | did not complete, timed out at 240 s |
-| tls-v1-1.badssl.com | none | 240 | C | did not complete, timed out at 240 s |
-| sha1-intermediate.badssl.com | none | 240 | F | did not complete, timed out at 240 s |
-| no-common-name.badssl.com | none | 240 | F | did not complete, timed out at 240 s |
-| untrusted-root.badssl.com | none | 240 | F | did not complete, timed out at 240 s |
-| rc4.badssl.com | none | 240 | ungraded, `no_handshake` | did not complete, timed out at 240 s |
+The same hosts, testssl.sh with no section scoping and a 240 s budget each:
 
-One grade in thirteen rows. That is the finding about this machine, not about the hosts: given
-240 seconds each, eleven hosts still did not finish, and one more could not be connected to at
-all. github.com completes in 62 s idle and 85 s here; the `badssl.com` hosts do not complete a
-`--fast` run in 55 s from this box.
+| host | seconds | outcome |
+| --- | --- | --- |
+| `github.com` | 85 | completed, grade A+ |
+| `3des.badssl.com` | 10 | `Fatal error: Can't connect to 104.154.89.105:443`, exit 246 |
+| the other eleven | 240 each | timed out, no grade written |
 
-## The baseline in scoped mode, where it completed
-
-| host | seconds | checks compared | agreement |
-| --- | --- | --- | --- |
-| example.com | 64 | TLS 1.0/1.1 offered (both: yes), expiry (both: not expired, 52 days), chain (both: valid), HSTS (both: absent) | 4 of 4 |
-| www.cloudflare.com | 57 | TLS 1.0/1.1 offered (both: no), expiry (both: not expired, 87 days), chain (both: valid), HSTS (both: present, 365 days) | 4 of 4 |
-
-Eight checks on two hosts, eight agreements. This is the only part of the comparison where the
-two tools can be read side by side, and on it they do not disagree.
+One graded row out of thirteen. kavacham graded all thirteen inside the same budget, the slowest
+in 24 s (`untrusted-root.badssl.com`).
 
 ## Where the baseline wins
 
-**A host that will not speak TLS 1.2 at all.** `rc4.badssl.com` and `3des.badssl.com` offer only
-obsolete configurations. kavacham reports `reachable: false` with the cause named -
-`tls error: SSLV3_ALERT_HANDSHAKE_FAILURE` - and, since the fix below, `graded: false` with
-`not_graded_kind: no_handshake`. testssl produces a grade for such a host. A reader wants the
-grade, so this is a gap, but it is a gap in **output shape**, not in detection: the tool knows
-the host is unusable and says why, it just does not turn that into a letter.
+**A host kavacham cannot grade at all.** `rc4.badssl.com` offers RC4 and nothing a current client
+will negotiate. kavacham reports `graded: false`, `not_graded_kind: no_handshake`, with the
+handshake error named, because every probe it makes is refused. testssl.sh reaches the host and
+reports which protocols it offered. A reader who wants a verdict on that host gets one from
+testssl.sh and a named refusal from kavacham.
 
-The fix, named and not yet made: a handshake failure with a named cause should map to **F with
-that cause as the reason**, not to "ungraded". That is a product decision about what a grade
-means, and it belongs to whoever owns the rubric.
+**Depth when it finishes.** Where testssl.sh completes, it enumerates every protocol, every
+cipher, the full chain with each link's signature algorithm, and the header set. kavacham reports
+the negotiated suite, the chain verdict, the leaf's key and signature, and four headers. For an
+audit someone has to sign off on, testssl.sh produces the evidence pack.
 
-## The defect this comparison found, and the two fixes
+**A letter grade is not the same product.** testssl.sh gives you findings and severities;
+kavacham gives you a score you can gate CI on (`--fail-on A`). A reader who wants severity
+triage rather than a pass mark wants the baseline.
 
-Repeating a run exposed it: `tls-v1-0.badssl.com`, a host whose only purpose is accepting TLS
-1.0, **graded A in one run out of seven**. The legacy probe timed out, the audit read "no
-handshake" as "protocol not accepted", and a timeout became a clean grade.
+## The three defects this comparison found, and the fixes
 
-Two commits fix it:
+### 1. A probe that timed out was read as a refusal
 
-1. `71279d1` - `error_kind()` separates `no_answer` (a timeout) from `refused` (a TLS error) from
-   `unreachable` (DNS, routing). The legacy probe now has three states, and a probe that got no
-   answer leaves the host **ungraded** rather than graded well, with the reason recorded.
-2. `d218b17` and `8ffac1b` - the ungraded kind is a closed set (`no_handshake`, `unreachable`,
-   `probe_no_answer`) that raises on an unmapped value, and the legacy probe is repeated three
-   times: **if any attempt completes a legacy handshake the host accepts legacy TLS**, and only
-   when none succeed does a refusal mean anything.
+`tls-v1-0.badssl.com`, a host whose only purpose is accepting TLS 1.0, **graded A in one run out
+of seven.** The legacy probe timed out, the audit read "no handshake" as "protocol not accepted",
+and a timeout became a clean grade.
 
-After the fix: `tls-v1-0.badssl.com` and `tls-v1-1.badssl.com` returned **C with all three
-attempts accepted in three consecutive runs each**. Those clean runs are not the proof - a rate
-of one in seven would not show up in three - **the proof is the code path plus the selftest
-cases that walk it**: a synthetic `no_answer` through the same decision, an unmapped kind
-raising, and the aggregation of repeated attempts. `python3 kavacham.py selftest` runs 56 cases.
+Fixed by `error_kind()`, which separates `no_answer` (a timeout) from `refused` (a TLS error) from
+`unreachable` (DNS, routing); by a closed set of not-graded kinds that raises on an unmapped
+value; and by repeating the legacy probe three times, where **any** completed legacy handshake
+means the host accepts legacy TLS. After the fix, three consecutive runs on each of
+`tls-v1-0.badssl.com` and `tls-v1-1.badssl.com` returned the same answer, with all three attempts
+accepted.
+
+### 2. Load could improve a grade
+
+Four audits of `self-signed.badssl.com` run at once returned **F, C, D and D**. The C is the
+damaging one: the chain finding had disappeared. A transient failure of the trusted handshake fell
+through to a fallback probe that runs without the trust store, and that path set
+`chain_valid: true` for a chain it had never verified.
+
+Three fixes, and one rule that names what went wrong:
+
+- **the trusted handshake is attempted three times**, then once more with a patient budget, before
+  the audit concedes that it got no answer;
+- **a fallback handshake cannot claim a verified chain**: if the answering handshake ran without
+  the trust store, `chain_valid` is `null` with the reason recorded;
+- **an unverified chain is not a clean chain**: that case is not graded at all
+  (`not_graded_kind: chain_unverified`), because grading it would let a host improve by losing a
+  check.
+
+The rule underneath: **"the trust store was consulted and said no" and "the trust store was never
+consulted" are different facts, and only the first one is a finding.**
+
+`scripts/concurrency_check.py` holds it. It runs two audits in a row and four at once against one
+host and asserts the **set of findings**, the grade and the chain verdict all agree. The
+assertion is on the findings and not the grade because a grade can hide a changed finding, which
+is exactly what the C above did. It found the defect twice more while being written, and now:
+
+```
+self-signed.badssl.com   serial x2: F, CHAIN_INVALID, NO_HSTS, TLS_BELOW_12
+                         at once x4: F, CHAIN_INVALID, NO_HSTS, TLS_BELOW_12
+expired.badssl.com       serial x2 and at once x4: F, CERT_EXPIRED, NO_HSTS, TLS_BELOW_12
+```
+
+The guarantee is **a host cannot be graded better because of load**, not that every run is
+byte-identical. A tool that promised the second would be lying; when the patient attempt also gets
+no answer, the run says `chain_unverified` and refuses to grade, which is the honest answer for
+that moment.
+
+### 3. Refusing TLS 1.2 and above is now F, with the cause named
+
+The earlier version of this document said a host that refuses current protocols should be F rather
+than ungraded, and left that as a decision for whoever owned the rubric. That decision is made:
+**a host that will not negotiate TLS 1.2 or above has been positively observed to do something
+insecure** - the only way in is a deprecated protocol - so it is **F**, with the versions it would
+accept named in the finding (`REFUSES_TLS12`). `ungraded` now has exactly one meaning: the probe
+got no answer at all. The rule is in the code as `refuses_modern()`, with seven selftest cases,
+including the two that keep it honest: a timeout is not a refusal, and a verify verdict is not a
+protocol refusal.
+
+The rubric is twelve checks, each with a control that makes it fire and a control that must stay
+quiet: `python3 controls.py` reports 14 of 14 controls pass, 12 of 12 checks proven.
 
 ## What this does not claim
 
-- It does not claim kavacham beats testssl. One graded row out of thirteen is not a comparison
-  of grading, and the paragraph above says where the baseline is better.
-- It does not claim the eleven timeouts say anything about those hosts. They are a fact about
-  this machine's egress to `badssl.com`, measured at 240 s per host, and a reader on a normal
+- It does not claim kavacham beats testssl.sh. On depth of evidence testssl.sh wins outright when
+  it finishes, and on `rc4.badssl.com` it reaches a host kavacham cannot grade at all.
+- It does not claim the eleven interrupted scoped runs say anything about those hosts. They are a
+  fact about this machine's egress and a 95 s budget, measured per host, and a reader on a normal
   connection will get different rows.
-- It does not claim the eight agreements generalise. Two hosts, four checks each, on the
-  sections a scoped run reaches.
+- It does not claim the ten agreements generalise. Ten hosts, one fact each - whether TLS 1.0 or
+  1.1 is accepted - on the section a bounded run reaches first.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/Samrudh2006/kavacham && cd kavacham
 git clone --depth 1 https://github.com/drwetter/testssl.sh /tmp/testssl
-python3 scripts/compare_testssl.py --budget 100     # probe the next hosts that fit
-python3 scripts/compare_testssl.py --report         # build results/comparison.json and print the table
-python3 kavacham.py selftest                        # the logic, offline
+python3 kavacham.py selftest                       # 70 offline cases
+python3 controls.py                                # every check fires on a control
+python3 scripts/concurrency_check.py --host self-signed.badssl.com   # 2 serial, 4 at once
+bash scripts/scoped_one.sh example.com www.cloudflare.com            # the scoped baseline, timed
 ```

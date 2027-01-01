@@ -1,0 +1,149 @@
+{
+ "rows": [
+  {
+   "host": "github.com",
+   "grade": "A+",
+   "findings": "-",
+   "k_leg": "no",
+   "t_leg": "no",
+   "proto": "not offered / not offered",
+   "trust": "did not reach",
+   "hsts": "365 days (=31536000 seconds) > 15552000 seconds",
+   "mark": "agree"
+  },
+  {
+   "host": "example.com",
+   "grade": "C",
+   "findings": "NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "www.cloudflare.com",
+   "grade": "A+",
+   "findings": "-",
+   "k_leg": "no",
+   "t_leg": "no",
+   "proto": "not offered / not offered",
+   "trust": "did not reach",
+   "hsts": "365 days (=31536000 seconds) > 15552000 seconds",
+   "mark": "agree"
+  },
+  {
+   "host": "expired.badssl.com",
+   "grade": "F",
+   "findings": "CERT_EXPIRED, NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "self-signed.badssl.com",
+   "grade": "F",
+   "findings": "CHAIN_INVALID, NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "wrong.host.badssl.com",
+   "grade": "F",
+   "findings": "CHAIN_INVALID, NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "tls-v1-0.badssl.com",
+   "grade": "C",
+   "findings": "NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / connection failed rather than downgrading to TLSv1.0",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "tls-v1-1.badssl.com",
+   "grade": "C",
+   "findings": "NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "sha1-intermediate.badssl.com",
+   "grade": "F",
+   "findings": "CERT_EXPIRED, CHAIN_INVALID, NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "did not reach",
+   "proto": "did not reach",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": ""
+  },
+  {
+   "host": "no-common-name.badssl.com",
+   "grade": "F",
+   "findings": "CERT_EXPIRED, NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "untrusted-root.badssl.com",
+   "grade": "F",
+   "findings": "CHAIN_INVALID, NO_HSTS, TLS_BELOW_12",
+   "k_leg": "yes",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": "agree"
+  },
+  {
+   "host": "rc4.badssl.com",
+   "grade": "ungraded (no_handshake)",
+   "findings": "-",
+   "k_leg": "not determined",
+   "t_leg": "yes",
+   "proto": "offered / offered",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": ""
+  },
+  {
+   "host": "3des.badssl.com",
+   "grade": "ungraded (no_handshake)",
+   "findings": "-",
+   "k_leg": "not determined",
+   "t_leg": "did not reach",
+   "proto": "did not reach",
+   "trust": "did not reach",
+   "hsts": "did not reach",
+   "mark": ""
+  }
+ ],
+ "agreements": 10,
+ "compared": 10
+}

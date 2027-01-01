@@ -1,0 +1,10 @@
+
+[1mTesting all IPv4 addresses (port 443): [m104.154.89.105
+-----------------------------------------------------
+[7m Start 2027-01-01 15:49:23 (UTC offset: +0530)        -->> 104.154.89.105:443 (sha1-intermediate.badssl.com) <<--[m
+
+[1m rDNS [m(104.154.89.105):  105.89.154.104.bc.googleusercontent.com.
+
+[1;35mFatal error: Can't connect to "104.154.89.105:443"
+Make sure a firewall is not between you and your scanning target![m
+

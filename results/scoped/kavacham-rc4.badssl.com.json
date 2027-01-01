@@ -1,0 +1,24 @@
+{
+  "tool": "kavacham 1.0.0",
+  "results": [
+    {
+      "host": "rc4.badssl.com",
+      "port": 443,
+      "checked_at": "2027-01-01T10:23:28Z",
+      "primary_attempts": [
+        "refused",
+        "refused",
+        "refused",
+        "refused"
+      ],
+      "reachable": false,
+      "error": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+      "graded": false,
+      "score": null,
+      "grade": null,
+      "not_graded": "no TLS handshake completed: tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+      "not_graded_kind": "no_handshake",
+      "findings": []
+    }
+  ]
+}

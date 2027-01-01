@@ -1,0 +1,95 @@
+{
+  "tool": "kavacham 1.0.0",
+  "results": [
+    {
+      "host": "github.com",
+      "port": 443,
+      "checked_at": "2027-01-01T10:23:28Z",
+      "primary_attempts": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "chain_valid": true,
+      "reachable": true,
+      "error": null,
+      "version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "bits": 128,
+      "cert": {
+        "subject": "github.com",
+        "issuer": "Let's Encrypt",
+        "not_before": 1798414930,
+        "not_after": 1806190929,
+        "days_left": 85,
+        "sans": [],
+        "san_count": 0,
+        "key_type": "EC",
+        "key_bits": 256,
+        "sig_alg": "ecdsa-with-SHA384",
+        "not_before_iso": "2026-12-27T23:42:10Z",
+        "not_after_iso": "2027-03-27T23:42:09Z"
+      },
+      "key": {
+        "key_type": "EC",
+        "key_bits": 256,
+        "sig_alg": "ecdsa-with-SHA384"
+      },
+      "chain_links": 0,
+      "chain_visible": false,
+      "chain_note": "this interpreter has no get_unverified_chain",
+      "weak_suites_offered": 18,
+      "weak_cipher_tested": true,
+      "weak_probe": {
+        "offered": 18,
+        "suites": [
+          "AECDH-NULL-SHA",
+          "DHE-PSK-NULL-SHA",
+          "DHE-PSK-NULL-SHA256",
+          "DHE-PSK-NULL-SHA384",
+          "ECDHE-ECDSA-NULL-SHA",
+          "ECDHE-PSK-NULL-SHA",
+          "ECDHE-PSK-NULL-SHA256",
+          "ECDHE-PSK-NULL-SHA384",
+          "ECDHE-RSA-NULL-SHA",
+          "NULL-MD5",
+          "NULL-SHA",
+          "NULL-SHA256"
+        ],
+        "absent": [
+          "RC4",
+          "3DES",
+          "DES-CBC",
+          "EXPORT"
+        ]
+      },
+      "weak_cipher_accepted": false,
+      "weak_cipher": null,
+      "weak_cipher_probe": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+      "legacy_attempts": [
+        "refused",
+        "refused",
+        "refused"
+      ],
+      "tls10_11_state": "refused",
+      "tls10_11_accepted": false,
+      "legacy_version": null,
+      "legacy_probe": "tls error: TLSV1_ALERT_PROTOCOL_VERSION",
+      "static_rsa_probe": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+      "headers": {
+        "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
+        "content-security-policy": "default-src 'none'; base-uri 'self'; child-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/; connect-src 'self' uploads.github.com www.githubstatus.com collector.github.com raw.githubusercontent.com api.github.com github-cloud.s3.amazonaws.com github-production-repository-file-5c1aeb.s3.amazonaws.com github-production-upload-manifest-file-7fdce7.s3.amazonaws.com github-production-user-asset-6210df.s3.amazonaws.com *.rel.tunnels.api.visualstudio.com wss://*.rel.tunnels.api.visualstudio.com github.githubassets.com objects-origin.githubusercontent.com copilot-proxy.githubusercontent.com proxy.individual.githubcopilot.com proxy.business.githubcopilot.com proxy.enterprise.githubcopilot.com *.actions.githubusercontent.com wss://*.actions.githubusercontent.com productionresultssa0.blob.core.windows.net productionresultssa1.blob.core.windows.net productionresultssa2.blob.core.windows.net productionresultssa3.blob.core.windows.net productionresultssa4.blob.core.windows.net productionresultssa5.blob.core.windows.net productionresultssa6.blob.core.windows.net productionresultssa7.blob.core.windows.net productionresultssa8.blob.core.windows.net productionresultssa9.blob.core.windows.net productionresultssa10.blob.core.windows.net productionresultssa11.blob.core.windows.net productionresultssa12.blob.core.windows.net productionresultssa13.blob.core.windows.net productionresultssa14.blob.core.windows.net productionresultssa15.blob.core.windows.net productionresultssa16.blob.core.windows.net productionresultssa17.blob.core.windows.net productionresultssa18.blob.core.windows.net productionresultssa19.blob.core.windows.net productionresultssa30.blob.core.windows.net productionresultssa31.blob.core.windows.net productionresultssa32.blob.core.windows.net github-production-repository-image-32fea6.s3.amazonaws.com github-production-release-asset-2e65be.s3.amazonaws.com insights.github.com wss://alive.github.com wss://alive-staging.github.com api.githubcopilot.com api.individual.githubcopilot.com api.business.githubcopilot.com api.enterprise.githubcopilot.com wss://*.wps.githubcopilot.com wss://production-copilot-host.webpubsub.azure.com wss://production-copilot-host-centralus.webpubsub.azure.com wss://production-copilot-host-centralus-02.webpubsub.azure.com wss://production-copilot-host-westus.webpubsub.azure.com wss://production-copilot-host-westus3.webpubsub.azure.com wss://production-copilot-host-eastasia.webpubsub.azure.com wss://production-copilot-host-austriaeast.webpubsub.azure.com api.github.com/cmc_internal/api/ edge.fullstory.com rs.fullstory.com browser.events.data.microsoft.com; font-src github.githubassets.com; form-action 'self' github.com gist.github.com copilot-workspace.githubnext.com objects-origin.githubusercontent.com; frame-ancestors 'none'; frame-src viewscreen.githubusercontent.com notebooks.githubusercontent.com www.youtube-nocookie.com; img-src 'self' data: blob: github.githubassets.com media.githubusercontent.com camo.githubusercontent.com identicons.github.com avatars.githubusercontent.com private-avatars.githubusercontent.com github-cloud.s3.amazonaws.com objects.githubusercontent.com release-assets.githubusercontent.com secured-user-images.githubusercontent.com user-images.githubusercontent.com private-user-images.githubusercontent.com opengraph.githubassets.com repository-images.githubusercontent.com marketplace-screenshots.githubusercontent.com copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ github-production-user-asset-6210df.s3.amazonaws.com customer-stories-feed.github.com spotlights-feed.github.com explore-feed.github.com *.googleusercontent.com objects-origin.githubusercontent.com *.githubusercontent.com images.ctfassets.net/8aevphvgewt8/; manifest-src 'self'; media-src github.com user-images.githubusercontent.com secured-user-images.githubusercontent.com private-user-images.githubusercontent.com github-production-user-asset-6210df.s3.amazonaws.com gist.github.com github.githubassets.com assets.ctfassets.net/8aevphvgewt8/ videos.ctfassets.net/8aevphvgewt8/; script-src github.githubassets.com 'sha256-FZs7kzKGMvSo9AD7GaX7zYlY/U3ci9pTTBHSZxgLQI0='; style-src 'unsafe-inline' github.githubassets.com; upgrade-insecure-requests; worker-src github.githubassets.com github.com/assets-cdn/worker/ github.com/assets/ gist.github.com/assets-cdn/worker/",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "deny",
+        "referrer-policy": "origin-when-cross-origin, strict-origin-when-cross-origin"
+      },
+      "header_error": null,
+      "header_error2": null,
+      "hsts_reads": 2,
+      "score": 100,
+      "grade": "A+",
+      "graded": true,
+      "findings": []
+    }
+  ]
+}

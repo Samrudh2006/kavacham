@@ -1,0 +1,438 @@
+
+[1mTesting all IP addresses (port 443): [m104.16.123.96 104.16.124.96
+-----------------------------------------------------
+[7m Start 2027-01-01 15:41:33 (UTC offset: +0530)        -->> 104.16.123.96:443 (www.cloudflare.com) <<--[m
+
+[1m Further IP addresses[m:   104.16.124.96 (2606:4700::6810:7c60)
+                         (2606:4700::6810:7b60) 
+[1m rDNS [m(104.16.123.96):   --
+[1m DNS HTTPS RR[m (expt.):   [0;32myes[m: [3m1 . alpn="h3,h2"
+                              ipv4hint=104.16.123.96,104.16.124.96
+                              ipv6hint=2606:4700::6810:7b60,2606:4700::6810:7c60[m
+[1m Service detected[m:       HTTP
+
+[1m[4m Testing protocols [m[4mvia sockets except NPN+ALPN [m
+
+[1m SSLv2      [m[1;32mnot offered (OK)[m
+[1m SSLv3      [m[1;32mnot offered (OK)[m
+[1m TLS 1      [mnot offered
+[1m TLS 1.1    [mnot offered
+[1m TLS 1.2    [m[1;32moffered (OK)[m
+[1m TLS 1.3    [m[1;32moffered (OK)[m: final
+[1m QUIC       [m[0;35mLocal problem: No OpenSSL QUIC support[m
+[1m NPN/SPDY   [mh2, http/1.1 (advertised)
+[1m ALPN/HTTP2 [m[0;32mh2[m, http/1.1 (offered)
+
+[1m[4m Testing server defaults (Server Hello) [m
+
+[1m TLS extensions               [m"server name/#0" "EC point formats/#11" "application layer protocol negotiation/#16" "signed certificate timestamps/#18" "extended master secret/#23" "compress_certificate/#27" "session ticket/#35" "supported versions/#43" "key share/#51" "next protocol/#13172" "renegotiation info/#65281"
+[1m Session Ticket RFC 5077 hint [m64800 seconds, session tickets keys seems to be rotated < daily
+[1m SSL Session ID support       [myes
+[1m Session Resumption           [mtickets: yes, ID: no
+[1m TLS 1.3 early data support   [m[0;32mno early data offered[m
+[1m TLS clock skew[m               Random values, no fingerprinting possible 
+[1m Certificate Compression      [m0002/Brotli
+[1m Client Authentication        [mnone
+
+  [1m[4mServer Certificate #1[m
+  [1m Signature Algorithm          [m[0;32mSHA256 with RSA[m
+  [1m Server key size              [mRSA 2048 bits (exponent is 65537)
+  [1m Server key usage             [mDigital Signature, Key Encipherment
+  [1m Server extended key usage    [mTLS Web Server Authentication
+  [1m Serial                       [m066AA5EDD8C43E2BC7FD0070A0EC83A657F1 (OK: length 18)
+  [1m Fingerprints                 [mSHA1 B9B05A5449ACFC0B0AEB4C5CA158D74C399CAB2D
+                                SHA256 AC960F1F5B4B85DFE9B40EA4D79137C98DC8D85EAE81EA5865E442EE74B9C732
+  [1m Common Name (CN)             [m[3mwww.cloudflare.com [m
+  [1m subjectAltName (SAN)         [m[3mblog.api.www.cloudflare.com www.cloudflare.com [m
+  [1m Trust (hostname)             [m[0;32mOk via SAN and CN[m (same w/o SNI)
+  [1m Chain of trust[m               [0;32mOk   [m[0;35m[m
+  [1m EV cert[m (experimental)       no 
+  [1m Certificate Validity (UTC)   [m[0;32m87 >= 30 days[m (2026-12-30 07:52 --> 2027-03-30 07:52)
+  [1m ETS/"eTLS"[m, visibility info  not present
+  [1m Certificate Revocation List  [mhttp://yr1.c.lencr.org/114.crl
+  [1m OCSP URI                     [m--
+  [1m OCSP stapling                [mnot offered
+  [1m OCSP must staple extension   [m--
+  [1m DNS CAA RR[m (experimental)    not checked: IP address scan, no domain to query
+  [1m Certificate Transparency     [m[0;32myes[m (certificate extension)
+  [1m Certificates provided[m        3
+  [1m Issuer                       [m[3mYR1[m ([3mLet's Encrypt[m from [3mUS[m)
+  [1m Intermediate cert validity   [m#1: [0;32mok > 40 days[m (2028-09-02 23:59). [3mYR1[m <-- [3mRoot YR[m
+                                #2: [0;32mok > 40 days[m (2032-09-02 23:59). [3mRoot YR[m <-- [3mISRG Root X1[m
+  [1m Intermediate Bad OCSP[m (exp.) [0;32mOk[m
+
+  [1m[4mServer Certificate #2[m
+  [1m Signature Algorithm          [m[0;32mECDSA with SHA384[m
+  [1m Server key size              [mEC [0;32m256[m bits (curve P-256)
+  [1m Server key usage             [mDigital Signature
+  [1m Server extended key usage    [mTLS Web Server Authentication
+  [1m Serial                       [m06984A3C66272369D69BC709238C94209055 (OK: length 18)
+  [1m Fingerprints                 [mSHA1 96EC6D5A37619A261BE7BF48C9B4502846D97B36
+                                SHA256 A6A7FDC3C225122E4070F33D22B9A7687415FD90736A5DA66BA3FC6D99902F3C
+  [1m Common Name (CN)             [m[3mwww.cloudflare.com [m
+  [1m subjectAltName (SAN)         [m[3mblog.api.www.cloudflare.com www.cloudflare.com [m
+  [1m Trust (hostname)             [m[0;32mOk via SAN and CN[m (same w/o SNI)
+  [1m Chain of trust[m               [0;32mOk   [m[0;35m[m
+  [1m EV cert[m (experimental)       no 
+  [1m Certificate Validity (UTC)   [m[0;32m87 >= 30 days[m (2026-12-30 08:01 --> 2027-03-30 08:01)
+  [1m ETS/"eTLS"[m, visibility info  not present
+  [1m Certificate Revocation List  [mhttp://ye1.c.lencr.org/86.crl
+  [1m OCSP URI                     [m--
+  [1m OCSP stapling                [mnot offered
+  [1m OCSP must staple extension   [m--
+  [1m DNS CAA RR[m (experimental)    not checked: IP address scan, no domain to query
+  [1m Certificate Transparency     [m[0;32myes[m (certificate extension)
+  [1m Certificates provided[m        4
+  [1m Issuer                       [m[3mYE1[m ([3mLet's Encrypt[m from [3mUS[m)
+  [1m Intermediate cert validity   [m#1: [0;32mok > 40 days[m (2028-09-02 23:59). [3mYE1[m <-- [3mRoot YE[m
+                                #2: [0;32mok > 40 days[m (2032-09-02 23:59). [3mRoot YE[m <-- [3mISRG Root X2[m
+                                #3: [0;32mok > 40 days[m (2032-09-02 23:59). [3mISRG Root X2[m <-- [3mISRG Root X1[m
+  [1m Intermediate Bad OCSP[m (exp.) [0;32mOk[m
+
+
+[1m[4m Testing HTTP header response @ "/" [m
+
+[1m HTTP Status Code           [m  200 OK
+[1m HTTP clock skew              [m+4 sec from localtime
+[1m HTTP Age[m (RFC 7234)          4
+[1m IPv4 address in header       [m[0;33mset-cookie: __cf_bm=aDQ1SMOJWNuEZMYCOt6xc8x4YFKqNJprjJBVCSowscA-1798798317.3417988-1.0.1.1-gZxgbfg6YCFuaQjhZeb.96SvLEt7wGpptFZvYPe_4Q6YHBGSxmu.DQMdRe54s.JWr8KoNlSFF2IxfSRTHZ4fw2.nc3uBy4tSNYiArpRmQx8hIMwrKQSsfkTmDpY7fqHlLxVwXWzGC6yqu7HGjiVWFQ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=www.cloudflare.com; Expires=Fri, 01 Jan 2027 10:41:57 GMT[m
+                              (check if it's your IP address or e.g. a cluster IP)
+[1m Strict Transport Security    [m[0;32m365 days[m=31536000 s[0;32m, includeSubDomains[m
+[1m Public Key Pinning           [m--
+[1m Server banner                [mcloudflare
+[1m Application banner           [m--
+[1m Cookie(s)                    [m5 issued: [0;32m4/5[m secure, [0;32m3/5[m HttpOnly
+                              NetScaler cookie [3m_ga[m (couldn't be decoded)
+                              NetScaler cookie [3m__cf_bm[m (couldn't be decoded)
+[1m Security headers             [m[0;32mX-Frame-Options[m: SAMEORIGIN
+                              [0;32mX-Content-Type-Options[m: nosniff
+                              [0;32mContent-Security-Policy[m: default-src 'self';
+                                script-src 'self' 'unsafe-inline' 'unsafe-eval'
+                                https://static.cloudflareinsights.com
+                                https://static-staging.cloudflareinsights.com
+                                https://challenges.cloudflare.com
+                                https://*.onetrust.com
+                                https://cdn.cookielaw.org
+                                https://ot.www.cloudflare.com
+                                https://www.googletagmanager.com
+                                https://tagmanager.google.com
+                                https://www.googleadservices.com
+                                https://googleads.g.doubleclick.net
+                                https://adservice.google.com
+                                https://cdn.bizible.com https://js.adsrvr.org
+                                https://*.marketo.net
+                                https://platform.twitter.com
+                                https://static.ads-twitter.com
+                                https://scripts.demandbase.com
+                                https://tag.demandbase.com https://*.6sc.co
+                                https://*.qualified.com https://snap.licdn.com
+                                https://bat.bing.com; style-src 'self'
+                                'unsafe-inline'; img-src 'self' data: https:;
+                                font-src 'self' data:; connect-src 'self'
+                                https://*.googletagmanager.com
+                                https://*.google-analytics.com
+                                https://*.google.com https://*.doubleclick.net
+                                https://www.googleadservices.com
+                                https://translate.googleapis.com
+                                https://cdn.bizible.com https://js.adsrvr.org
+                                https://*.marketo.net https://ads-twitter.com
+                                https://analytics.twitter.com
+                                https://*.twimg.com https://api.demandbase.com
+                                https://scripts.demandbase.com
+                                https://tag.demandbase.com
+                                https://tag-logger.demandbase.com
+                                https://api.company-target.com https://*.6sc.co
+                                https://epsilon.6sense.com
+                                https://*.qualified.com
+                                https://*.ads.linkedin.com
+                                https://www.linkedin.com https://bat.bing.com
+                                https: wss://*.qualified.com
+                                wss://*.registrar.cloudflare.com; frame-src
+                                https://*.adsrvr.org https://*.cloudflare.com
+                                https://*.videodelivery.net
+                                https://*.cloudflarestream.com
+                                https://www.googletagmanager.com
+                                https://*.qualified.com
+                                https://td.doubleclick.net
+                                https://bid.g.doubleclick.net
+                                https://9309168.fls.doubleclick.net
+                                https://9973066.fls.doubleclick.net
+                                https://s.company-target.com; object-src
+                                'none'; base-uri 'self'; form-action 'self';
+                                frame-ancestors 'none'; worker-src 'self'
+                                blob:; child-src 'self' blob:;
+                                upgrade-insecure-requests
+                              [0;32mPermissions-Policy[m: geolocation=(), camera=(),
+                                microphone=()
+                              Cross-Origin-Opener-Policy: unsafe-none
+                              Cross-Origin-Resource-Policy: cross-origin
+                              X-XSS-Protection: 1; mode=block
+                              X-Served-By: marketing-site
+                              Referrer-Policy: strict-origin-when-cross-origin
+                              Cache-Control: max-age=10
+                              Report-To:
+                                {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Sgafoe3kO8Eo6tjGGd%2BMbbNKg48t8XlB2q12zOif1Im9WWHYzNc8zdk2LUUhztT0hG7ezioP3qbspYoYL3brflMBYzJdvXY0nRC1gf6YiGZIkydzD6mXkbz1d8mSlfk1f3AzUA%3D%3D"}]}
+                              NEL:
+                                {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+[1m Reverse Proxy banner         [m--
+
+
+
+[1m[4m Running client simulations [m[1m[4m(HTTP) [m[1m[4mvia sockets [m
+
+ Browser/Client                      Protocol  Cipher Suite Name (OpenSSL)       Forward Secrecy
+--------------------------------------------------------------------------------------------------------
+ Android 7.0 (native)                TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Android 8.1 (native)                TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m253 bit ECDH (X25519)[m
+ Android 9.0 (native)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 10.0 (native)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 11/12 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 13/14 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 15/16 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ Chromium 137 (Win 11)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ Firefox 100 (Win 10)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Firefox 137 (Win 11)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ IE 8 Win 7                          No connection
+ IE 11 Win 7                         TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win 8.1                       TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win Phone 8.1                 TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win 10                        TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Edge 15 Win 10                      TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m253 bit ECDH (X25519)[m
+ Edge 101/Chrome 101 Win 10 21H2     TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Edge 133 Win 11 23H2                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ Safari 18.4 (macOS 15.4/iOS 18.4)   TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Safari 26.4 (macOS/iOS/iPadOS 26.4) TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32mX25519MLKEM768[m
+ Java 7u25                           No connection
+ Java 8u442 (OpenJDK)                TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ Java 11.0.2 (OpenJDK)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m256 bit ECDH (P-256)[m
+ Java 17.0.3/21.0.6 (OpenJDK)        TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ go 1.17.8                           TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ LibreSSL 3.3.6 (macOS)              TLSv1.3   TLS_CHACHA20_POLY1305_SHA256      [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 1.0.2e                      TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ OpenSSL 1.1.1d (Debian)             TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 3.0.15 (Debian)             TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 3.5.0 (git)                 TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32mX25519MLKEM768[m
+ OpenSSL 4.0.0 (git)                 TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32mX25519MLKEM768[m
+ Apple Mail (16.0)                   TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Thunderbird (91.9)                  TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+
+[7m Done 2027-01-01 15:42:14 (UTC offset: +0530) [  44s] -->> 104.16.123.96:443 (www.cloudflare.com) <<--[m
+
+-----------------------------------------------------
+[7m Start 2027-01-01 15:42:14 (UTC offset: +0530)        -->> 104.16.124.96:443 (www.cloudflare.com) <<--[m
+
+[1m Further IP addresses[m:   104.16.123.96 (2606:4700::6810:7c60)
+                         (2606:4700::6810:7b60) 
+[1m rDNS [m(104.16.124.96):   --
+[1m Service detected[m:       HTTP
+
+[1m[4m Testing protocols [m[4mvia sockets except NPN+ALPN [m
+
+[1m SSLv2      [m[1;32mnot offered (OK)[m
+[1m SSLv3      [m[1;32mnot offered (OK)[m
+[1m TLS 1      [mnot offered
+[1m TLS 1.1    [mnot offered
+[1m TLS 1.2    [m[1;32moffered (OK)[m
+[1m TLS 1.3    [m[1;32moffered (OK)[m: final
+[1m QUIC       [m[0;35mLocal problem: No OpenSSL QUIC support[m
+[1m NPN/SPDY   [mh2, http/1.1 (advertised)
+[1m ALPN/HTTP2 [m[0;32mh2[m, http/1.1 (offered)
+
+[1m[4m Testing server defaults (Server Hello) [m
+
+[1m TLS extensions               [m"server name/#0" "EC point formats/#11" "application layer protocol negotiation/#16" "signed certificate timestamps/#18" "extended master secret/#23" "compress_certificate/#27" "session ticket/#35" "supported versions/#43" "key share/#51" "next protocol/#13172" "renegotiation info/#65281"
+[1m Session Ticket RFC 5077 hint [m64800 seconds, session tickets keys seems to be rotated < daily
+[1m SSL Session ID support       [myes
+[1m Session Resumption           [mtickets: yes, ID: no
+[1m TLS 1.3 early data support   [m[0;32mno early data offered[m
+[1m TLS clock skew[m               Random values, no fingerprinting possible 
+[1m Certificate Compression      [m0002/Brotli
+[1m Client Authentication        [mnone
+
+  [1m[4mServer Certificate #1[m
+  [1m Signature Algorithm          [m[0;32mSHA256 with RSA[m
+  [1m Server key size              [mRSA 2048 bits (exponent is 65537)
+  [1m Server key usage             [mDigital Signature, Key Encipherment
+  [1m Server extended key usage    [mTLS Web Server Authentication
+  [1m Serial                       [m066AA5EDD8C43E2BC7FD0070A0EC83A657F1 (OK: length 18)
+  [1m Fingerprints                 [mSHA1 B9B05A5449ACFC0B0AEB4C5CA158D74C399CAB2D
+                                SHA256 AC960F1F5B4B85DFE9B40EA4D79137C98DC8D85EAE81EA5865E442EE74B9C732
+  [1m Common Name (CN)             [m[3mwww.cloudflare.com [m
+  [1m subjectAltName (SAN)         [m[3mblog.api.www.cloudflare.com www.cloudflare.com [m
+  [1m Trust (hostname)             [m[0;32mOk via SAN and CN[m (same w/o SNI)
+  [1m Chain of trust[m               [0;32mOk   [m[0;35m[m
+  [1m EV cert[m (experimental)       no 
+  [1m Certificate Validity (UTC)   [m[0;32m87 >= 30 days[m (2026-12-30 07:52 --> 2027-03-30 07:52)
+  [1m ETS/"eTLS"[m, visibility info  not present
+  [1m Certificate Revocation List  [mhttp://yr1.c.lencr.org/114.crl
+  [1m OCSP URI                     [m--
+  [1m OCSP stapling                [mnot offered
+  [1m OCSP must staple extension   [m--
+  [1m DNS CAA RR[m (experimental)    not checked: IP address scan, no domain to query
+  [1m Certificate Transparency     [m[0;32myes[m (certificate extension)
+  [1m Certificates provided[m        3
+  [1m Issuer                       [m[3mYR1[m ([3mLet's Encrypt[m from [3mUS[m)
+  [1m Intermediate cert validity   [m#1: [0;32mok > 40 days[m (2028-09-02 23:59). [3mYR1[m <-- [3mRoot YR[m
+                                #2: [0;32mok > 40 days[m (2032-09-02 23:59). [3mRoot YR[m <-- [3mISRG Root X1[m
+  [1m Intermediate Bad OCSP[m (exp.) [0;32mOk[m
+
+  [1m[4mServer Certificate #2[m
+  [1m Signature Algorithm          [m[0;32mECDSA with SHA384[m
+  [1m Server key size              [mEC [0;32m256[m bits (curve P-256)
+  [1m Server key usage             [mDigital Signature
+  [1m Server extended key usage    [mTLS Web Server Authentication
+  [1m Serial                       [m06984A3C66272369D69BC709238C94209055 (OK: length 18)
+  [1m Fingerprints                 [mSHA1 96EC6D5A37619A261BE7BF48C9B4502846D97B36
+                                SHA256 A6A7FDC3C225122E4070F33D22B9A7687415FD90736A5DA66BA3FC6D99902F3C
+  [1m Common Name (CN)             [m[3mwww.cloudflare.com [m
+  [1m subjectAltName (SAN)         [m[3mblog.api.www.cloudflare.com www.cloudflare.com [m
+  [1m Trust (hostname)             [m[0;32mOk via SAN and CN[m (same w/o SNI)
+  [1m Chain of trust[m               [0;32mOk   [m[0;35m[m
+  [1m EV cert[m (experimental)       no 
+  [1m Certificate Validity (UTC)   [m[0;32m87 >= 30 days[m (2026-12-30 08:01 --> 2027-03-30 08:01)
+  [1m ETS/"eTLS"[m, visibility info  not present
+  [1m Certificate Revocation List  [mhttp://ye1.c.lencr.org/86.crl
+  [1m OCSP URI                     [m--
+  [1m OCSP stapling                [mnot offered
+  [1m OCSP must staple extension   [m--
+  [1m DNS CAA RR[m (experimental)    not checked: IP address scan, no domain to query
+  [1m Certificate Transparency     [m[0;32myes[m (certificate extension)
+  [1m Certificates provided[m        4
+  [1m Issuer                       [m[3mYE1[m ([3mLet's Encrypt[m from [3mUS[m)
+  [1m Intermediate cert validity   [m#1: [0;32mok > 40 days[m (2028-09-02 23:59). [3mYE1[m <-- [3mRoot YE[m
+                                #2: [0;32mok > 40 days[m (2032-09-02 23:59). [3mRoot YE[m <-- [3mISRG Root X2[m
+                                #3: [0;32mok > 40 days[m (2032-09-02 23:59). [3mISRG Root X2[m <-- [3mISRG Root X1[m
+  [1m Intermediate Bad OCSP[m (exp.) [0;32mOk[m
+
+
+[1m[4m Testing HTTP header response @ "/" [m
+
+[1m HTTP Status Code           [m  200 OK
+[1m HTTP clock skew              [m+6 sec from localtime
+[1m HTTP Age[m (RFC 7234)          6
+[1m IPv4 address in header       [m[0;33mset-cookie: __cf_bm=tamMPT1CvO5AKQzw.0YP2g7DRdcCdHhkBkx2vy_B3Ak-1798798360.4347699-1.0.1.1-jlVAf1xCdUrNYz5M8xX9DlMRfTWpN67wVHTrOdszZoonkjSmoE1FtR.BAzzFW0Kyk1dzlEYMwzb4Qn0QKdYrKVFFk1WCV1jN9NDiVY7m6xiTnvOvCgq17i5LPknf6HpAkP4Ntet35.wwPiSDnjYRsg; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=www.cloudflare.com; Expires=Fri, 01 Jan 2027 10:42:40 GMT[m
+                              (check if it's your IP address or e.g. a cluster IP)
+[1m Strict Transport Security    [m[0;32m365 days[m=31536000 s[0;32m, includeSubDomains[m
+[1m Public Key Pinning           [m--
+[1m Server banner                [mcloudflare
+[1m Application banner           [m--
+[1m Cookie(s)                    [m5 issued: [0;32m4/5[m secure, [0;32m3/5[m HttpOnly
+                              NetScaler cookie [3m_ga[m (couldn't be decoded)
+                              NetScaler cookie [3m__cf_bm[m (couldn't be decoded)
+[1m Security headers             [m[0;32mX-Frame-Options[m: SAMEORIGIN
+                              [0;32mX-Content-Type-Options[m: nosniff
+                              [0;32mContent-Security-Policy[m: default-src 'self';
+                                script-src 'self' 'unsafe-inline' 'unsafe-eval'
+                                https://static.cloudflareinsights.com
+                                https://static-staging.cloudflareinsights.com
+                                https://challenges.cloudflare.com
+                                https://*.onetrust.com
+                                https://cdn.cookielaw.org
+                                https://ot.www.cloudflare.com
+                                https://www.googletagmanager.com
+                                https://tagmanager.google.com
+                                https://www.googleadservices.com
+                                https://googleads.g.doubleclick.net
+                                https://adservice.google.com
+                                https://cdn.bizible.com https://js.adsrvr.org
+                                https://*.marketo.net
+                                https://platform.twitter.com
+                                https://static.ads-twitter.com
+                                https://scripts.demandbase.com
+                                https://tag.demandbase.com https://*.6sc.co
+                                https://*.qualified.com https://snap.licdn.com
+                                https://bat.bing.com; style-src 'self'
+                                'unsafe-inline'; img-src 'self' data: https:;
+                                font-src 'self' data:; connect-src 'self'
+                                https://*.googletagmanager.com
+                                https://*.google-analytics.com
+                                https://*.google.com https://*.doubleclick.net
+                                https://www.googleadservices.com
+                                https://translate.googleapis.com
+                                https://cdn.bizible.com https://js.adsrvr.org
+                                https://*.marketo.net https://ads-twitter.com
+                                https://analytics.twitter.com
+                                https://*.twimg.com https://api.demandbase.com
+                                https://scripts.demandbase.com
+                                https://tag.demandbase.com
+                                https://tag-logger.demandbase.com
+                                https://api.company-target.com https://*.6sc.co
+                                https://epsilon.6sense.com
+                                https://*.qualified.com
+                                https://*.ads.linkedin.com
+                                https://www.linkedin.com https://bat.bing.com
+                                https: wss://*.qualified.com
+                                wss://*.registrar.cloudflare.com; frame-src
+                                https://*.adsrvr.org https://*.cloudflare.com
+                                https://*.videodelivery.net
+                                https://*.cloudflarestream.com
+                                https://www.googletagmanager.com
+                                https://*.qualified.com
+                                https://td.doubleclick.net
+                                https://bid.g.doubleclick.net
+                                https://9309168.fls.doubleclick.net
+                                https://9973066.fls.doubleclick.net
+                                https://s.company-target.com; object-src
+                                'none'; base-uri 'self'; form-action 'self';
+                                frame-ancestors 'none'; worker-src 'self'
+                                blob:; child-src 'self' blob:;
+                                upgrade-insecure-requests
+                              [0;32mPermissions-Policy[m: geolocation=(), camera=(),
+                                microphone=()
+                              Cross-Origin-Opener-Policy: unsafe-none
+                              Cross-Origin-Resource-Policy: cross-origin
+                              X-XSS-Protection: 1; mode=block
+                              X-Served-By: marketing-site
+                              Referrer-Policy: strict-origin-when-cross-origin
+                              Cache-Control: max-age=10
+                              Report-To:
+                                {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=sJre6MKRQ%2BjhFbFdGFROokq0HNJ1ocjGhs730sskrs1%2F4pVaFr92Xhw%2FsWJTmVsiwBxPszoHcoAEzwTs7sn81wUKvzg6w6y6DG6oDoE3PVS1YvxOBTUXiiCmadoVHvhGsFOBWg%3D%3D"}]}
+                              NEL:
+                                {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+[1m Reverse Proxy banner         [m--
+
+
+
+[1m[4m Running client simulations [m[1m[4m(HTTP) [m[1m[4mvia sockets [m
+
+ Browser/Client                      Protocol  Cipher Suite Name (OpenSSL)       Forward Secrecy
+--------------------------------------------------------------------------------------------------------
+ Android 7.0 (native)                TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Android 8.1 (native)                TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m253 bit ECDH (X25519)[m
+ Android 9.0 (native)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 10.0 (native)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 11/12 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 13/14 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 15/16 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ Chromium 137 (Win 11)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ Firefox 100 (Win 10)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Firefox 137 (Win 11)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ IE 8 Win 7                          No connection
+ IE 11 Win 7                         TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win 8.1                       TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win Phone 8.1                 TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win 10                        TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Edge 15 Win 10                      TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m253 bit ECDH (X25519)[m
+ Edge 101/Chrome 101 Win 10 21H2     TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Edge 133 Win 11 23H2                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32mX25519MLKEM768[m
+ Safari 18.4 (macOS 15.4/iOS 18.4)   TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Safari 26.4 (macOS/iOS/iPadOS 26.4) TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32mX25519MLKEM768[m
+ Java 7u25                           No connection
+ Java 8u442 (OpenJDK)                TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ Java 11.0.2 (OpenJDK)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m256 bit ECDH (P-256)[m
+ Java 17.0.3/21.0.6 (OpenJDK)        TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ go 1.17.8                           TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ LibreSSL 3.3.6 (macOS)              TLSv1.3   TLS_CHACHA20_POLY1305_SHA256      [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 1.0.2e                      TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ OpenSSL 1.1.1d (Debian)             TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 3.0.15 (Debian)             TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 3.5.0 (git)                 TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32mX25519MLKEM768[m
+ OpenSSL 4.0.0 (git)                 TLSv1.3   TLS_AES_256_GCM_SHA384            [0;32mX25519MLKEM768[m
+ Apple Mail (16.0)                   TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Thunderbird (91.9)                  TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+
+[7m Done 2027-01-01 15:43:00 (UTC offset: +0530) [  90s] -->> 104.16.124.96:443 (www.cloudflare.com) <<--[m
+
+-----------------------------------------------------
+[1mDone testing now all IP addresses (on port 443): [m104.16.123.96 104.16.124.96
+

@@ -1,0 +1,120 @@
+{
+  "tool": "kavacham 1.0.0",
+  "results": [
+    {
+      "host": "wrong.host.badssl.com",
+      "port": 443,
+      "checked_at": "2027-01-01T10:21:47Z",
+      "primary_attempts": [
+        "refused",
+        "refused",
+        "refused",
+        "refused"
+      ],
+      "chain_valid": false,
+      "verify_error": "certificate verify failed: Hostname mismatch, certificate is not valid for 'wrong.host.badssl.com'.",
+      "verify_class": "hostname",
+      "reachable": true,
+      "error": null,
+      "version": "TLSv1.2",
+      "cipher": "ECDHE-RSA-AES128-GCM-SHA256",
+      "bits": 128,
+      "cert": {
+        "subject": "*.badssl.com",
+        "issuer": "Let's Encrypt",
+        "not_before": 1796155373,
+        "not_after": 1803931372,
+        "days_left": 59,
+        "sans": [],
+        "san_count": 0,
+        "key_type": "RSA",
+        "key_bits": 2048,
+        "sig_alg": "sha256WithRSAEncryption",
+        "not_before_iso": "2026-12-01T20:02:53Z",
+        "not_after_iso": "2027-03-01T20:02:52Z"
+      },
+      "key": {
+        "key_type": "RSA",
+        "key_bits": 2048,
+        "sig_alg": "sha256WithRSAEncryption"
+      },
+      "chain_links": 0,
+      "chain_visible": false,
+      "chain_note": "this interpreter has no get_unverified_chain",
+      "weak_suites_offered": 18,
+      "weak_cipher_tested": true,
+      "weak_probe": {
+        "offered": 18,
+        "suites": [
+          "AECDH-NULL-SHA",
+          "DHE-PSK-NULL-SHA",
+          "DHE-PSK-NULL-SHA256",
+          "DHE-PSK-NULL-SHA384",
+          "ECDHE-ECDSA-NULL-SHA",
+          "ECDHE-PSK-NULL-SHA",
+          "ECDHE-PSK-NULL-SHA256",
+          "ECDHE-PSK-NULL-SHA384",
+          "ECDHE-RSA-NULL-SHA",
+          "NULL-MD5",
+          "NULL-SHA",
+          "NULL-SHA256"
+        ],
+        "absent": [
+          "RC4",
+          "3DES",
+          "DES-CBC",
+          "EXPORT"
+        ]
+      },
+      "weak_cipher_accepted": false,
+      "weak_cipher": null,
+      "weak_cipher_probe": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+      "legacy_attempts": [
+        "no_answer",
+        "accepted",
+        "accepted"
+      ],
+      "tls10_11_state": "accepted",
+      "tls10_11_accepted": true,
+      "legacy_version": "",
+      "legacy_probe": "connection error: timed out",
+      "static_rsa_probe": "AES128-SHA",
+      "headers": {
+        "strict-transport-security": "",
+        "content-security-policy": "",
+        "x-content-type-options": "",
+        "x-frame-options": "",
+        "referrer-policy": ""
+      },
+      "header_error": null,
+      "header_error2": null,
+      "hsts_reads": 2,
+      "score": 10,
+      "grade": "F",
+      "graded": true,
+      "findings": [
+        {
+          "check": "TLS_BELOW_12",
+          "title": "TLS 1.0 or 1.1 accepted",
+          "points": 30,
+          "why": "Both are deprecated and both still allow old attack paths.",
+          "detail": "accepted "
+        },
+        {
+          "check": "CHAIN_INVALID",
+          "title": "Chain does not validate against the trust store",
+          "points": 50,
+          "why": "A client with a normal trust store cannot verify the server.",
+          "detail": "the default trust store rejected the chain: Hostname mismatch, certificate is not valid for 'wrong.host.badssl.com'."
+        },
+        {
+          "check": "NO_HSTS",
+          "title": "No Strict-Transport-Security header",
+          "points": 10,
+          "why": "The first request can be downgraded to plain HTTP.",
+          "detail": "header absent"
+        }
+      ]
+    }
+  ]
+}
