@@ -110,16 +110,17 @@ def files_map(root: str = ROOT) -> dict:
     cannot drift from what "served" means here, and it is written from the working tree the stamp
     commit carries.
 
-    `docs/` is the Pages root, so the key drops it: the map is keyed by the path a reader requests,
-    not by the path git tracks. Keeping the repository path would make every key wrong by one
-    directory and the whole map uncheckable.
+    The key is the repository path, which is the path a reader requests: this repository's Pages
+    root is the repository root, and `docs/` is served as a subdirectory of it - the page draws
+    `docs/*.png` at `/docs/*.png`. Stripping `docs/` was wrong and the served-files check caught it
+    the same day: six images answered 404 at the path the record named while the record called them
+    served.
     """
     found = {}
     for path in served.served_files(root):
         full = os.path.join(root, path)
         with open(full, "rb") as handle:
-            key = path[len("docs/"):] if path.startswith("docs/") else path
-            found[key] = hashlib.sha256(handle.read()).hexdigest()
+            found[path] = hashlib.sha256(handle.read()).hexdigest()
     return found
 
 def write(root: str = ROOT, stamp_path: str = STAMP) -> int:
