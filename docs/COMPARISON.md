@@ -66,6 +66,13 @@ cause is named below, not hidden in a blank cell.
 10:** whether the host accepts TLS 1.0 or 1.1. That is the fact a scoped run establishes first,
 and on it these two tools are interchangeable.
 
+**Two grades in the table need a sentence each, because they sound like the same fault and are
+not.** `tls-v1-0.badssl.com` grades **C**: it negotiates TLS 1.2 like any current host and *also*
+still accepts TLS 1.0, so it is insecure rather than refusing - `TLS_BELOW_12` (-30) plus
+`NO_HSTS` (-10) leaves 60. A host that would not negotiate TLS 1.2 at all is a different fault,
+and it is **F** (`REFUSES_TLS12`). `rc4.badssl.com` is `ungraded / no_handshake`: every probe
+kavacham makes is refused, so it reports the refusal and no grade rather than inventing one.
+
 **testssl.sh reached its certificate and HSTS sections on 2 of the 13 hosts inside the 95 s
 budget.** On the other 11 it was interrupted, and its own JSON says so (`"Scan interrupted"`):
 each run had completed the protocol section and was inside its session-resumption work, before
@@ -75,6 +82,12 @@ the certificate section, when the budget ran out. The log line it stops on is
 
 This is not a claim that testssl.sh cannot check a certificate. It is a measurement of what it
 delivers in a bounded run from this machine, which is the shape a reader actually uses it in.
+
+**The 95 second cap is this machine's, not testssl.sh's.** A reader on a fast connection will
+very likely reach the certificate section on more of these hosts, and if they do, **their rows
+supersede mine** and this table should be read with theirs in place. The commands are below; the
+only thing this document asks is that the run be bounded and the bound be stated, so the
+comparison stays a comparison.
 
 ## The baseline in full mode
 
