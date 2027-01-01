@@ -280,7 +280,7 @@ of the controls are the other direction, where a finding would be a false positi
 python3 controls.py
 ```
 
-14 of 14 controls pass and 11 of 11 checks are proven, in 1.5 s. Most controls are
+14 of 14 controls pass and 12 of 12 checks are proven, in 1.6 s. Most controls are
 local servers started by the script with the certificate, the protocol ceiling, the
 cipher list and the HSTS header chosen on purpose; two are real hosts.
 

@@ -41,6 +41,7 @@ VERSION = "1.0.0"
 
 RUBRIC = {
     "TLS_BELOW_12": {"points": 30, "title": "TLS 1.0 or 1.1 accepted", "why": "Both are deprecated and both still allow old attack paths."},
+    "REFUSES_TLS12": {"points": 100, "title": "Refuses TLS 1.2 and above", "why": "A host that will not negotiate a current protocol version can only be reached by a deprecated one. That is worse than accepting a legacy version alongside TLS 1.2, because there is no modern path in at all."},
     "WEAK_CIPHER": {"points": 25, "title": "A weak cipher suite was accepted", "why": "RC4, 3DES, DES, NULL or EXPORT ciphers are broken or trivially downgraded."},
     "NO_FORWARD_SECRECY": {"points": 15, "title": "No forward secrecy on the negotiated suite", "why": "A stolen private key decrypts recorded traffic if the suite is not ephemeral."},
     "CERT_EXPIRED": {"points": 40, "title": "Certificate is expired or not yet valid", "why": "Clients will refuse the connection."},
@@ -170,6 +171,43 @@ def legacy_state_of(legacy_ok, legacy_info, legacy_err):
     if not legacy_ok and error_kind(legacy_err) == "no_answer":
         return "no_answer"
     return "refused"
+
+
+def refuses_modern(primary_ok, verify_class, error, legacy_state, legacy_version, weak_ok, weak_version):
+    """Did the host positively refuse TLS 1.2 and above?
+
+    A refused handshake is a fact about the host, not an absence of evidence: the client offered
+    TLS 1.2 and above with a current cipher list and the host said no. If an older probe then
+    completed, the host has been observed to do something insecure - the only way in is a
+    deprecated protocol - and that is F, with the versions it would accept named.
+
+    Returns the detail string, or None when the condition does not hold. Pure, so the rule can be
+    tested without a network.
+    """
+    if primary_ok or verify_class:
+        return None
+    if error_kind(error) != "refused":
+        return None
+    accepted = []
+    if legacy_state == "accepted" and legacy_version in ("TLSv1", "TLSv1.1"):
+        accepted.append(legacy_version)
+    # the weak probe offers TLS 1.0 through 1.2, so a success at 1.2 would contradict the
+    # refusal; only a success below 1.2 is evidence of the same fact
+    if weak_ok and weak_version in ("TLSv1", "TLSv1.1") and weak_version not in accepted:
+        accepted.append(weak_version)
+    if not accepted:
+        return None
+    return ("refused TLS 1.2 and above; the handshake completed only at " + ", ".join(accepted))
+
+
+def chain_is_unverified(primary_ok, verify_class, error):
+    """Is the chain unverified *because no trusted handshake got an answer*?
+
+    Only then. A refusal is a verdict about the host - the rubric grades it F and names the
+    cause - and a verify error is the trust store saying no. Neither is an absence, so neither
+    may be reported as "could not check".
+    """
+    return (not primary_ok) and (not verify_class) and error_kind(error) == "no_answer"
 
 
 def apply_undetermined(result, findings):
@@ -669,7 +707,7 @@ def audit(host, port=443, timeout=8, addresses=None):
     # ... but a verify error is the opposite of an absence: the trust store was consulted and it
     # said no. That is a checked chain, and it is invalid. Only a primary that failed without a
     # verdict leaves the chain unknown.
-    chain_unverified = bool(ok and not primary_ok and not verify_class)
+    chain_unverified = bool(ok and chain_is_unverified(primary_ok, verify_class, error))
     if chain_unverified:
         result["chain_valid"] = None
         result["chain_note"] = (result.get("chain_note") or "") + \
@@ -745,6 +783,10 @@ def audit(host, port=443, timeout=8, addresses=None):
                     "host clean on it would be a guess, and the guess would be in the host's favour."),
             "detail": f"the legacy probe got no answer ({result['legacy_probe']})",
         })
+    refused_detail = refuses_modern(primary_ok, verify_class, error, legacy_state,
+                                    result.get("legacy_version"), weak_ok, (weak_info.get("version") or ""))
+    if refused_detail:
+        add("REFUSES_TLS12", refused_detail)
     if result["weak_cipher_accepted"]:
         add("WEAK_CIPHER", f"accepted {result['weak_cipher']}")
     cipher = (result["cipher"] or "").upper()
@@ -949,6 +991,8 @@ SELFTEST_CASES = [
     (["TLS_BELOW_12", "WEAK_CIPHER"], 45, "D"),
     (["CHAIN_INVALID", "CERT_EXPIRED"], 10, "F"),
     (["CHAIN_INVALID", "CERT_EXPIRED", "TLS_BELOW_12", "WEAK_CIPHER"], 0, "F"),
+    (["REFUSES_TLS12"], 0, "F"),
+    (["REFUSES_TLS12", "TLS_BELOW_12", "NO_HSTS"], 0, "F"),
 ]
 
 
@@ -1030,6 +1074,45 @@ def cmd_selftest(args):
     except ValueError:
         unmapped = "refused"
     check("an unmapped not-graded kind is refused rather than emitted", unmapped, "refused")
+
+    # the rubric change: refusing TLS 1.2 and above is F, with the versions it accepts named
+    check("refusal: a host that only answers at TLS 1.0 is F, and the finding says so",
+          refuses_modern(False, None, "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE", "accepted", "TLSv1", False, ""),
+          "refused TLS 1.2 and above; the handshake completed only at TLSv1")
+    check("refusal: a host that only answers at TLS 1.1 is F, and the finding says so",
+          refuses_modern(False, None, "tls error: alert protocol version", "accepted", "TLSv1.1", False, ""),
+          "refused TLS 1.2 and above; the handshake completed only at TLSv1.1")
+    check("refusal: a timeout is not a refusal",
+          refuses_modern(False, None, "connection error: timed out", "no_answer", None, False, ""), None)
+    check("refusal: a host that answers TLS 1.2 has not refused it",
+          refuses_modern(True, None, None, "accepted", "TLSv1", False, ""), None)
+    check("refusal: a verify verdict is not a protocol refusal",
+          refuses_modern(False, "untrusted", "certificate verify failed: self-signed certificate",
+                         "accepted", "TLSv1", False, ""), None)
+    check("refusal: a weak-probe success at TLS 1.2 contradicts the refusal",
+          refuses_modern(False, None, "tls error: alert", "refused", None, True, "TLSv1.2"), None)
+    check("refusal: a weak-probe success at TLS 1.0 is the same fact as a legacy success",
+          refuses_modern(False, None, "tls error: alert", "refused", None, True, "TLSv1"),
+          "refused TLS 1.2 and above; the handshake completed only at TLSv1")
+
+    # a refused handshake can never produce an ungraded result: it is a verdict, not an absence
+    refusing = {"host": "synthetic-refuser", "graded": True, "score": 0, "grade": "F"}
+    refused_findings = [{"check": "REFUSES_TLS12", "points": RUBRIC["REFUSES_TLS12"]["points"]},
+                        {"check": "TLS_BELOW_12", "points": RUBRIC["TLS_BELOW_12"]["points"]}]
+    undetermined = apply_undetermined(refusing, refused_findings)
+    check("a refused handshake is graded F, never ungraded",
+          (undetermined, refusing.get("graded"), refusing.get("grade"), refusing.get("not_graded_kind")),
+          (False, True, "F", None))
+
+    # and only no_answer can leave the chain unverified
+    check("chain: a refused primary is a verdict, not an unverified chain",
+          chain_is_unverified(False, None, "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE"), False)
+    check("chain: a primary that got no answer leaves the chain unverified",
+          chain_is_unverified(False, None, "connection error: timed out"), True)
+    check("chain: a verify verdict is a checked chain",
+          chain_is_unverified(False, "untrusted", "certificate verify failed: self-signed certificate"), False)
+    check("chain: a successful primary is a verified chain",
+          chain_is_unverified(True, None, None), False)
 
     check("grade bands are ordered highest first",
           [letter for _, letter in GRADE_BANDS], ["A+", "A", "B", "C", "D", "F"])
@@ -1119,7 +1202,7 @@ def cmd_selftest(args):
 
     # the count is printed on the page and in the README, so adding a check has
     # to be a deliberate act in three places, not a silent drift
-    check("rubric size matches the published count", len(RUBRIC), 11)
+    check("rubric size matches the published count", len(RUBRIC), 12)
 
     # a target is whatever was pasted into the shell
     check("target: a pasted URL", normalize_target("https://example.org/path?x=1"), ("example.org", 443))

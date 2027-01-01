@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T02:33:31Z",
+  "generated": "2027-01-01T10:07:35Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -7,9 +7,9 @@
   "controls_passed": 14,
   "controls_total": 14,
   "controls_skipped": 1,
-  "checks_proven": 11,
-  "checks_total": 11,
-  "elapsed_s": 2.6,
+  "checks_proven": 12,
+  "checks_total": 12,
+  "elapsed_s": 1.6,
   "checks": {
     "TLS_BELOW_12": {
       "proven": true,
@@ -20,6 +20,16 @@
       "quiet_on": [
         "local: server pinned at TLS 1.2",
         "github.com: a host that grades A+"
+      ]
+    },
+    "REFUSES_TLS12": {
+      "proven": true,
+      "reason": "fires on 1 control(s), quiet on 1",
+      "fired_on": [
+        "local: server pinned below TLS 1.2"
+      ],
+      "quiet_on": [
+        "local: server pinned at TLS 1.2"
       ]
     },
     "WEAK_CIPHER": {
@@ -129,27 +139,30 @@
   "controls": [
     {
       "control": "local: server pinned below TLS 1.2",
-      "target": "127.0.0.1:36613",
+      "target": "127.0.0.1:39461",
       "expected_to_fire": [
-        "TLS_BELOW_12"
+        "TLS_BELOW_12",
+        "REFUSES_TLS12"
       ],
       "must_stay_quiet": [],
       "fired": [
         "NO_HSTS",
+        "REFUSES_TLS12",
         "TLS_BELOW_12"
       ],
-      "grade": "C",
-      "score": 60,
+      "grade": "F",
+      "score": 0,
       "pass": true,
       "missing": [],
       "false_positives": []
     },
     {
       "control": "local: server pinned at TLS 1.2",
-      "target": "127.0.0.1:40119",
+      "target": "127.0.0.1:40451",
       "expected_to_fire": [],
       "must_stay_quiet": [
-        "TLS_BELOW_12"
+        "TLS_BELOW_12",
+        "REFUSES_TLS12"
       ],
       "fired": [
         "CHAIN_INVALID",
@@ -163,7 +176,7 @@
     },
     {
       "control": "local: no HSTS header",
-      "target": "127.0.0.1:44575",
+      "target": "127.0.0.1:33763",
       "expected_to_fire": [
         "NO_HSTS"
       ],
@@ -180,7 +193,7 @@
     },
     {
       "control": "local: HSTS max-age=100",
-      "target": "127.0.0.1:37457",
+      "target": "127.0.0.1:45133",
       "expected_to_fire": [
         "SHORT_HSTS"
       ],
@@ -197,7 +210,7 @@
     },
     {
       "control": "local: HSTS header on one connection and not the next",
-      "target": "127.0.0.1:42251",
+      "target": "127.0.0.1:38351",
       "expected_to_fire": [
         "HSTS_INCONSISTENT"
       ],
@@ -214,7 +227,7 @@
     },
     {
       "control": "local: HSTS max-age one year",
-      "target": "127.0.0.1:42949",
+      "target": "127.0.0.1:42945",
       "expected_to_fire": [],
       "must_stay_quiet": [
         "NO_HSTS",
@@ -232,7 +245,7 @@
     },
     {
       "control": "local: RSA-1024 certificate",
-      "target": "127.0.0.1:44271",
+      "target": "127.0.0.1:46835",
       "expected_to_fire": [
         "WEAK_KEY"
       ],
@@ -250,7 +263,7 @@
     },
     {
       "control": "local: certificate expiring in five days",
-      "target": "127.0.0.1:37291",
+      "target": "127.0.0.1:45395",
       "expected_to_fire": [
         "CERT_EXPIRING"
       ],
@@ -268,7 +281,7 @@
     },
     {
       "control": "local: SHA-1 signed leaf",
-      "target": "127.0.0.1:39537",
+      "target": "127.0.0.1:33171",
       "expected_to_fire": [
         "SHA1_SIGNATURE"
       ],
@@ -286,7 +299,7 @@
     },
     {
       "control": "local: static-RSA suite only",
-      "target": "127.0.0.1:37389",
+      "target": "127.0.0.1:46315",
       "expected_to_fire": [
         "NO_FORWARD_SECRECY"
       ],
@@ -303,7 +316,7 @@
     },
     {
       "control": "local: a server that only speaks a NULL cipher",
-      "target": "127.0.0.1:40739",
+      "target": "127.0.0.1:36561",
       "expected_to_fire": [
         "WEAK_CIPHER"
       ],
@@ -320,7 +333,7 @@
     },
     {
       "control": "local: a 90-day self-signed certificate",
-      "target": "127.0.0.1:39897",
+      "target": "127.0.0.1:42407",
       "expected_to_fire": [
         "CHAIN_INVALID"
       ],
@@ -341,7 +354,7 @@
     },
     {
       "control": "local: certificate that expired in 2015",
-      "target": "127.0.0.1:44509",
+      "target": "127.0.0.1:39253",
       "expected_to_fire": [
         "CERT_EXPIRED"
       ],

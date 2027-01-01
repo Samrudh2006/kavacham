@@ -131,12 +131,14 @@ def legacy_cipher_reason():
 
 # label, how to make the target, checks that must fire, checks that must stay quiet
 CASES = [
+    # A server that will not go above TLS 1.1 refuses TLS 1.2 and above: that is F with the
+    # cause named, not a C. The same server is the control for both checks.
     ("local: server pinned below TLS 1.2",
      ("local", dict(minimum=TLSv1, maximum=TLSv1_1, seclevel=0)),
-     ["TLS_BELOW_12"], []),
+     ["TLS_BELOW_12", "REFUSES_TLS12"], []),
     ("local: server pinned at TLS 1.2",
      ("local", dict(minimum=TLSv1_2)),
-     [], ["TLS_BELOW_12"]),
+     [], ["TLS_BELOW_12", "REFUSES_TLS12"]),
     ("local: no HSTS header",
      ("local", dict(hsts="absent")),
      ["NO_HSTS"], []),

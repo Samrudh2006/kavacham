@@ -267,16 +267,16 @@
   },
   {
    "name": "Checks proven by a control",
-   "value": "11/11",
+   "value": "12/12",
    "file": "results/controls.json",
    "keys": [
     "checks_proven",
     "checks_total"
    ],
-   "computed": 11,
+   "computed": 12,
    "note": "a check with no control that fires is published unproven",
    "derivable": true,
-   "readback": 11,
+   "readback": 12,
    "readback_note": "first key; the second is checked to match it"
   },
   {

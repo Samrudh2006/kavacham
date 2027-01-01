@@ -1,0 +1,111 @@
+{
+ "example.com": {
+  "host": "example.com",
+  "kavacham": {
+   "chain_valid": true,
+   "days_left": 52,
+   "error": null,
+   "findings": [
+    null,
+    null
+   ],
+   "grade": "C",
+   "reachable": true,
+   "score": 60,
+   "tls10_11_accepted": true,
+   "version": "TLSv1.3",
+   "weak_cipher_accepted": false,
+   "weak_suites_offered": 18
+  },
+  "probed_at": "2027-01-01T08:51:52Z",
+  "testssl": {
+   "cert_expiration": {
+    "finding": null,
+    "severity": null
+   },
+   "cert_trust": "",
+   "chain_of_trust": "",
+   "entries": 0,
+   "exit": -1,
+   "grade": "",
+   "hsts_time": "",
+   "obsolete_cipherlist_offered": false,
+   "seconds": 100.0,
+   "timed_out": true,
+   "timeout_used_s": 100,
+   "tls1_0_offered": false,
+   "tls1_1_offered": false,
+   "tls1_2_offered": false
+  }
+ },
+ "github.com": {
+  "host": "github.com",
+  "kavacham": {
+   "chain_valid": true,
+   "days_left": 85,
+   "error": null,
+   "findings": [],
+   "grade": "A+",
+   "reachable": true,
+   "score": 100,
+   "tls10_11_accepted": false,
+   "version": "TLSv1.3",
+   "weak_cipher_accepted": false,
+   "weak_suites_offered": 18
+  },
+  "probed_at": "2027-01-01T08:39:05Z",
+  "testssl": {
+   "cert_expiration": {
+    "finding": "expires < 60 days (57)",
+    "severity": "MEDIUM"
+   },
+   "cert_trust": "Ok via SAN and CN (same w/o SNI)",
+   "chain_of_trust": "passed.",
+   "entries": 239,
+   "exit": 0,
+   "grade": "A+",
+   "hsts_time": "365 days (=31536000 seconds) > 15552000 seconds",
+   "obsolete_cipherlist_offered": true,
+   "seconds": 85.0,
+   "tls1_0_offered": false,
+   "tls1_1_offered": false,
+   "tls1_2_offered": true
+  }
+ },
+ "www.cloudflare.com": {
+  "host": "www.cloudflare.com",
+  "kavacham": {
+   "chain_valid": true,
+   "days_left": 87,
+   "error": null,
+   "findings": [],
+   "grade": "A+",
+   "reachable": true,
+   "score": 100,
+   "tls10_11_accepted": false,
+   "version": "TLSv1.3",
+   "weak_cipher_accepted": false,
+   "weak_suites_offered": 18
+  },
+  "probed_at": "2027-01-01T08:53:46Z",
+  "testssl": {
+   "cert_expiration": {
+    "finding": null,
+    "severity": null
+   },
+   "cert_trust": "",
+   "chain_of_trust": "",
+   "entries": 0,
+   "exit": -1,
+   "grade": "",
+   "hsts_time": "",
+   "obsolete_cipherlist_offered": false,
+   "seconds": 105.0,
+   "timed_out": true,
+   "timeout_used_s": 105,
+   "tls1_0_offered": false,
+   "tls1_1_offered": false,
+   "tls1_2_offered": false
+  }
+ }
+}

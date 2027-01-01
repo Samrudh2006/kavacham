@@ -1,0 +1,265 @@
+
+[1mTesting all IPv4 addresses (port 443): [m140.82.112.4
+-----------------------------------------------------
+[7m Start 2027-01-01 15:23:54 (UTC offset: +0530)        -->> 140.82.112.4:443 (github.com) <<--[m
+
+[1m rDNS [m(140.82.112.4):    lb-140-82-112-4-iad.github.com.
+[1m DNS HTTPS RR[m (expt.):   --
+[1m Service detected[m:       HTTP
+
+[1m[4m Testing protocols [m[4mvia sockets except NPN+ALPN [m
+
+[1m SSLv2      [m[1;32mnot offered (OK)[m
+[1m SSLv3      [m[1;32mnot offered (OK)[m
+[1m TLS 1      [mnot offered
+[1m TLS 1.1    [mnot offered
+[1m TLS 1.2    [m[1;32moffered (OK)[m
+[1m TLS 1.3    [m[1;32moffered (OK)[m: final
+[1m QUIC       [m[0;35mLocal problem: No OpenSSL QUIC support[m
+[1m NPN/SPDY   [mnot offered
+[1m ALPN/HTTP2 [m[0;32mh2[m, http/1.1 (offered)
+
+[1m[4m Testing server defaults (Server Hello) [m
+
+[1m TLS extensions               [m"server name/#0" "max fragment length/#1" "supported_groups/#10" "EC point formats/#11" "application layer protocol negotiation/#16" "encrypt-then-mac/#22" "extended master secret/#23" "supported versions/#43" "key share/#51" "renegotiation info/#65281"
+[1m Session Ticket RFC 5077 hint [mno -- no lifetime advertised
+[1m SSL Session ID support       [mno
+[1m Session Resumption           [mtickets no, ID: no
+[1m TLS 1.3 early data support   [m[0;32mno early data[m (no SSL session ID)
+[1m TLS clock skew[m               Random values, no fingerprinting possible 
+[1m Certificate Compression      [mnone
+[1m Client Authentication        [mnone
+
+  [1m[4mServer Certificate #1[m
+  [1m Signature Algorithm          [m[0;32mSHA256 with RSA[m
+  [1m Server key size              [mRSA [0;32m4096[m bits (exponent is 65537)
+  [1m Server key usage             [mDigital Signature, Key Encipherment
+  [1m Server extended key usage    [mTLS Web Server Authentication
+  [1m Serial                       [mB15802884DE098EB9C694FEA000AC7ED (OK: length 16)
+  [1m Fingerprints                 [mSHA1 EF31EA0D80AD84F4946931B96066111A1B789081
+                                SHA256 1DB24283A6A3B359C53B4CAAF39BBF49C8C56E60A96EEB4DA98F9DDFD687AB81
+  [1m Common Name (CN)             [m[3mgithub.com [m
+  [1m subjectAltName (SAN)         [m[3mgithub.com www.github.com [m
+  [1m Trust (hostname)             [m[0;32mOk via SAN and CN[m (same w/o SNI)
+  [1m Chain of trust[m               [0;32mOk   [m[0;35m[m
+  [1m EV cert[m (experimental)       no 
+  [1m Certificate Validity (UTC)   [m[0;33mexpires < 60 days (57)[m (2026-11-30 00:00 --> 2027-02-27 23:59)
+  [1m ETS/"eTLS"[m, visibility info  not present
+  [1m Certificate Revocation List  [m--
+  [1m OCSP URI                     [mhttp://ocsp.sectigo.com
+  [1m OCSP stapling                [m[1;33mnot offered[m
+  [1m OCSP must staple extension   [m--
+  [1m DNS CAA RR[m (experimental)    not checked: IP address scan, no domain to query
+  [1m Certificate Transparency     [m[0;32myes[m (certificate extension)
+  [1m Certificates provided[m        3
+  [1m Issuer                       [m[3mSectigo Public Server Authentication CA DV R36[m ([3mSectigo Limited[m from [3mGB[m)
+  [1m Intermediate cert validity   [m#1: [0;32mok > 40 days[m (2036-03-21 23:59). [3mSectigo Public Server Authentication CA DV R36[m <-- [3mSectigo Public Server Authentication Root R46[m
+                                #2: [0;32mok > 40 days[m (2038-01-18 23:59). [3mSectigo Public Server Authentication Root R46[m <-- [3mUSERTrust RSA Certification Authority[m
+  [1m Intermediate Bad OCSP[m (exp.) [0;32mOk[m
+
+  [1m[4mServer Certificate #2[m
+  [1m Signature Algorithm          [m[0;32mECDSA with SHA384[m
+  [1m Server key size              [mEC [0;32m256[m bits (curve P-256)
+  [1m Server key usage             [mDigital Signature
+  [1m Server extended key usage    [mTLS Web Server Authentication
+  [1m Serial                       [m0569B07CA1BB03348820B56CBCB3C23C687F (OK: length 18)
+  [1m Fingerprints                 [mSHA1 C3AE8276B64F17A74517C5C41AA7B98610F7D7AD
+                                SHA256 2D576EB2C5394BD7B3EAD4D101BEA4703BFE207799181640B951275270F0FB22
+  [1m Common Name (CN)             [m[3mgithub.com [m
+  [1m subjectAltName (SAN)         [m[3mgithub.com www.github.com [m
+  [1m Trust (hostname)             [m[0;32mOk via SAN and CN[m (same w/o SNI)
+  [1m Chain of trust[m               [0;32mOk   [m[0;35m[m
+  [1m EV cert[m (experimental)       no 
+  [1m Certificate Validity (UTC)   [m[0;32m85 >= 30 days[m (2026-12-27 23:42 --> 2027-03-27 23:42)
+  [1m ETS/"eTLS"[m, visibility info  not present
+  [1m Certificate Revocation List  [mhttp://ye2.c.lencr.org/128.crl
+  [1m OCSP URI                     [m--
+  [1m OCSP stapling                [mnot offered
+  [1m OCSP must staple extension   [m--
+  [1m DNS CAA RR[m (experimental)    not checked: IP address scan, no domain to query
+  [1m Certificate Transparency     [m[0;32myes[m (certificate extension)
+  [1m Certificates provided[m        4
+  [1m Issuer                       [m[3mYE2[m ([3mLet's Encrypt[m from [3mUS[m)
+  [1m Intermediate cert validity   [m#1: [0;32mok > 40 days[m (2028-09-02 23:59). [3mYE2[m <-- [3mRoot YE[m
+                                #2: [0;32mok > 40 days[m (2032-09-02 23:59). [3mRoot YE[m <-- [3mISRG Root X2[m
+                                #3: [0;32mok > 40 days[m (2032-09-02 23:59). [3mISRG Root X2[m <-- [3mISRG Root X1[m
+  [1m Intermediate Bad OCSP[m (exp.) [0;32mOk[m
+
+
+[1m[4m Testing HTTP header response @ "/" [m
+
+[1m HTTP Status Code           [m  200 OK
+[1m HTTP clock skew              [m-7 sec from localtime
+[1m Strict Transport Security    [m[0;32m365 days[m=31536000 s[0;32m, includeSubDomains[m[0;32m, preload[m
+[1m Public Key Pinning           [m--
+[1m Server banner                [mgithub.com
+[1m Application banner           [m--
+[1m Cookie(s)                    [m3 issued: [0;32m3/3[m secure, [0;32m2/3[m HttpOnly
+                              NetScaler cookie [3m_gh_sess[m (couldn't be decoded)
+                              NetScaler cookie [3m_octo[m (couldn't be decoded)
+[1m Security headers             [m[0;32mX-Frame-Options[m: deny
+                              [0;32mX-Content-Type-Options[m: nosniff
+                              [0;32mContent-Security-Policy[m: default-src 'none';
+                                base-uri 'self'; child-src
+                                github.githubassets.com
+                                github.com/assets-cdn/worker/
+                                github.com/assets/
+                                gist.github.com/assets-cdn/worker/; connect-src
+                                'self' uploads.github.com www.githubstatus.com
+                                collector.github.com raw.githubusercontent.com
+                                api.github.com github-cloud.s3.amazonaws.com
+                                github-production-repository-file-5c1aeb.s3.amazonaws.com 
+                                ithub-production-upload-manifest-file-7fdce7.s3.amazonaws.com 
+                                ithub-production-user-asset-6210df.s3.amazonaws.com 
+                                .rel.tunnels.api.visualstudio.com
+                                wss://*.rel.tunnels.api.visualstudio.com
+                                github.githubassets.com
+                                objects-origin.githubusercontent.com
+                                copilot-proxy.githubusercontent.com
+                                proxy.individual.githubcopilot.com
+                                proxy.business.githubcopilot.com
+                                proxy.enterprise.githubcopilot.com
+                                *.actions.githubusercontent.com
+                                wss://*.actions.githubusercontent.com
+                                productionresultssa0.blob.core.windows.net
+                                productionresultssa1.blob.core.windows.net
+                                productionresultssa2.blob.core.windows.net
+                                productionresultssa3.blob.core.windows.net
+                                productionresultssa4.blob.core.windows.net
+                                productionresultssa5.blob.core.windows.net
+                                productionresultssa6.blob.core.windows.net
+                                productionresultssa7.blob.core.windows.net
+                                productionresultssa8.blob.core.windows.net
+                                productionresultssa9.blob.core.windows.net
+                                productionresultssa10.blob.core.windows.net
+                                productionresultssa11.blob.core.windows.net
+                                productionresultssa12.blob.core.windows.net
+                                productionresultssa13.blob.core.windows.net
+                                productionresultssa14.blob.core.windows.net
+                                productionresultssa15.blob.core.windows.net
+                                productionresultssa16.blob.core.windows.net
+                                productionresultssa17.blob.core.windows.net
+                                productionresultssa18.blob.core.windows.net
+                                productionresultssa19.blob.core.windows.net
+                                productionresultssa30.blob.core.windows.net
+                                productionresultssa31.blob.core.windows.net
+                                productionresultssa32.blob.core.windows.net
+                                github-production-repository-image-32fea6.s3.amazonaws.com 
+                                ithub-production-release-asset-2e65be.s3.amazonaws.com 
+                                nsights.github.com wss://alive.github.com
+                                wss://alive-staging.github.com
+                                api.githubcopilot.com
+                                api.individual.githubcopilot.com
+                                api.business.githubcopilot.com
+                                api.enterprise.githubcopilot.com
+                                wss://*.wps.githubcopilot.com
+                                wss://production-copilot-host.webpubsub.azure.com 
+                                ss://production-copilot-host-centralus.webpubsub.azure.com 
+                                ss://production-copilot-host-centralus-02.webpubsub.azure.com 
+                                ss://production-copilot-host-westus.webpubsub.azure.com 
+                                ss://production-copilot-host-westus3.webpubsub.azure.com 
+                                ss://production-copilot-host-eastasia.webpubsub.azure.com 
+                                ss://production-copilot-host-austriaeast.webpubsub.azure.com 
+                                pi.github.com/cmc_internal/api/
+                                edge.fullstory.com rs.fullstory.com
+                                browser.events.data.microsoft.com; font-src
+                                github.githubassets.com; form-action 'self'
+                                github.com gist.github.com
+                                copilot-workspace.githubnext.com
+                                objects-origin.githubusercontent.com;
+                                frame-ancestors 'none'; frame-src
+                                viewscreen.githubusercontent.com
+                                notebooks.githubusercontent.com
+                                www.youtube-nocookie.com; img-src 'self' data:
+                                blob: github.githubassets.com
+                                media.githubusercontent.com
+                                camo.githubusercontent.com
+                                identicons.github.com
+                                avatars.githubusercontent.com
+                                private-avatars.githubusercontent.com
+                                github-cloud.s3.amazonaws.com
+                                objects.githubusercontent.com
+                                release-assets.githubusercontent.com
+                                secured-user-images.githubusercontent.com
+                                user-images.githubusercontent.com
+                                private-user-images.githubusercontent.com
+                                opengraph.githubassets.com
+                                repository-images.githubusercontent.com
+                                marketplace-screenshots.githubusercontent.com
+                                copilotprodattachments.blob.core.windows.net/github-production-copilot-attachments/ 
+                                ithub-production-user-asset-6210df.s3.amazonaws.com 
+                                ustomer-stories-feed.github.com
+                                spotlights-feed.github.com
+                                explore-feed.github.com *.googleusercontent.com
+                                objects-origin.githubusercontent.com
+                                *.githubusercontent.com
+                                images.ctfassets.net/8aevphvgewt8/;
+                                manifest-src 'self'; media-src github.com
+                                user-images.githubusercontent.com
+                                secured-user-images.githubusercontent.com
+                                private-user-images.githubusercontent.com
+                                github-production-user-asset-6210df.s3.amazonaws.com 
+                                ist.github.com github.githubassets.com
+                                assets.ctfassets.net/8aevphvgewt8/
+                                videos.ctfassets.net/8aevphvgewt8/; script-src
+                                github.githubassets.com
+                                'sha256-FZs7kzKGMvSo9AD7GaX7zYlY/U3ci9pTTBHSZxgLQI0='; 
+                                tyle-src 'unsafe-inline'
+                                github.githubassets.com;
+                                upgrade-insecure-requests; worker-src
+                                github.githubassets.com
+                                github.com/assets-cdn/worker/
+                                github.com/assets/
+                                gist.github.com/assets-cdn/worker/
+                              X-XSS-Protection: 0
+                              Referrer-Policy: origin-when-cross-origin,
+                                strict-origin-when-cross-origin
+                              Cache-Control: max-age=0, private,
+                                must-revalidate
+[1m Reverse Proxy banner         [m--
+
+
+
+[1m[4m Running client simulations [m[1m[4m(HTTP) [m[1m[4mvia sockets [m
+
+ Browser/Client                      Protocol  Cipher Suite Name (OpenSSL)       Forward Secrecy
+--------------------------------------------------------------------------------------------------------
+ Android 7.0 (native)                TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Android 8.1 (native)                TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m253 bit ECDH (X25519)[m
+ Android 9.0 (native)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 10.0 (native)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 11/12 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 13/14 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Android 15/16 (native)              TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Chromium 137 (Win 11)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Firefox 100 (Win 10)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Firefox 137 (Win 11)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ IE 8 Win 7                          No connection
+ IE 11 Win 7                         TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win 8.1                       TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win Phone 8.1                 TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ IE 11 Win 10                        TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Edge 15 Win 10                      TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m253 bit ECDH (X25519)[m
+ Edge 101/Chrome 101 Win 10 21H2     TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Edge 133 Win 11 23H2                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Safari 18.4 (macOS 15.4/iOS 18.4)   TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Safari 26.4 (macOS/iOS/iPadOS 26.4) TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Java 7u25                           No connection
+ Java 8u442 (OpenJDK)                TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Java 11.0.2 (OpenJDK)               TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m256 bit ECDH (P-256)[m
+ Java 17.0.3/21.0.6 (OpenJDK)        TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ go 1.17.8                           TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ LibreSSL 3.3.6 (macOS)              TLSv1.3   TLS_CHACHA20_POLY1305_SHA256      [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 1.0.2e                      TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ OpenSSL 1.1.1d (Debian)             TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 3.0.15 (Debian)             TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 3.5.0 (git)                 TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ OpenSSL 4.0.0 (git)                 TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+ Apple Mail (16.0)                   TLSv1.2   ECDHE-ECDSA-AES128-GCM-SHA256     [0;32m256 bit ECDH (P-256)[m
+ Thunderbird (91.9)                  TLSv1.3   TLS_AES_128_GCM_SHA256            [0;32m253 bit ECDH (X25519)[m
+
+[7m Done 2027-01-01 15:24:18 (UTC offset: +0530) [  26s] -->> 140.82.112.4:443 (github.com) <<--[m
+
+-----------------------------------------------------
+[1mDone testing now all IP addresses (on port 443): [m140.82.112.4
+
