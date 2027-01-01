@@ -124,6 +124,27 @@ def open_socket(host, port, timeout, addresses=None):
     raise first_error
 
 
+def error_kind(error):
+    """What a failed handshake actually means.
+
+    "the host refused" and "the host did not answer" are different facts, and only the first
+    justifies a grade. A probe that times out and is read as "not accepted" scores a host clean
+    on no evidence - tls-v1-0.badssl.com graded A one run in seven until this existed.
+    """
+    text = str(error or "").lower()
+    if not text:
+        return "unknown"
+    if "timed out" in text or "timeout" in text:
+        return "no_answer"
+    if "tls error" in text or "certificate verify failed" in text:
+        return "refused"
+    if "refused" in text or "reset" in text:
+        return "refused"
+    if "name or service not known" in text or "nodename" in text or "unreachable" in text:
+        return "unreachable"
+    return "unknown"
+
+
 def tls_connect(host, port, timeout, minimum=None, maximum=None, ciphers=None, seclevel=None, insecure=False,
                 addresses=None):
     """Return (ok, info, error). One connection, nothing kept open."""
@@ -588,8 +609,15 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["weak_cipher_accepted"] = weak_accepted
     result["weak_cipher"] = weak_cipher if weak_accepted else None
     result["weak_cipher_probe"] = weak_err if not weak_ok else weak_cipher
-    result["tls10_11_accepted"] = bool(legacy_ok) and legacy_version in ("TLSv1", "TLSv1.1")
-    result["legacy_version"] = legacy_version if result["tls10_11_accepted"] else None
+    if legacy_ok and legacy_version in ("TLSv1", "TLSv1.1"):
+        legacy_state = "accepted"
+    elif not legacy_ok and error_kind(legacy_err) == "no_answer":
+        legacy_state = "no_answer"
+    else:
+        legacy_state = "refused"
+    result["tls10_11_state"] = legacy_state
+    result["tls10_11_accepted"] = True if legacy_state == "accepted" else (False if legacy_state == "refused" else None)
+    result["legacy_version"] = legacy_version if legacy_state == "accepted" else None
     result["legacy_probe"] = legacy_err if not legacy_ok else legacy_version
     result["static_rsa_probe"] = static_err if not static_ok else static_info.get("cipher")
 
@@ -614,6 +642,17 @@ def audit(host, port=443, timeout=8, addresses=None):
 
     if result["tls10_11_accepted"]:
         add("TLS_BELOW_12", f"accepted {result['legacy_version']}")
+    elif result["tls10_11_accepted"] is None:
+        # Not a rubric check: it scores nothing. It exists so the report can say the tool does
+        # not know, and so the host is not graded clean on a probe that never answered.
+        findings.append({
+            "check": "TLS_BELOW_12_UNKNOWN",
+            "title": "Could not determine whether TLS 1.0/1.1 is accepted",
+            "points": 0,
+            "why": ("A probe that gets no answer is not evidence the protocol is refused. Grading the "
+                    "host clean on it would be a guess, and the guess would be in the host's favour."),
+            "detail": f"the legacy probe got no answer ({result['legacy_probe']})",
+        })
     if result["weak_cipher_accepted"]:
         add("WEAK_CIPHER", f"accepted {result['weak_cipher']}")
     cipher = (result["cipher"] or "").upper()
@@ -650,6 +689,14 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["grade"] = grade_for(score)
     result["graded"] = True
     result["findings"] = findings
+    if any(f["check"] == "TLS_BELOW_12_UNKNOWN" for f in findings):
+        # Not graded rather than graded well: the tool does not know whether this host speaks
+        # TLS 1.0/1.1, and "A" is the one answer that would tell a reader they are fine.
+        result["graded"] = False
+        result["grade"] = None
+        result["score"] = None
+        result["not_graded"] = ("the legacy-protocol probe got no answer, so TLS 1.0/1.1 acceptance "
+                                "could not be determined")
     return result
 
 
