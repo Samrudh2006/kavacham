@@ -88,6 +88,20 @@ def missing_image(root: str) -> None:
     commit(root, "case: an image the page asks for is not in the repository")
 
 
+def a_guard_no_workflow_runs_that_fails(root: str) -> None:
+    """Plant a guard on disk that no workflow names, and that fails when it runs.
+
+    check_unnamed_guards.py reads the workflows to find what they do not name, then runs
+    it. A guard that is unnamed and broken is the state the repository was in for four
+    guards before this check existed, and nothing noticed.
+    """
+    path = os.path.join(root, "scripts", "check_planted_by_the_case.py")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write('#!/usr/bin/env python3\n"""Planted by the harness."""\n\n'
+                     'import sys\n\nprint("planted: this guard fails")\nsys.exit(1)\n')
+    commit(root, "case: a guard no workflow names, and it fails")
+
+
 def stamp_names_a_commit_that_is_not_here(root: str) -> None:
     path = os.path.join(root, "build.json")
     with open(path, encoding="utf-8") as handle:
@@ -208,6 +222,8 @@ CASES = [
      a_crlf_in_a_tracked_file, "CRLF"),
     ("check_checkout_bytes.py", "the checkout converts line endings",
      a_checkout_that_converts, "does not carry"),
+    ("check_unnamed_guards.py", "a guard no workflow names, and it fails when it runs",
+     a_guard_no_workflow_runs_that_fails, "check_planted_by_the_case"),
 ]
 
 

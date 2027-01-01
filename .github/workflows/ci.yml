@@ -66,6 +66,11 @@ jobs:
         run: python3 scripts/check_checkout_bytes.py
       - name: Every guard here is proved able to fail, one planted fault at a time
         run: python3 scripts/check_guards_fail.py
+      - name: The guards this workflow does not name
+        # Thirteen of this repository's seventeen guards were named here, and the other
+        # four had never run in CI. This computes the unnamed set from the workflows
+        # themselves and runs it.
+        run: python3 scripts/check_unnamed_guards.py
 
   controls:
     # Network job: badssl.com serves hosts with a known defect, so this proves
