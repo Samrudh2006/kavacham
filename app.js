@@ -322,14 +322,19 @@
     }
   }
 
-  function renderRubric(m) {
-    var keys = Object.keys(m.rubric).sort(function (a, b) {
-      return m.rubric[b].points - m.rubric[a].points;
+  // The rubric is a property of the engine, not of a run. The check list, the costs and the
+  // titles come from results/rubric.json, which kavacham.py exports from the same dict it
+  // grades with (scripts/check_rubric_source.py fails if the two ever differ). Only the
+  // "fired on" column comes from the measurement, because only that is a fact about hosts.
+  function renderRubric(m, engine) {
+    var rubric = engine.rubric;
+    var keys = Object.keys(rubric).sort(function (a, b) {
+      return rubric[b].points - rubric[a].points;
     });
     var rows = keys.map(function (k) {
-      var hit = m.by_check[k] || 0;
-      return "<tr><td class='id'>" + esc(k) + "</td><td class='num'>-" + m.rubric[k].points + "</td><td>" +
-        esc(m.rubric[k].title) + "</td><td class='num'>" + (hit || "-") + "</td></tr>";
+      var hit = (m.by_check || {})[k] || 0;
+      return "<tr><td class='id'>" + esc(k) + "</td><td class='num'>-" + rubric[k].points + "</td><td>" +
+        esc(rubric[k].title) + "</td><td class='num'>" + (hit || "-") + "</td></tr>";
     }).join("");
     document.getElementById("rubric-table").innerHTML =
       "<tr><th>Check</th><th class='num'>Cost</th><th>What it means</th><th class='num'>Fired on</th></tr>" + rows;
@@ -418,11 +423,17 @@
       renderExpiryChart(m);
       renderFireChart(m);
       renderHosts(m);
-      renderRubric(m);
-      // counts in the prose come from the files, not from a sentence someone has
-      // to remember to edit when a check is added
+      // counts in the prose come from the engine's own export, not from a sentence someone has
+      // to remember to edit when a check is added, and not from the last measurement
       var count = document.getElementById("rubric-count");
-      if (count) count.textContent = Object.keys(m.rubric || {}).length + " checks";
+      getJSON("results/rubric.json").then(function (engine) {
+        renderRubric(m, engine);
+        if (count) count.textContent = Object.keys(engine.rubric || {}).length + " checks";
+      }).catch(function (err) {
+        if (count) count.textContent = "the rubric could not be loaded";
+        var table = document.getElementById("rubric-table");
+        if (table) table.innerHTML = "<tr><td>the engine's rubric could not be loaded: " + esc(err.message) + "</td></tr>";
+      });
       document.getElementById("mech-rubric").innerHTML = mechRubric(m);
       document.getElementById("mech-cert").innerHTML = mechCert(m);
       return Promise.all([

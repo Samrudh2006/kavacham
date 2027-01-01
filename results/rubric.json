@@ -1,0 +1,91 @@
+{
+  "bands": [
+    {
+      "floor": 95,
+      "letter": "A+"
+    },
+    {
+      "floor": 85,
+      "letter": "A"
+    },
+    {
+      "floor": 70,
+      "letter": "B"
+    },
+    {
+      "floor": 55,
+      "letter": "C"
+    },
+    {
+      "floor": 40,
+      "letter": "D"
+    },
+    {
+      "floor": 0,
+      "letter": "F"
+    }
+  ],
+  "checks": 12,
+  "rubric": {
+    "CERT_EXPIRED": {
+      "points": 40,
+      "title": "Certificate is expired or not yet valid",
+      "why": "Clients will refuse the connection."
+    },
+    "CERT_EXPIRING": {
+      "points": 10,
+      "title": "Certificate expires within 14 days",
+      "why": "Renewal is late enough to be a risk this week."
+    },
+    "CHAIN_INVALID": {
+      "points": 50,
+      "title": "Chain does not validate against the trust store",
+      "why": "A client with a normal trust store cannot verify the server."
+    },
+    "HSTS_INCONSISTENT": {
+      "points": 5,
+      "title": "Two reads of the HSTS header disagreed",
+      "why": "Some edge nodes send the header and others do not, so a client gets different protection depending on which node answers."
+    },
+    "NO_FORWARD_SECRECY": {
+      "points": 15,
+      "title": "No forward secrecy on the negotiated suite",
+      "why": "A stolen private key decrypts recorded traffic if the suite is not ephemeral."
+    },
+    "NO_HSTS": {
+      "points": 10,
+      "title": "No Strict-Transport-Security header",
+      "why": "The first request can be downgraded to plain HTTP."
+    },
+    "REFUSES_TLS12": {
+      "points": 100,
+      "title": "Refuses TLS 1.2 and above",
+      "why": "A host that will not negotiate a current protocol version can only be reached by a deprecated one. That is worse than accepting a legacy version alongside TLS 1.2, because there is no modern path in at all."
+    },
+    "SHA1_SIGNATURE": {
+      "points": 20,
+      "title": "Certificate is signed with SHA-1",
+      "why": "SHA-1 collision attacks are practical."
+    },
+    "SHORT_HSTS": {
+      "points": 5,
+      "title": "HSTS max-age is under six months",
+      "why": "A short window means the protection lapses."
+    },
+    "TLS_BELOW_12": {
+      "points": 30,
+      "title": "TLS 1.0 or 1.1 accepted",
+      "why": "Both are deprecated and both still allow old attack paths."
+    },
+    "WEAK_CIPHER": {
+      "points": 25,
+      "title": "A weak cipher suite was accepted",
+      "why": "RC4, 3DES, DES, NULL or EXPORT ciphers are broken or trivially downgraded."
+    },
+    "WEAK_KEY": {
+      "points": 20,
+      "title": "Certificate key is under 2048 bits or not EC",
+      "why": "Small RSA keys are within reach of current factoring effort."
+    }
+  }
+}

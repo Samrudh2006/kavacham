@@ -1253,6 +1253,7 @@ def main(argv=None) -> int:
     st.set_defaults(func=cmd_selftest)
 
     r = sub.add_parser("rubric", help="print the grading rubric")
+    r.add_argument("--json", action="store_true", help="print the rubric as JSON, for the page and its guards")
     r.set_defaults(func=cmd_rubric)
 
     args = ap.parse_args(argv)
@@ -1309,7 +1310,15 @@ def cmd_audit(args):
 
 
 def cmd_rubric(args):
-    print(json.dumps({k: {"points": v["points"], "title": v["title"], "why": v["why"]} for k, v in RUBRIC.items()}, indent=2))
+    rubric = {k: {"points": v["points"], "title": v["title"], "why": v["why"]} for k, v in RUBRIC.items()}
+    if getattr(args, "json", False):
+        # The page reads this, not a measurement run: the rubric is a property of the engine, so
+        # adding a check to RUBRIC must show on the page without waiting for a live measurement.
+        print(json.dumps({"rubric": rubric,
+                          "bands": [{"letter": letter, "floor": floor} for floor, letter in GRADE_BANDS],
+                          "checks": len(RUBRIC)}, indent=2, sort_keys=True))
+        return 0
+    print(json.dumps(rubric, indent=2))
     print("\nbands: " + ", ".join(f"{letter}>={floor}" for floor, letter in GRADE_BANDS))
     return 0
 
