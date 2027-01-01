@@ -182,7 +182,7 @@ including the two that keep it honest: a timeout is not a refusal, and a verify 
 protocol refusal.
 
 The rubric is twelve checks, each with a control that makes it fire and a control that must stay
-quiet: `python3 controls.py` reports 14 of 14 controls pass, 12 of 12 checks proven.
+quiet: `python3 controls.py` reports 14 of 15 controls passed (1 skipped), 12 of 12 checks proven.
 
 ## What this does not claim
 

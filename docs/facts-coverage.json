@@ -388,7 +388,7 @@
    "group": "recorded-live"
   },
   {
-   "line": "14 of 14 controls pass and 12 of 12 checks are proven, in 1.6 s. Most controls are",
+   "line": "14 of 15 controls passed and 12 of 12 checks are proven, in 1.6 s, with 1 control skipped. Most controls are",
    "figures": [
     "14",
     "14",

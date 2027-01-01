@@ -253,7 +253,7 @@
   },
   {
    "name": "Controls passed",
-   "value": "14/14",
+   "value": "14/15",
    "file": "results/controls.json",
    "keys": [
     "controls_passed",

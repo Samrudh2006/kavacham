@@ -86,10 +86,11 @@ def check_controls_line(controls):
     rewrites results/controls.json and leaves the sentence behind, which is how a
     document ends up quoting a run that is not the one it ships with.
     """
-    expected = (f"{controls['controls_passed']} of {controls['controls_total']} controls pass, "
-                f"{controls.get('controls_skipped', 0)} skipped for lack of a cipher this OpenSSL builds, "
-                f"{controls['checks_proven']} of {controls['checks_total']} checks proven, "
-                f"{controls['elapsed_s']} s. Generated {controls['generated']}.")
+    expected = (f"{controls['controls_passed']} of {controls['controls_total']} controls passed"
+                + (f", {controls['controls_skipped']} skipped (this OpenSSL builds no cipher it needs)"
+                   if controls.get('controls_skipped') else "")
+                + f", {controls['checks_proven']} of {controls['checks_total']} checks proven, "
+                  f"{controls['elapsed_s']} s. Generated {controls['generated']}.")
     try:
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
             readme = fh.read()

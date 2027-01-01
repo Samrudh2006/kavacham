@@ -453,8 +453,8 @@
       var ctl = document.getElementById("controls-count");
       if (ctl && loaded[3]) {
         var c = loaded[3];
-        ctl.textContent = c.controls_passed + " of " + c.controls_total + " controls pass" +
-          (c.controls_skipped ? " (" + c.controls_skipped + " skipped for lack of a cipher this OpenSSL builds)" : "") +
+        ctl.textContent = c.controls_passed + " of " + c.controls_total + " controls passed" +
+          (c.controls_skipped ? ", " + c.controls_skipped + " skipped (this OpenSSL builds no cipher it needs)" : "") +
           ", " + c.checks_proven + " of " + c.checks_total + " checks proven";
       }
     })

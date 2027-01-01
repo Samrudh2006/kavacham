@@ -203,8 +203,8 @@ def print_markdown(path):
         print(f"| `{check}` | {fires[0].replace('local: ', '')} | {'; '.join(q.replace('local: ', '') for q in quiet) or '—'} |")
     print()
     skipped = [r for r in rows if r.get("pass") is None]
-    print(f"{doc['controls_passed']} of {doc['controls_total']} controls pass"
-          + (f", {len(skipped)} skipped for lack of a cipher this OpenSSL builds" if skipped else "")
+    print(f"{doc['controls_passed']} of {doc['controls_total']} controls passed"
+          + (f", {len(skipped)} skipped (this OpenSSL builds no cipher it needs)" if skipped else "")
           + f", {doc['checks_proven']} of {doc['checks_total']} checks proven, {doc['elapsed_s']} s. "
           f"Generated {doc['generated']}.")
     return 0
@@ -300,7 +300,11 @@ def main():
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "tool": {"name": "kavacham", "version": kavacham.VERSION},
         "controls_passed": passed,
-        "controls_total": len(ran),
+        # Every control the suite has, including the ones that did not run. It used to be len(ran),
+        # so the page said "14 of 14 controls pass (1 skipped)" - a total that excluded the skip it
+        # was reporting, which a reader can only resolve by guessing whether 13 of 14 passed or 14
+        # of 15 did. Three facts, three numbers.
+        "controls_total": len(rows),
         "controls_skipped": len(skipped),
         "checks_proven": proven,
         "checks_total": len(checks),
@@ -323,7 +327,7 @@ def main():
         print(f"{state}{r['control']:<52} {detail}")
     for check, info in checks.items():
         print(("proven    " if info["proven"] else "UNPROVEN  ") + f"{check:<20} {info['reason']}")
-    print(f"{passed}/{len(ran)} controls pass"
+    print(f"{passed}/{len(rows)} controls passed"
           + (f", {len(skipped)} skipped" if skipped else "")
           + f", {proven}/{len(checks)} checks proven, {out['elapsed_s']} s")
     if skipped and args.require_legacy_ciphers:
