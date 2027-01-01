@@ -124,6 +124,50 @@ def open_socket(host, port, timeout, addresses=None):
     raise first_error
 
 
+NOT_GRADED_KINDS = ("no_handshake", "unreachable", "probe_no_answer")
+
+
+def set_not_graded(result, kind, reason):
+    """The one place a result is marked ungraded, and the only place the kind is set.
+
+    The kind is a closed set because "not graded" stands for several different facts - the host
+    never answered, the host could not be reached at all, one probe got no answer - and a reader
+    or a guard must be able to tell them apart without parsing the sentence.
+    """
+    if kind not in NOT_GRADED_KINDS:
+        raise ValueError("unknown not-graded kind %r; the set is %s" % (kind, ", ".join(NOT_GRADED_KINDS)))
+    result["graded"] = False
+    result["score"] = None
+    result["grade"] = None
+    result["not_graded"] = reason
+    result["not_graded_kind"] = kind
+    return result
+
+
+def legacy_state_of(legacy_ok, legacy_info, legacy_err):
+    """accepted / refused / no_answer, from the legacy handshake attempt."""
+    version = (legacy_info or {}).get("version") or ""
+    if legacy_ok and version in ("TLSv1", "TLSv1.1"):
+        return "accepted"
+    if not legacy_ok and error_kind(legacy_err) == "no_answer":
+        return "no_answer"
+    return "refused"
+
+
+def apply_undetermined(result, findings):
+    """A finding that says the tool could not tell means the host is not graded.
+
+    Kept as a function so a test can feed a synthetic no_answer finding through exactly the
+    decision the audit makes, rather than relying on the network to reproduce a flake.
+    """
+    if any(f.get("check") == "TLS_BELOW_12_UNKNOWN" for f in findings):
+        set_not_graded(result, "probe_no_answer",
+                       "the legacy-protocol probe got no answer, so TLS 1.0/1.1 acceptance "
+                       "could not be determined")
+        return True
+    return False
+
+
 def error_kind(error):
     """What a failed handshake actually means.
 
@@ -585,10 +629,9 @@ def audit(host, port=443, timeout=8, addresses=None):
         # handshake completed there is no configuration to grade, and printing F
         # 0/100 said "this host is bad at TLS" about a host that may not exist.
         # The honest result is that nothing was measured, with the reason.
-        result["graded"] = False
-        result["score"] = None
-        result["grade"] = None
-        result["not_graded"] = "no TLS handshake completed: " + (error or weak_err or legacy_err or "no reason given")
+        cause = error or weak_err or legacy_err or "no reason given"
+        kind = "unreachable" if error_kind(cause) == "unreachable" else "no_handshake"
+        set_not_graded(result, kind, "no TLS handshake completed: " + cause)
         result["findings"] = []
         return result
 
@@ -609,12 +652,7 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["weak_cipher_accepted"] = weak_accepted
     result["weak_cipher"] = weak_cipher if weak_accepted else None
     result["weak_cipher_probe"] = weak_err if not weak_ok else weak_cipher
-    if legacy_ok and legacy_version in ("TLSv1", "TLSv1.1"):
-        legacy_state = "accepted"
-    elif not legacy_ok and error_kind(legacy_err) == "no_answer":
-        legacy_state = "no_answer"
-    else:
-        legacy_state = "refused"
+    legacy_state = legacy_state_of(legacy_ok, legacy_info, legacy_err)
     result["tls10_11_state"] = legacy_state
     result["tls10_11_accepted"] = True if legacy_state == "accepted" else (False if legacy_state == "refused" else None)
     result["legacy_version"] = legacy_version if legacy_state == "accepted" else None
@@ -689,14 +727,9 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["grade"] = grade_for(score)
     result["graded"] = True
     result["findings"] = findings
-    if any(f["check"] == "TLS_BELOW_12_UNKNOWN" for f in findings):
-        # Not graded rather than graded well: the tool does not know whether this host speaks
-        # TLS 1.0/1.1, and "A" is the one answer that would tell a reader they are fine.
-        result["graded"] = False
-        result["grade"] = None
-        result["score"] = None
-        result["not_graded"] = ("the legacy-protocol probe got no answer, so TLS 1.0/1.1 acceptance "
-                                "could not be determined")
+    # Not graded rather than graded well: the tool does not know whether this host speaks TLS
+    # 1.0/1.1, and "A" is the one answer that would tell a reader they are fine.
+    apply_undetermined(result, findings)
     return result
 
 
@@ -908,6 +941,27 @@ def cmd_selftest(args):
         score = score_from(findings)
         grade = grade_for(score)
         check(f"grade {'+'.join(checks) or 'no findings'} -> {score} {grade}", (score, grade), (want_score, want_grade))
+
+    # the legacy probe's three states, and the decision that follows from the third
+    check("legacy: a timeout is no answer, not a refusal",
+          legacy_state_of(False, {}, "connection error: timed out"), "no_answer")
+    check("legacy: a TLS error is a refusal",
+          legacy_state_of(False, {}, "tls error: WRONG_VERSION_NUMBER"), "refused")
+    check("legacy: a completed legacy handshake is acceptance",
+          legacy_state_of(True, {"version": "TLSv1"}, None), "accepted")
+    synthetic = {"host": "synthetic", "graded": True, "score": 100, "grade": "A+"}
+    decided = apply_undetermined(synthetic, [{"check": "TLS_BELOW_12_UNKNOWN", "points": 0}])
+    check("a probe that got no answer leaves the host ungraded",
+          (decided, synthetic.get("graded"), synthetic.get("grade"), synthetic.get("not_graded_kind")),
+          (True, False, None, "probe_no_answer"))
+    check("a graded result is left alone when nothing is undetermined",
+          apply_undetermined({"graded": True}, [{"check": "TLS_BELOW_12", "points": 30}]), False)
+    try:
+        set_not_graded({}, "made_up_kind", "x")
+        unmapped = "no error"
+    except ValueError:
+        unmapped = "refused"
+    check("an unmapped not-graded kind is refused rather than emitted", unmapped, "refused")
 
     check("grade bands are ordered highest first",
           [letter for _, letter in GRADE_BANDS], ["A+", "A", "B", "C", "D", "F"])
