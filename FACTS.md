@@ -67,7 +67,7 @@ jq '.hosts' results/measurement.json
 
 ## Grade distribution
 
-A+ 13, A 6, B 2, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.
+A+ 13, A 6, B 2, C 3 over the 24 hosts that answered, as of 2027-01-01. Unreachable hosts are not graded, and these counts move when a host renews a certificate or changes its edge; `results/history.json` keeps every run.
 
 ```
 jq '.grades' results/measurement.json
@@ -83,7 +83,7 @@ jq '.silent' results/measurement.json                            # empty now: ev
 
 ## Findings
 
-17 findings across 13 hosts.
+17 findings across 13 hosts, as of 2027-01-01. A host that renews a certificate or changes its edge moves this number; the run-by-run record is in `results/history.json`.
 
 | check | fired on | cost each |
 | --- | --- | --- |

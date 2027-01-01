@@ -139,7 +139,7 @@ def a_text_colour_below_contrast(root: str) -> None:
 
 
 def a_figure_facts_contradicts(root: str) -> None:
-    edit(root, "FACTS.md", "17 findings across 13 hosts.", "19 findings across 13 hosts.")
+    edit(root, "FACTS.md", "17 findings across 13 hosts, as of 2027-01-01.", "19 findings across 13 hosts, as of 2027-01-01.")
     commit(root, "case: a figure in FACTS.md the run does not support")
 
 

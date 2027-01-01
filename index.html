@@ -148,7 +148,9 @@
       Twenty-four real public hosts, audited live, each one twice in the same run, <strong>as of
       <span id="run-stamp">the last recorded run</span></strong>. A reachability count is true on the day it was
       measured and no longer, which is why every host below carries its own status and every figure here is read from
-      the file that run wrote.
+      the file that run wrote. <strong>Every count below - findings, grades, how often a check fired - is as of that
+      run and will move</strong> when a host renews a certificate or changes its edge; those moves are hosts changing,
+      not the tool, and the run-by-run history behind them is kept in <code>results/history.json</code>.
       <code>uidai.gov.in</code> is the case worth reading: it is <em>not</em> that the server changed. It still refuses
       a modern client today - <code>openssl s_client -connect uidai.gov.in:443</code> ends in
       <code>sslv3 alert handshake failure</code> - because it offers no ephemeral suite and no TLS 1.3. What changed is
