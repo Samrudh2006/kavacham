@@ -30,16 +30,31 @@ EMAIL = "samrudhdwivedula12@gmail.com"
 # handle or his gmail, not his gmail only.
 NOREPLY = ("Samrudh2006@users.noreply.github.com", "samrudh2006@users.noreply.github.com")
 HIS_EMAILS = (EMAIL,) + NOREPLY
-# Names that are still him, valid only with EMAIL: the GitHub handle the web editor writes, and
-# his first name alone. The email check is unconditional, so any of these with another address
-# still fails.
-ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
+# The GitHub handle is still him, but only with a noreply address: that is the pair the web editor
+# writes and nobody's local clone produces by accident. With his gmail it is a clone that has
+# `user.name` set to the handle, which is what three kavacham deltas arrived as on 2027-01-01 -
+# and this guard passed every one of them, because it compared the email and accepted the handle
+# as a name. `push.sh` refused all three. A guard that answers "fine" while the helper refuses is
+# worse than no guard: the lane learns to distrust both. This now enforces what the helper does.
+HANDLE = "Samrudh2006"
 # The forge's own identity as committer, recorded on a pull-request merge made in the browser.
 WEB_FLOW = ("GitHub", "noreply@github.com")
 
 
 def _his_email(email: str) -> bool:
     return (email or "").strip().lower() in {e.lower() for e in HIS_EMAILS}
+
+
+def _noreply(email: str) -> bool:
+    return (email or "").strip().lower() in {e.lower() for e in NOREPLY}
+
+
+def _his_pair(name: str, email: str) -> bool:
+    """The name and the address together: the exact name with any of his addresses, or the handle
+    with a noreply address - the pair the web editor writes. Nothing else."""
+    if name == NAME:
+        return True
+    return name == HANDLE and _noreply(email)
 
 
 def shallow_clone(root: str = ROOT) -> bool:
@@ -68,15 +83,19 @@ def problems(rows: list) -> list:
         if not _his_email(author_email):
             bad.append("%s: author email is %r, and every commit must be %s or his GitHub "
                        "web-editor address %s" % (short, author_email, EMAIL, NOREPLY[0]))
-        elif author not in (NAME,) + ALSO_HIS_NAMES:
-            bad.append("%s: author name is %r, which is not his" % (short, author))
+        elif not _his_pair(author, author_email):
+            bad.append("%s: author is %r <%s>, and every commit must be %s <%s> - the handle is "
+                       "allowed only with a users.noreply.github.com address, which is what the "
+                       "web editor writes" % (short, author, author_email, NAME, EMAIL))
         if committer_email == WEB_FLOW[1] and committer == WEB_FLOW[0]:
             continue
         if not _his_email(committer_email):
             bad.append("%s: committer email is %r, and every commit must be %s or his GitHub "
                        "web-editor address %s" % (short, committer_email, EMAIL, NOREPLY[0]))
-        elif committer not in (NAME,) + ALSO_HIS_NAMES:
-            bad.append("%s: committer name is %r, which is not his" % (short, committer))
+        elif not _his_pair(committer, committer_email):
+            bad.append("%s: committer is %r <%s>, and every commit must carry %s <%s> - the "
+                       "handle is allowed only with a users.noreply.github.com address"
+                       % (short, committer, committer_email, NAME, EMAIL))
     return bad
 
 

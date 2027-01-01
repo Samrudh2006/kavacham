@@ -6,12 +6,19 @@ name: build stamp
 # a stale crawl is one line instead of an argument.
 #
 # The stamp commit itself is skipped, or this would run forever.
+#
+# A push made with the workflow's own GITHUB_TOKEN does not start another workflow, so the stamp
+# commit was the one commit on main that nothing verified: 55b9967 on 2027-01-01 had no ci run at
+# all, and the guard it carries was the least-tested thing in the tree. The last step dispatches ci
+# by hand, which is why this needs actions: write. It fails loudly if the dispatch fails - a
+# dispatch that silently does nothing is the same hole with an extra step in front of it.
 on:
   push:
     branches: [main]
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   stamp:
@@ -61,3 +68,18 @@ jobs:
             exit 0
           fi
           git push
+      - name: Verify the stamp commit like any other
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The push above used GITHUB_TOKEN, and GitHub does not start workflows for those, so
+          # this dispatch is the only thing that gets ci onto the stamp commit.
+          gh workflow run ci.yml --ref main
+          sleep 10
+          gh run list --workflow ci.yml --limit 1 --json headSha,status,databaseId \
+            --jq '.[] | "\(.databaseId) \(.headSha[0:7]) \(.status)"'
+          head=$(gh run list --workflow ci.yml --limit 1 --json headSha --jq '.[0].headSha')
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "the dispatched run is for $head, not this stamp commit $GITHUB_SHA" >&2
+            exit 1
+          fi
