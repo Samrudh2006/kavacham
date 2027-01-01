@@ -135,6 +135,13 @@ def write(root: str = ROOT, stamp_path: str = STAMP) -> int:
         "commit": "https://github.com/%s/commit/%s" % (slug, sha),
         "branch": git(root, "rev-parse", "--abbrev-ref", "HEAD") or "main",
         "written_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # the run that wrote it, when a workflow is the writer: the field the stamp workflow used to
+        # write itself, kept here so the single writer produces the same record it always did
+        "run": ("%s/%s/actions/runs/%s" % (os.environ.get("GITHUB_SERVER_URL",
+                                                          "https://github.com"),
+                                           os.environ.get("GITHUB_REPOSITORY", slug),
+                                           os.environ["GITHUB_RUN_ID"])
+                if os.environ.get("GITHUB_RUN_ID") else ""),
         # every served file by the bytes a reader is handed, so the record proves the site and not
         # only the commit it was built from
         "files": files_map(root),

@@ -30,22 +30,13 @@ jobs:
           fetch-depth: 0
       - name: Write build.json for this commit
         run: |
-          python3 - <<'PY'
-          import json, os, datetime
-          sha = os.environ["GITHUB_SHA"]
-          doc = {
-              "sha": sha,
-              "short": sha[:7],
-              "commit": "https://github.com/%s/commit/%s" % (os.environ["GITHUB_REPOSITORY"], sha),
-              "branch": os.environ.get("GITHUB_REF_NAME", "main"),
-              "written_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "run": "%s/%s/actions/runs/%s" % (os.environ["GITHUB_SERVER_URL"], os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"]),
-          }
-          with open("build.json", "w") as fh:
-              json.dump(doc, fh, indent=2, sort_keys=True)
-              fh.write("\n")
-          print("stamped", doc["short"])
-          PY
+          # One writer for the record. This step used to inline its own JSON writer, and on
+          # 2027-01-01 that second writer overwrote the files map scripts/stamp.py had just
+          # committed: the workflow's build.json carried the commit and the run and no files at
+          # all, so the record looked current and could prove nothing. Two implementations of one
+          # record disagree the moment one of them learns something.
+          python3 scripts/stamp.py
+
       - name: Commit the stamp
         run: |
           git config user.name "Venkata Satya Samrudh Dwivedula"
