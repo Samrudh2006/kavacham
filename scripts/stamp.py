@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import shutil
@@ -100,6 +101,27 @@ def check(root: str = ROOT, stamp_path: str = STAMP, quiet: bool = False) -> int
     return 0
 
 
+def files_map(root: str = ROOT) -> dict:
+    """{path as served: sha256 of its bytes} for every served file.
+
+    A stamp that names a commit and nothing else cannot prove what the site serves: a reader can
+    resolve the commit and still be handed a different byte, and nothing in this record would
+    disagree. The map is generated from the same list the stamp and its check already read, so it
+    cannot drift from what "served" means here, and it is written from the working tree the stamp
+    commit carries.
+
+    `docs/` is the Pages root, so the key drops it: the map is keyed by the path a reader requests,
+    not by the path git tracks. Keeping the repository path would make every key wrong by one
+    directory and the whole map uncheckable.
+    """
+    found = {}
+    for path in served.served_files(root):
+        full = os.path.join(root, path)
+        with open(full, "rb") as handle:
+            key = path[len("docs/"):] if path.startswith("docs/") else path
+            found[key] = hashlib.sha256(handle.read()).hexdigest()
+    return found
+
 def write(root: str = ROOT, stamp_path: str = STAMP) -> int:
     sha = git(root, "rev-parse", "HEAD")
     if not sha:
@@ -113,6 +135,9 @@ def write(root: str = ROOT, stamp_path: str = STAMP) -> int:
         "commit": "https://github.com/%s/commit/%s" % (slug, sha),
         "branch": git(root, "rev-parse", "--abbrev-ref", "HEAD") or "main",
         "written_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # every served file by the bytes a reader is handed, so the record proves the site and not
+        # only the commit it was built from
+        "files": files_map(root),
     }
     with open(stamp_path, "w", encoding="utf-8") as handle:
         json.dump(doc, handle, indent=2, sort_keys=True)
