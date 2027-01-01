@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T03:42:15Z",
+  "generated": "2027-01-01T10:41:47Z",
   "tool": {
     "name": "kavacham",
     "version": "1.0.0"
@@ -8,6 +8,10 @@
     "TLS_BELOW_12": {
       "points": 30,
       "title": "TLS 1.0 or 1.1 accepted"
+    },
+    "REFUSES_TLS12": {
+      "points": 100,
+      "title": "Refuses TLS 1.2 and above"
     },
     "WEAK_CIPHER": {
       "points": 25,
@@ -50,7 +54,7 @@
       "title": "Two reads of the HSTS header disagreed"
     }
   },
-  "rubric_checks": 11,
+  "rubric_checks": 12,
   "hosts": {
     "listed": 24,
     "reachable": 24,
@@ -59,12 +63,12 @@
   },
   "grades": {
     "A+": 13,
-    "B": 3,
-    "A": 5,
+    "B": 2,
+    "A": 6,
     "C": 3
   },
   "hosts_with_findings": 13,
-  "findings": 18,
+  "findings": 17,
   "spot_check": {
     "host": "github.com",
     "grade": "A+",
@@ -75,9 +79,9 @@
   "by_check": {
     "NO_FORWARD_SECRECY": 1,
     "NO_HSTS": 10,
-    "CERT_EXPIRING": 1,
     "TLS_BELOW_12": 4,
-    "SHORT_HSTS": 2
+    "SHORT_HSTS": 1,
+    "HSTS_INCONSISTENT": 1
   },
   "hosts_with": {
     "legacy_tls": [
@@ -99,9 +103,7 @@
       "amazon.in",
       "example.org"
     ],
-    "cert_expiring": [
-      "sbi.co.in"
-    ],
+    "cert_expiring": [],
     "chain_invalid": []
   },
   "weak_probe": {
@@ -144,7 +146,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 62,
+      "days_left": 59,
       "findings": [],
       "reachable": true
     },
@@ -155,7 +157,7 @@
       "version": "TLSv1.2",
       "cipher": "AES256-SHA",
       "issuer": "Sectigo Limited",
-      "days_left": 129,
+      "days_left": 126,
       "findings": [
         "NO_FORWARD_SECRECY",
         "NO_HSTS"
@@ -169,20 +171,19 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "GlobalSign nv-sa",
-      "days_left": 170,
+      "days_left": 166,
       "findings": [],
       "reachable": true
     },
     {
       "host": "sbi.co.in",
-      "grade": "B",
-      "score": 80,
+      "grade": "A",
+      "score": 90,
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
-      "issuer": "Entrust Limited",
-      "days_left": 2,
+      "issuer": "Sectigo Limited",
+      "days_left": 180,
       "findings": [
-        "CERT_EXPIRING",
         "NO_HSTS"
       ],
       "reachable": true
@@ -194,7 +195,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 77,
+      "days_left": 74,
       "findings": [
         "NO_HSTS"
       ],
@@ -207,7 +208,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 73,
+      "days_left": 69,
       "findings": [
         "NO_HSTS"
       ],
@@ -220,7 +221,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 74,
+      "days_left": 71,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -234,7 +235,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Sectigo Limited",
-      "days_left": 93,
+      "days_left": 90,
       "findings": [],
       "reachable": true
     },
@@ -245,7 +246,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 88,
+      "days_left": 85,
       "findings": [],
       "reachable": true
     },
@@ -256,7 +257,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 55,
+      "days_left": 51,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -270,7 +271,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 34,
+      "days_left": 31,
       "findings": [
         "TLS_BELOW_12"
       ],
@@ -283,7 +284,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 64,
+      "days_left": 61,
       "findings": [],
       "reachable": true
     },
@@ -294,7 +295,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Google Trust Services",
-      "days_left": 36,
+      "days_left": 33,
       "findings": [
         "SHORT_HSTS"
       ],
@@ -307,7 +308,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 87,
+      "days_left": 83,
       "findings": [
         "NO_HSTS"
       ],
@@ -320,7 +321,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "DigiCert Inc",
-      "days_left": 64,
+      "days_left": 61,
       "findings": [],
       "reachable": true
     },
@@ -331,7 +332,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 41,
+      "days_left": 38,
       "findings": [],
       "reachable": true
     },
@@ -342,7 +343,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Let's Encrypt",
-      "days_left": 61,
+      "days_left": 58,
       "findings": [],
       "reachable": true
     },
@@ -353,7 +354,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 68,
+      "days_left": 65,
       "findings": [
         "NO_HSTS"
       ],
@@ -366,7 +367,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "GlobalSign nv-sa",
-      "days_left": 47,
+      "days_left": 198,
       "findings": [],
       "reachable": true
     },
@@ -377,7 +378,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "Let's Encrypt",
-      "days_left": 68,
+      "days_left": 65,
       "findings": [],
       "reachable": true
     },
@@ -388,7 +389,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Microsoft Corporation",
-      "days_left": 78,
+      "days_left": 74,
       "findings": [],
       "reachable": true
     },
@@ -399,7 +400,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "Amazon",
-      "days_left": 195,
+      "days_left": 192,
       "findings": [
         "NO_HSTS"
       ],
@@ -410,11 +411,11 @@
       "grade": "A+",
       "score": 95,
       "version": "TLSv1.3",
-      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher": "TLS_AES_128_GCM_SHA256",
       "issuer": "DigiCert Inc",
-      "days_left": 102,
+      "days_left": 99,
       "findings": [
-        "SHORT_HSTS"
+        "HSTS_INCONSISTENT"
       ],
       "reachable": true
     },
@@ -425,7 +426,7 @@
       "version": "TLSv1.3",
       "cipher": "TLS_AES_256_GCM_SHA384",
       "issuer": "SSL Corporation",
-      "days_left": 55,
+      "days_left": 52,
       "findings": [
         "TLS_BELOW_12",
         "NO_HSTS"
@@ -433,73 +434,87 @@
       "reachable": true
     }
   ],
-  "elapsed_s": 4.4,
+  "elapsed_s": 13.0,
   "history": {
-    "runs": 21,
+    "runs": 22,
     "per_check": {
       "TLS_BELOW_12": {
-        "runs_fired": 21,
-        "runs": 21,
-        "last_fired": "2026-12-29T03:42:15Z"
+        "runs_fired": 22,
+        "runs": 22,
+        "last_fired": "2027-01-01T10:41:47Z"
+      },
+      "REFUSES_TLS12": {
+        "runs_fired": 0,
+        "runs": 22,
+        "last_fired": null
       },
       "WEAK_CIPHER": {
         "runs_fired": 0,
-        "runs": 21,
+        "runs": 22,
         "last_fired": null
       },
       "NO_FORWARD_SECRECY": {
-        "runs_fired": 21,
-        "runs": 21,
-        "last_fired": "2026-12-29T03:42:15Z"
+        "runs_fired": 22,
+        "runs": 22,
+        "last_fired": "2027-01-01T10:41:47Z"
       },
       "CERT_EXPIRED": {
         "runs_fired": 0,
-        "runs": 21,
+        "runs": 22,
         "last_fired": null
       },
       "CERT_EXPIRING": {
         "runs_fired": 21,
-        "runs": 21,
+        "runs": 22,
         "last_fired": "2026-12-29T03:42:15Z"
       },
       "CHAIN_INVALID": {
         "runs_fired": 0,
-        "runs": 21,
+        "runs": 22,
         "last_fired": null
       },
       "WEAK_KEY": {
         "runs_fired": 0,
-        "runs": 21,
+        "runs": 22,
         "last_fired": null
       },
       "SHA1_SIGNATURE": {
         "runs_fired": 0,
-        "runs": 21,
+        "runs": 22,
         "last_fired": null
       },
       "NO_HSTS": {
-        "runs_fired": 21,
-        "runs": 21,
-        "last_fired": "2026-12-29T03:42:15Z"
+        "runs_fired": 22,
+        "runs": 22,
+        "last_fired": "2027-01-01T10:41:47Z"
       },
       "SHORT_HSTS": {
-        "runs_fired": 21,
-        "runs": 21,
-        "last_fired": "2026-12-29T03:42:15Z"
+        "runs_fired": 22,
+        "runs": 22,
+        "last_fired": "2027-01-01T10:41:47Z"
       },
       "HSTS_INCONSISTENT": {
-        "runs_fired": 5,
-        "runs": 21,
-        "last_fired": "2026-12-29T00:25:41Z"
+        "runs_fired": 6,
+        "runs": 22,
+        "last_fired": "2027-01-01T10:41:47Z"
       }
     },
     "stopped_firing": [
-      "HSTS_INCONSISTENT"
+      "CERT_EXPIRING"
     ],
-    "regression": [],
+    "regression": [
+      "CERT_EXPIRING"
+    ],
     "host_changes": {
-      "compared_with": "2026-12-29T03:42:01Z",
-      "changed": [],
+      "compared_with": "2026-12-29T03:42:15Z",
+      "changed": [
+        {
+          "host": "sbi.co.in",
+          "before": "B",
+          "after": "A",
+          "worse": false
+        }
+      ],
       "newly_unreachable": [],
       "newly_reachable": [],
       "added": [],
@@ -508,7 +523,7 @@
   },
   "silent": {
     "hosts": [],
-    "runs": 18,
+    "runs": 19,
     "note": "hosts in the fixed set that did not answer in any run that recorded which host was silent"
   }
 }

@@ -67,7 +67,7 @@ jq '.hosts' results/measurement.json
 
 ## Grade distribution
 
-A+ 13, A 5, B 3, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.
+A+ 13, A 6, B 2, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.
 
 ```
 jq '.grades' results/measurement.json
@@ -83,14 +83,14 @@ jq '.silent' results/measurement.json                            # empty now: ev
 
 ## Findings
 
-18 findings across 13 hosts.
+17 findings across 13 hosts.
 
 | check | fired on | cost each |
 | --- | --- | --- |
 | `TLS_BELOW_12` | 4 hosts | -30 |
 | `NO_HSTS` | 10 hosts | -10 |
-| `SHORT_HSTS` | 2 hosts | -5 |
-| `CERT_EXPIRING` | 1 host | -10 |
+| `SHORT_HSTS` | 1 host | -5 |
+| `HSTS_INCONSISTENT` | 1 host (`paypal.com`) | -5 |
 | `NO_FORWARD_SECRECY` | 1 host (`uidai.gov.in`) | -15 |
 
 ```

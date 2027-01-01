@@ -68,7 +68,7 @@
    "group": "recorded-live"
   },
   {
-   "line": "A+ 13, A 5, B 3, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.",
+   "line": "A+ 13, A 6, B 2, C 3 over the 24 hosts that answered. Unreachable hosts are not graded.",
    "figures": [
     "13,",
     "5,",
@@ -97,7 +97,7 @@
    "covered_by": "results/measurement.json"
   },
   {
-   "line": "18 findings across 13 hosts.",
+   "line": "17 findings across 13 hosts.",
    "figures": [
     "18",
     "13"

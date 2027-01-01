@@ -108,7 +108,7 @@ def readme_row_states_a_figure_its_source_lacks(root: str) -> None:
     if "8888" in known:
         raise SystemExit("results/misp.json carries 8888, so planting it proves nothing")
     print("  sentinel 8888 carried by this row's source (%s)? no" % (", ".join(sorted(known)) or "nothing"))
-    edit(root, "README.md", "| 36 attributes", "| 8888 attributes")
+    edit(root, "README.md", "| 34 attributes", "| 8888 attributes")
     commit(root, "case: a README row states a figure its source does not carry")
 
 
@@ -139,7 +139,7 @@ def a_text_colour_below_contrast(root: str) -> None:
 
 
 def a_figure_facts_contradicts(root: str) -> None:
-    edit(root, "FACTS.md", "18 findings across 13 hosts.", "19 findings across 13 hosts.")
+    edit(root, "FACTS.md", "17 findings across 13 hosts.", "19 findings across 13 hosts.")
     commit(root, "case: a figure in FACTS.md the run does not support")
 
 
