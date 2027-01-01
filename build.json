@@ -1,8 +1,22 @@
 {
   "branch": "main",
-  "commit": "https://github.com/Samrudh2006/kavacham/commit/78ca87a7f2acb7819cbb78fcef9e4415b19098f0",
-  "run": "https://github.com/Samrudh2006/kavacham/actions/runs/53138681196",
-  "sha": "78ca87a7f2acb7819cbb78fcef9e4415b19098f0",
-  "short": "78ca87a",
-  "written_at": "2027-01-01T12:30:37Z"
+  "commit": "https://github.com/Samrudh2006/kavacham/commit/a92a821b250bb6a54bf397bee6cfd207dd3dcbdf",
+  "files": {
+    "404.html": "807be28c8a0597d4bd2ec0e26a6ee7d29d90964c8ab1abddbbc6bca181a0d51d",
+    "app.js": "c97dba58e85e0587503af6ecf7244e09f6cda9d28905246e2f45abf4ada00af1",
+    "card-aplus-390.png": "d7c3d61e424d55aeeef1d3c2ff459a1d9e8ea32416c5cbc9e52be4eb8d128bc8",
+    "card-aplus.png": "bb1e0257bbeed2aa943e236efd3f6f2875fa7edc7db89f17bf9209d1c99d89c9",
+    "card-expired-390.png": "21bdf14e7e4a983ba54a3dfa1e40e563d3442d995db955f88b3a421ff72df13c",
+    "card-expired.png": "94d8e5529db17254c49dce89386c345c6223e004dfab2b5bc8ab2e8e3496f152",
+    "hero.js": "1595ea90c5f3bd8a6f1c57c0f91941e992768c8c6b337d9c2e892819c0a0bd6d",
+    "index.html": "ab34cada5e31e07d3fba8db90470ffbd5d328e1c61ed915f2a9cf8c6cffc32ca",
+    "style.css": "d2ddeb18d28386c40ba25506892204c0d0dfec84c7ff84361c3d55bf465e829e",
+    "workspace-390.png": "85f3e4c93dd1d25bb234487cdbf22dfa2692bd013cc2aa7249e3e587ed425313",
+    "workspace-600.png": "6acf1117ea207ca348231df29727417d25a2fb0b813ac6d87bd2739bc2e437c9",
+    "workspace.js": "3e8dca7bd81f7e74fecce09bdcefab588f79047a4008e5e1361838643a8e8ebe"
+  },
+  "run": "https://github.com/Samrudh2006/kavacham/actions/runs/53138915237",
+  "sha": "a92a821b250bb6a54bf397bee6cfd207dd3dcbdf",
+  "short": "a92a821",
+  "written_at": "2027-01-01T12:32:39Z"
 }
