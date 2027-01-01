@@ -144,6 +144,24 @@ def set_not_graded(result, kind, reason):
     return result
 
 
+def aggregate_legacy(attempts):
+    """Combine repeated legacy handshake attempts into one state.
+
+    One attempt is not evidence. tls-v1-0.badssl.com - a host whose only purpose is accepting
+    TLS 1.0 - came back "refused" often enough to grade it A, because a single handshake that
+    fails for a transient reason is indistinguishable from a real refusal. For a risk check the
+    asymmetry is the other way: if any attempt completes a legacy handshake, the host accepts
+    legacy TLS, full stop. Only when none succeed does "refused" mean anything, and a single
+    timeout among them is enough to say the probe could not tell.
+    """
+    states = [legacy_state_of(ok, info, err) for ok, info, err in attempts]
+    if "accepted" in states:
+        return "accepted"
+    if "no_answer" in states:
+        return "no_answer"
+    return "refused"
+
+
 def legacy_state_of(legacy_ok, legacy_info, legacy_err):
     """accepted / refused / no_answer, from the legacy handshake attempt."""
     version = (legacy_info or {}).get("version") or ""
@@ -578,15 +596,18 @@ def audit(host, port=443, timeout=8, addresses=None):
         first = pool.submit(tls_connect, host, port, timeout, None, None, None, None, False, addresses)
         weak_f = pool.submit(tls_connect, host, port, timeout,
                              ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0, False, addresses)
-        legacy_f = pool.submit(tls_connect, host, port, timeout,
-                               ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0, False, addresses)
+        # three attempts: one is not evidence (see aggregate_legacy)
+        legacy_fs = [pool.submit(tls_connect, host, port, timeout,
+                                 ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1, "ALL", 0, False, addresses)
+                     for _ in range(3)]
         static_f = pool.submit(tls_connect, host, port, timeout,
                                ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_2,
                                "AES128-SHA:AES256-SHA", 0, False, addresses)
         # 1. the handshake a normal client makes, with the trust store switched on
         ok, info, error = first.result()
         weak_ok, weak_info, weak_err = weak_f.result()
-        legacy_ok, legacy_info, legacy_err = legacy_f.result()
+        legacy_attempts = [f.result() for f in legacy_fs]
+        legacy_ok, legacy_info, legacy_err = legacy_attempts[0]
         static_ok, static_info, static_err = static_f.result()
     verify_class = None
     if ok:
@@ -652,7 +673,8 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["weak_cipher_accepted"] = weak_accepted
     result["weak_cipher"] = weak_cipher if weak_accepted else None
     result["weak_cipher_probe"] = weak_err if not weak_ok else weak_cipher
-    legacy_state = legacy_state_of(legacy_ok, legacy_info, legacy_err)
+    legacy_state = aggregate_legacy(legacy_attempts)
+    result["legacy_attempts"] = [legacy_state_of(o, i, e) for o, i, e in legacy_attempts]
     result["tls10_11_state"] = legacy_state
     result["tls10_11_accepted"] = True if legacy_state == "accepted" else (False if legacy_state == "refused" else None)
     result["legacy_version"] = legacy_version if legacy_state == "accepted" else None
@@ -943,6 +965,13 @@ def cmd_selftest(args):
         check(f"grade {'+'.join(checks) or 'no findings'} -> {score} {grade}", (score, grade), (want_score, want_grade))
 
     # the legacy probe's three states, and the decision that follows from the third
+    check("legacy: any successful attempt means legacy TLS is accepted",
+          aggregate_legacy([(False, {}, "tls error: alert"), (True, {"version": "TLSv1"}, None),
+                            (False, {}, "connection error: timed out")]), "accepted")
+    check("legacy: all refusals with no answer anywhere is a refusal",
+          aggregate_legacy([(False, {}, "tls error: alert"), (False, {}, "tls error: alert")]), "refused")
+    check("legacy: one unanswered attempt is enough to make it undetermined",
+          aggregate_legacy([(False, {}, "tls error: alert"), (False, {}, "connection error: timed out")]), "no_answer")
     check("legacy: a timeout is no answer, not a refusal",
           legacy_state_of(False, {}, "connection error: timed out"), "no_answer")
     check("legacy: a TLS error is a refusal",
