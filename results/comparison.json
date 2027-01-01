@@ -1,0 +1,1303 @@
+{
+ "compared_hosts": 13,
+ "hosts": [
+  {
+   "baseline_cause": "",
+   "baseline_state": "grade",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "A+",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "github.com",
+   "kavacham": {
+    "chain_valid": true,
+    "days_left": 85,
+    "error": null,
+    "findings": [],
+    "grade": "A+",
+    "graded": true,
+    "measured_at": "2027-01-01T09:42:57Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 100,
+    "tls10_11_accepted": false,
+    "tls10_11_state": "refused",
+    "version": "TLSv1.3",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": null,
+   "probed_at": "2027-01-01T08:39:05Z",
+   "reached": null,
+   "seconds": 85.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": "expires < 60 days (57)",
+     "severity": "MEDIUM"
+    },
+    "cert_trust": "Ok via SAN and CN (same w/o SNI)",
+    "chain_of_trust": "passed.",
+    "entries": 239,
+    "exit": 0,
+    "grade": "A+",
+    "hsts_time": "365 days (=31536000 seconds) > 15552000 seconds",
+    "obsolete_cipherlist_offered": true,
+    "seconds": 85.0,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": true
+   },
+   "timed_out": false,
+   "timeout_used_s": null
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "C",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "example.com",
+   "kavacham": {
+    "chain_valid": true,
+    "days_left": 52,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "NO_HSTS"
+    ],
+    "grade": "C",
+    "graded": true,
+    "measured_at": "2027-01-01T09:42:57Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 60,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.3",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:35:39Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "stderr_tail": "",
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "A+",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "www.cloudflare.com",
+   "kavacham": {
+    "chain_valid": true,
+    "days_left": 87,
+    "error": null,
+    "findings": [],
+    "grade": "A+",
+    "graded": true,
+    "measured_at": "2027-01-01T09:43:26Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 100,
+    "tls10_11_accepted": false,
+    "tls10_11_state": "refused",
+    "version": "TLSv1.3",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:35:39Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "stderr_tail": "",
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "F",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "expired.badssl.com",
+   "kavacham": {
+    "chain_valid": false,
+    "days_left": -4282,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "CERT_EXPIRED",
+     "NO_HSTS"
+    ],
+    "grade": "F",
+    "graded": true,
+    "measured_at": "2027-01-01T09:51:50Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 20,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.2",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:12:22Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "F",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "self-signed.badssl.com",
+   "kavacham": {
+    "chain_valid": false,
+    "days_left": 727,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "CHAIN_INVALID",
+     "NO_HSTS"
+    ],
+    "grade": "F",
+    "graded": true,
+    "measured_at": "2027-01-01T09:51:38Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 10,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.1",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:12:22Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "F",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "wrong.host.badssl.com",
+   "kavacham": {
+    "chain_valid": false,
+    "days_left": 59,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "CHAIN_INVALID",
+     "NO_HSTS"
+    ],
+    "grade": "F",
+    "graded": true,
+    "measured_at": "2027-01-01T09:52:02Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 10,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.2",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:12:22Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "C",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "tls-v1-0.badssl.com",
+   "kavacham": {
+    "chain_valid": true,
+    "days_left": 59,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "NO_HSTS"
+    ],
+    "grade": "C",
+    "graded": true,
+    "measured_at": "2027-01-01T09:43:12Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 60,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.2",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:12:22Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "C",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "tls-v1-1.badssl.com",
+   "kavacham": {
+    "chain_valid": true,
+    "days_left": 59,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "NO_HSTS"
+    ],
+    "grade": "C",
+    "graded": true,
+    "measured_at": "2027-01-01T09:43:13Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 60,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.2",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:16:32Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "F",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "sha1-intermediate.badssl.com",
+   "kavacham": {
+    "chain_valid": null,
+    "days_left": -2407,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "CERT_EXPIRED",
+     "NO_HSTS"
+    ],
+    "grade": "F",
+    "graded": true,
+    "measured_at": "2027-01-01T09:52:21Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 20,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.2",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:16:37Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "F",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "no-common-name.badssl.com",
+   "kavacham": {
+    "chain_valid": false,
+    "days_left": -2384,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "CERT_EXPIRED",
+     "NO_HSTS"
+    ],
+    "grade": "F",
+    "graded": true,
+    "measured_at": "2027-01-01T09:52:32Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 20,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.1",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:35:39Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "stderr_tail": "",
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": "F",
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": true,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": false,
+     "testssl": null
+    }
+   },
+   "host": "untrusted-root.badssl.com",
+   "kavacham": {
+    "chain_valid": false,
+    "days_left": 727,
+    "error": null,
+    "findings": [
+     "TLS_BELOW_12",
+     "CHAIN_INVALID",
+     "NO_HSTS"
+    ],
+    "grade": "F",
+    "graded": true,
+    "measured_at": "2027-01-01T09:52:58Z",
+    "not_graded": null,
+    "not_graded_kind": null,
+    "reachable": true,
+    "score": 10,
+    "tls10_11_accepted": true,
+    "tls10_11_state": "accepted",
+    "version": "TLSv1.2",
+    "weak_cipher_accepted": false,
+    "weak_suites_offered": 18
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:16:40Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "",
+   "baseline_state": "timed_out",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    }
+   },
+   "host": "rc4.badssl.com",
+   "kavacham": {
+    "chain_valid": null,
+    "days_left": null,
+    "error": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+    "findings": [],
+    "grade": null,
+    "graded": false,
+    "measured_at": "2027-01-01T09:42:58Z",
+    "not_graded": "no TLS handshake completed: tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+    "not_graded_kind": "no_handshake",
+    "reachable": false,
+    "score": null,
+    "tls10_11_accepted": null,
+    "tls10_11_state": null,
+    "version": null,
+    "weak_cipher_accepted": null,
+    "weak_suites_offered": null
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:16:51Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 240.0,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 0,
+    "exit": -1,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 240.0,
+    "timed_out": true,
+    "timeout_used_s": 240,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": true,
+   "timeout_used_s": 240
+  },
+  {
+   "baseline_cause": "\u001b[1;35mFatal error: Can't connect to \"104.154.89.105:443\"\nMake sure a firewall is not between you and your scanning target!\u001b[m",
+   "baseline_state": "completed_no_grade",
+   "checks": {
+    "chain": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "expired": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "grade": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "tls_1_0_or_1_1": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    },
+    "weak_cipher": {
+     "agree": null,
+     "compared": false,
+     "kavacham": null,
+     "testssl": null
+    }
+   },
+   "host": "3des.badssl.com",
+   "kavacham": {
+    "chain_valid": null,
+    "days_left": null,
+    "error": "tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+    "findings": [],
+    "grade": null,
+    "graded": false,
+    "measured_at": "2027-01-01T09:42:57Z",
+    "not_graded": "no TLS handshake completed: tls error: SSLV3_ALERT_HANDSHAKE_FAILURE",
+    "not_graded_kind": "no_handshake",
+    "reachable": false,
+    "score": null,
+    "tls10_11_accepted": null,
+    "tls10_11_state": null,
+    "version": null,
+    "weak_cipher_accepted": null,
+    "weak_suites_offered": null
+   },
+   "mode": "full",
+   "probed_at": "2027-01-01T09:31:35Z",
+   "reached": {
+    "cert": false,
+    "ciphers": false,
+    "grade": false,
+    "hsts": false,
+    "protocols": false,
+    "trust": false
+   },
+   "seconds": 10.6,
+   "testssl": {
+    "cert_expiration": {
+     "finding": null,
+     "severity": null
+    },
+    "cert_trust": "",
+    "chain_of_trust": "",
+    "entries": 3,
+    "exit": 246,
+    "grade": "",
+    "hsts_time": "",
+    "mode": "full",
+    "obsolete_cipherlist_offered": false,
+    "reached": {
+     "cert": false,
+     "ciphers": false,
+     "grade": false,
+     "hsts": false,
+     "protocols": false,
+     "trust": false
+    },
+    "seconds": 10.6,
+    "stderr_tail": "\u001b[1;35mFatal error: Can't connect to \"104.154.89.105:443\"\nMake sure a firewall is not between you and your scanning target!\u001b[m",
+    "timed_out": false,
+    "timeout_used_s": 200,
+    "tls1_0_offered": false,
+    "tls1_1_offered": false,
+    "tls1_2_offered": false
+   },
+   "timed_out": false,
+   "timeout_used_s": 200
+  }
+ ],
+ "kavacham_version": "1.0.0",
+ "probed_at_first": "2027-01-01T08:39:05Z",
+ "probed_at_last": "2027-01-01T09:35:39Z",
+ "summary": {
+  "chain": {
+   "agree": 0,
+   "compared": 0
+  },
+  "expired": {
+   "agree": 0,
+   "compared": 0
+  },
+  "grade": {
+   "agree": 0,
+   "compared": 0
+  },
+  "tls_1_0_or_1_1": {
+   "agree": 0,
+   "compared": 0
+  },
+  "weak_cipher": {
+   "agree": 0,
+   "compared": 0
+  }
+ },
+ "testssl": {
+  "commit": "f14f6610b86fa76735ec935a9b9d165e1eec51ee",
+  "host_timeout_s": 240,
+  "mode": null,
+  "version": "3.3dev"
+ }
+}
