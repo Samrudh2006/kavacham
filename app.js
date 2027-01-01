@@ -337,7 +337,7 @@
         esc(rubric[k].title) + "</td><td class='num'>" + (hit || "-") + "</td></tr>";
     }).join("");
     document.getElementById("rubric-table").innerHTML =
-      "<tr><th>Check</th><th class='num'>Cost</th><th>What it means</th><th class='num'>Fired on</th></tr>" + rows;
+      "<tr><th>Check</th><th class='num'>Cost</th><th>What it means</th><th class='num'>Hosts today</th></tr>" + rows;
     labelTables();
   }
 
@@ -377,7 +377,7 @@
       return "<tr" + (stopped ? " class='unreachable'" : "") + "><td class='id'>" + esc(k) + "</td><td>" + control +
         "</td><td class='num'>" + fired + "</td><td>" + lastCell + "</td></tr>";
     }).join("");
-    el.innerHTML = "<tr><th>Check</th><th>Control proves it</th><th class='num'>Fired on</th><th>Last fired</th></tr>" + rows;
+    el.innerHTML = "<tr><th>Check</th><th>Control proves it</th><th class='num'>Fired in runs</th><th>Last fired</th></tr>" + rows;
     labelTables();
     var box = document.getElementById("history-changes");
     if (box) {
