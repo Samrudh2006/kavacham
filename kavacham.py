@@ -124,7 +124,7 @@ def open_socket(host, port, timeout, addresses=None):
     raise first_error
 
 
-NOT_GRADED_KINDS = ("no_handshake", "unreachable", "probe_no_answer")
+NOT_GRADED_KINDS = ("no_handshake", "unreachable", "probe_no_answer", "chain_unverified")
 
 
 def set_not_graded(result, kind, reason):
@@ -593,7 +593,12 @@ def audit(host, port=443, timeout=8, addresses=None):
     # the three handshakes are independent, so a host that blackholes the port
     # costs one timeout, not three
     with ThreadPoolExecutor(max_workers=4) as pool:
-        first = pool.submit(tls_connect, host, port, timeout, None, None, None, None, False, addresses)
+        # three attempts at the handshake a normal client makes: one attempt is not evidence,
+        # and a transient failure silently fell through to the weak-cipher probe, which changed
+        # the cipher, the chain and therefore the grade - F, C and D from four simultaneous runs
+        # of the same host.
+        first_fs = [pool.submit(tls_connect, host, port, timeout, None, None, None, None, False, addresses)
+                    for _ in range(3)]
         weak_f = pool.submit(tls_connect, host, port, timeout,
                              ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_2, WEAK_CIPHERS, 0, False, addresses)
         # three attempts: one is not evidence (see aggregate_legacy)
@@ -604,12 +609,15 @@ def audit(host, port=443, timeout=8, addresses=None):
                                ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_2,
                                "AES128-SHA:AES256-SHA", 0, False, addresses)
         # 1. the handshake a normal client makes, with the trust store switched on
-        ok, info, error = first.result()
+        first_attempts = [f.result() for f in first_fs]
+        ok, info, error = next(((o, i, e) for o, i, e in first_attempts if o), first_attempts[0])
+        result["primary_attempts"] = [("ok" if o else error_kind(e)) for o, i, e in first_attempts]
         weak_ok, weak_info, weak_err = weak_f.result()
         legacy_attempts = [f.result() for f in legacy_fs]
         legacy_ok, legacy_info, legacy_err = legacy_attempts[0]
         static_ok, static_info, static_err = static_f.result()
     verify_class = None
+    primary_ok = ok
     if ok:
         result["chain_valid"] = True
     else:
@@ -642,6 +650,17 @@ def audit(host, port=443, timeout=8, addresses=None):
     elif not ok and static_ok:
         ok, info = True, static_info
         result["reached_only_by_static_rsa_probe"] = True
+
+    # A fallback probe runs without the trust store, so it cannot have verified the chain.
+    # Reporting True there was the second face of the load-dependent grade: a transient primary
+    # failure fell through to the weak probe and the host came back with a valid chain it never
+    # checked, losing CHAIN_INVALID and grading better under load.
+    chain_unverified = False
+    if ok and not primary_ok and result.get("chain_valid") is True:
+        chain_unverified = True
+        result["chain_valid"] = None
+        result["chain_note"] = (result.get("chain_note") or "") + \
+            "the handshake that answered was a fallback probe without the trust store, so the chain was not verified"
 
     result["reachable"] = ok
     result["error"] = error if not ok else None
@@ -751,7 +770,14 @@ def audit(host, port=443, timeout=8, addresses=None):
     result["findings"] = findings
     # Not graded rather than graded well: the tool does not know whether this host speaks TLS
     # 1.0/1.1, and "A" is the one answer that would tell a reader they are fine.
-    apply_undetermined(result, findings)
+    if apply_undetermined(result, findings):
+        return result
+    if chain_unverified:
+        # Same rule, different fact: the chain was never verified because a fallback handshake
+        # answered. Grading anyway would let a host improve under load by losing CHAIN_INVALID.
+        set_not_graded(result, "chain_unverified",
+                       "the handshake that answered ran without the trust store, so the certificate "
+                       "chain was not verified and the host cannot be graded")
     return result
 
 
