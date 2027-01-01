@@ -22,6 +22,13 @@ GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
 GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 git add -A
+# The add above is not trusted to have taken every path: a restored file can keep the stat the
+# index remembers (this box sets core.checkStat=false), and a path carrying assume-unchanged or
+# skip-worktree is skipped whatever its bytes are. Either way check_staged then refuses and the
+# lane is stuck, because every retry stages the same way. index_repair compares the index blob
+# with the hash of the bytes on disk and stages what differs, so the line below asks whether the
+# repair worked rather than asking the lane to run this again.
+python3 "$(dirname "$0")/index_repair.py"
 python3 "$(dirname "$0")/check_staged.py" --intends-all
 git commit "$@"
 git log -1 --format="authored by %an <%ae>, committed by %cn <%ce>"
