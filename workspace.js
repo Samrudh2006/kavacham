@@ -97,6 +97,18 @@
     return "HSTS header consistent across two reads";
   }
 
+  // The page's own build, so one result names both commits in one fact: the commit the
+  // service answered from, and the commit build.json names for the page. They are one
+  // commit apart by design - the stamp lands in the commit after the one it names - and
+  // two bare hashes in two places read as a disagreement rather than as that relationship.
+  var pageBuild = "";
+  fetch("build.json", {cache: "no-store"}).then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (b) {
+    pageBuild = (b && (b.short || String(b.sha || "").slice(0, 7))) || "";
+    if (pageBuild) paint();
+  }).catch(function () { pageBuild = ""; });
+
   function card(result) {
     var fired = findingsFor(result);
     var cert = result.cert || {};
@@ -121,6 +133,7 @@
       (result.portNote ? "<br><span class='slot-src'>" + esc(result.portNote) + "</span>" : "") +
       (result.typedNote ? "<br><span class='slot-src'>" + esc(result.typedNote) + "</span>" : "") +
       "<br><span class='slot-src'>served by commit " + esc((result.serving_commit || "").slice(0, 7)) +
+      (pageBuild ? " (page build " + esc(pageBuild) + ")" : "") +
       (result.savedAt ? " · kept from " + esc(String(result.savedAt).slice(0, 16)) + "Z" : "") + "</span></footer>";
   }
 
