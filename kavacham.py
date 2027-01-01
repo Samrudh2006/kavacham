@@ -611,6 +611,13 @@ def audit(host, port=443, timeout=8, addresses=None):
         # 1. the handshake a normal client makes, with the trust store switched on
         first_attempts = [f.result() for f in first_fs]
         ok, info, error = next(((o, i, e) for o, i, e in first_attempts if o), first_attempts[0])
+        if not ok:
+            # The three attempts above run while the weak and legacy probes are also open, so a
+            # busy machine can time all three out at the default budget. One patient attempt is
+            # still the handshake a normal client makes, with the trust store on, and it is the
+            # only way to turn "could not verify the chain" into a verdict.
+            ok, info, error = tls_connect(host, port, timeout * 3, None, None, None, None, False, addresses)
+            first_attempts.append((ok, info, error))
         result["primary_attempts"] = [("ok" if o else error_kind(e)) for o, i, e in first_attempts]
         weak_ok, weak_info, weak_err = weak_f.result()
         legacy_attempts = [f.result() for f in legacy_fs]
@@ -655,9 +662,15 @@ def audit(host, port=443, timeout=8, addresses=None):
     # Reporting True there was the second face of the load-dependent grade: a transient primary
     # failure fell through to the weak probe and the host came back with a valid chain it never
     # checked, losing CHAIN_INVALID and grading better under load.
-    chain_unverified = False
-    if ok and not primary_ok and result.get("chain_valid") is True:
-        chain_unverified = True
+    # Any answer that is not the trusted handshake leaves the chain unverified - not only one
+    # that would otherwise have claimed True. A run whose primary timed out carries no
+    # chain_valid at all, and grading that is the same mistake in its quieter form: the host
+    # came back C for a chain nobody had checked.
+    # ... but a verify error is the opposite of an absence: the trust store was consulted and it
+    # said no. That is a checked chain, and it is invalid. Only a primary that failed without a
+    # verdict leaves the chain unknown.
+    chain_unverified = bool(ok and not primary_ok and not verify_class)
+    if chain_unverified:
         result["chain_valid"] = None
         result["chain_note"] = (result.get("chain_note") or "") + \
             "the handshake that answered was a fallback probe without the trust store, so the chain was not verified"
