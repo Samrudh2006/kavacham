@@ -210,6 +210,41 @@ def a_checkout_that_converts(root: str) -> None:
     commit(root, "case: the checkout converts line endings")
 
 
+def _a_commit_so_the_worktree_fault_has_a_head(root: str) -> None:
+    """Move HEAD without touching the file the fault is planted in.
+
+    The harness refuses a mutation that changes no commit, and for every other guard here that
+    is right: the fault has to be in a commit to be visible. This guard's question is about the
+    part of the tree no commit contains, so the fault is planted after a commit and left
+    uncommitted. The commit is what the fault is measured against.
+    """
+    path = os.path.join(root, "case-notes.txt")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("a file this case commits so HEAD moves\n")
+    commit(root, "case: a commit, so the worktree fault has something to differ from")
+
+
+def a_worktree_edit_the_commit_does_not_contain(root: str) -> None:
+    """Edit a tracked file and leave the edit out of the index."""
+    _a_commit_so_the_worktree_fault_has_a_head(root)
+    path = os.path.join(root, "README.md")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text + "\nplanted: an edit the commit will not contain\n")
+
+
+def a_tracked_file_deleted_from_the_worktree(root: str) -> None:
+    """Delete a tracked file and leave the deletion out of the index.
+
+    The deletion is the half a guard written as a content comparison never reaches: there is no
+    file to compare, so the path drops out of the population unless it is counted, and a guard
+    whose population shrinks when something goes wrong cannot fail.
+    """
+    _a_commit_so_the_worktree_fault_has_a_head(root)
+    os.unlink(os.path.join(root, "docs", "COMPARISON.md"))
+
+
 # The other half of a verdict: a guard that must PASS, and must say why. A branch that
 # reports "nothing to check" and exits 0 is only honest if it is exercised, and a case
 # that requires the phrase is what keeps it from drifting back into "this is not a pass".
@@ -245,6 +280,10 @@ CASES = [
      a_crlf_in_a_tracked_file, "CRLF"),
     ("check_checkout_bytes.py", "the checkout converts line endings",
      a_checkout_that_converts, "does not carry"),
+    ("check_worktree_matches_index.py", "a tracked file edited and left out of the commit",
+     a_worktree_edit_the_commit_does_not_contain, "differs from the blob"),
+    ("check_worktree_matches_index.py", "a tracked file deleted from the worktree",
+     a_tracked_file_deleted_from_the_worktree, "differs from the blob"),
     ("check_unnamed_guards.py", "a guard no workflow names, and it fails when it runs",
      a_guard_no_workflow_runs_that_fails, "check_planted_by_the_case"),
     ("check_svg_claims.py", "a number drawn with no claims file to own it",

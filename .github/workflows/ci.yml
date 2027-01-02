@@ -64,6 +64,13 @@ jobs:
       # guard that passes on its own planted fault fails here.
       - name: The checkout is byte-exact, so every comparison here compares content
         run: python3 scripts/check_checkout_bytes.py
+      - name: Every tracked path on disk is the blob the index holds
+        # A different question from byte-exactness above: git's stat cache reports a file clean
+        # when its size and mtime match, so an edit of the same length is invisible to git status,
+        # and a deleted path is not a content comparison at all. This compares every tracked path
+        # against its blob, counts the deletions, and cannot-decides if the population does not
+        # balance.
+        run: python3 scripts/check_worktree_matches_index.py
       - name: Every guard here is proved able to fail, one planted fault at a time
         run: python3 scripts/check_guards_fail.py
       - name: The guards this workflow does not name
